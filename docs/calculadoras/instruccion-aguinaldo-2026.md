@@ -62,6 +62,10 @@ Tarifa (límite inferior, límite superior, cuota fija, % sobre excedente):
 
 No se capturan ni exportan RFC, CURP ni NSS.
 
+**Fecha incompleta o no válida (captura individual).** Bloquea el cálculo y la exportación mientras siga así. Mensaje: «[Nombre del campo]: completa día, mes y año con una fecha válida o borra el campo.»; «o borra el campo» se omite en «Fecha de cálculo del aguinaldo» (no está marcada como opcional en pantalla).
+
+**Días considerados = 0** (capturados en 0, o todos descontados; Individual y Plantilla). Aviso informativo, sin bloquear cálculo ni exportación: «Los días considerados son 0; por ello, el aguinaldo y el ISR son $0.00. Verifica los días capturados o descontados.»
+
 ### 3.2 Datos generales (editables)
 
 Base para exentos: `uma` (por omisión) o `sm` (salario mínimo). Zona del salario mínimo: `zlfn` (por omisión) o `general`. UMA 117.31, SM general 315.04, SM ZLFN 440.87. Tarifa mensual editable con botón para restaurar.

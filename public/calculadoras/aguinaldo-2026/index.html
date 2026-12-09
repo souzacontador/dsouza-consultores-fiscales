@@ -564,15 +564,16 @@ const Motor = (function () {
     var normalCap = parseNumero(t.normal);
     if (normalCap !== null && (isNaN(normalCap) || normalCap < 0)) errores.push('Remuneración normal no válida.');
 
+    var msjFecha = t.mensajesFecha || {};   // el formulario individual trae sus propios textos
     var calculo = parseFecha(t.calculo);
-    if (calculo === null) errores.push('Fecha de cálculo no válida (use aaaa-mm-dd o dd/mm/aaaa).');
+    if (calculo === null) errores.push(msjFecha.calculo || 'Fecha de cálculo no válida (use aaaa-mm-dd o dd/mm/aaaa).');
     else if (calculo === '') calculo = FECHA_OMISION;
 
     var ingreso = parseFecha(t.ingreso);
-    if (ingreso === null) errores.push('Fecha de ingreso no válida (use aaaa-mm-dd o dd/mm/aaaa).');
+    if (ingreso === null) errores.push(msjFecha.ingreso || 'Fecha de ingreso no válida (use aaaa-mm-dd o dd/mm/aaaa).');
 
     var ultimo = parseFecha(t.ultimo);
-    if (ultimo === null) errores.push('Último día laborado no válido (use aaaa-mm-dd o dd/mm/aaaa).');
+    if (ultimo === null) errores.push(msjFecha.ultimo || 'Último día laborado no válido (use aaaa-mm-dd o dd/mm/aaaa).');
 
     var capt = parseNumero(t.diasCapturados);
     if (capt !== null && (isNaN(capt) || capt < 0 || capt > 365 || Math.floor(capt) !== capt)) errores.push('Días capturados: entero entre 0 y 365.');
@@ -618,6 +619,7 @@ const Motor = (function () {
     var neto = redondear2(bruto - ret.isr);
 
     var avisos = [];
+    if (dias === 0) avisos.push('Los días considerados son 0; por ello, el aguinaldo y el ISR son $0.00. Verifica los días capturados o descontados.');
     if (diasDescontados > 0) avisos.push((diasDescontados === 1 ? 'Se descontó 1 día' : 'Se descontaron ' + diasDescontados + ' días') + ': verifique que la ausencia proceda. La incapacidad temporal por riesgo de trabajo (accidente o enfermedad de trabajo) es tiempo computable y no se descuenta.');
     if (esSM) avisos.push('Trabajador de salario mínimo: exento el aguinaldo de ley (LISR art. 93, fr. I).');
     if (esSM && ret.isr > 0) avisos.push('El art. 96 de la LISR no permite retener a quien en el mes únicamente percibe un salario mínimo; valore si aplica.');
@@ -1364,8 +1366,15 @@ if (typeof module !== 'undefined') module.exports = Motor;
   }
 
   /* ---------- Individual ---------- */
+  // [campo, id, nombre en el mensaje, es opcional]
+  var FECHAS = [
+    ['ingreso', 'i-ingreso', 'Fecha de ingreso', true],
+    ['calculo', 'i-calculo', 'Fecha de cálculo del aguinaldo', false],
+    ['ultimo', 'i-ultimo', 'Último día laborado', true]
+  ];
+
   function datosIndividual() {
-    return {
+    var t = {
       codigo: $('i-codigo').value,
       nombre: $('i-nombre').value,
       ingreso: $('i-ingreso').value,
@@ -1376,8 +1385,17 @@ if (typeof module !== 'undefined') module.exports = Motor;
       sueldo: $('i-sueldo').value,
       periodo: $('i-periodo').value,
       diasAguinaldo: $('i-diasag').value,
-      normal: $('i-normal').value
+      normal: $('i-normal').value,
+      mensajesFecha: {}
     };
+    // Una fecha a medio capturar deja value vacío; sin esto se calcularía como si no hubiera fecha.
+    FECHAS.forEach(function (f) {
+      var el = $(f[1]);
+      if (!el.validity.badInput && M.parseFecha(el.value) !== null) return;
+      t[f[0]] = 'incompleta';
+      t.mensajesFecha[f[0]] = f[2] + ': completa día, mes y año con una fecha válida' + (f[3] ? ' o borra el campo.' : '.');
+    });
+    return t;
   }
 
   // Remuneración mensual estimada de quien cobra por día: cuota diaria × 30.4
@@ -1725,6 +1743,11 @@ if (typeof module !== 'undefined') module.exports = Motor;
 
   $('pan-ind').addEventListener('input', function () { msg('i-msg', ''); recalcularIndividual(); });
   $('pan-ind').addEventListener('change', recalcularIndividual);
+  // Escribir solo parte de una fecha en un campo vacío no cambia value ni dispara input/change.
+  FECHAS.forEach(function (f) {
+    $(f[1]).addEventListener('keyup', recalcularIndividual);
+    $(f[1]).addEventListener('blur', recalcularIndividual);
+  });
 
   $('g-base').addEventListener('change', function () { G.base = $('g-base').value; avisoSm(); recalcularTodo(); });
   $('g-zona').addEventListener('change', function () { G.zona = $('g-zona').value; avisoSm(); recalcularTodo(); });
@@ -1816,7 +1839,7 @@ if (typeof module !== 'undefined') module.exports = Motor;
   var DEFECTOS = { 'i-codigo': '', 'i-nombre': '', 'i-ingreso': '', 'i-calculo': '2026-12-31', 'i-ultimo': '', 'i-capt': '', 'i-desc': '', 'i-sueldo': '', 'i-periodo': 'mensual', 'i-diasag': '15', 'i-normal': '' };
 
   $('i-nuevo').addEventListener('click', function () {
-    var hayDatos = Object.keys(DEFECTOS).some(function (id) { return $(id).value !== DEFECTOS[id]; });
+    var hayDatos = Object.keys(DEFECTOS).some(function (id) { return $(id).value !== DEFECTOS[id] || $(id).validity.badInput; });
     if (hayDatos && !window.confirm('¿Borrar los datos y resultados de la captura individual?')) return;
     Object.keys(DEFECTOS).forEach(function (id) { $(id).value = DEFECTOS[id]; });
     oculto.i = false;
@@ -1873,6 +1896,7 @@ if (typeof module !== 'undefined') module.exports = Motor;
   }
 
   function exportarComo(p, formato) {
+    if (p === 'i') recalcularIndividual();   // revalida lo capturado antes de exportar
     if ($(p + '-exportar').disabled) return;
     var masiva = p === 'pla';
     var lista = masiva ? filas.map(function (f) { return f.t; }) : [datosIndividual()];
