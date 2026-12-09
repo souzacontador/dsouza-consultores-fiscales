@@ -64,7 +64,7 @@ const CALCULADORAS = [
     slug: 'aguinaldo-2026',
     title: 'Calculadora de aguinaldo 2026 e ISR',
     description:
-      'Calcule el aguinaldo completo o proporcional y estime la retención de ISR con el método opcional del artículo 174 del Reglamento de la Ley del ISR. El cálculo se realiza sin aplicar el subsidio para el empleo. Calcule un caso individual o cargue una plantilla de hasta 500 trabajadores y exporte los resultados en Excel, PDF o CSV.',
+      'Calcule el aguinaldo completo o proporcional y estime la retención de ISR con el método opcional del artículo 174 del Reglamento de la Ley del ISR. El cálculo se realiza sin aplicar el subsidio para el empleo. Calcule un caso individual o cargue una plantilla de hasta 500 trabajadores. Descargue los resultados en Excel, PDF o CSV.',
     icon: 'calculator',
     local: { archivo: 'content/calculadoras/aguinaldo-2026.html' },
     ocultarBarraAlImprimir: true,
