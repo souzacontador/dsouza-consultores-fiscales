@@ -9,7 +9,7 @@ Un solo archivo HTML (HTML5, CSS y JavaScript) que calcule el aguinaldo completo
 - Archivo fuente: `content/calculadoras/aguinaldo-2026.html`
 - Publicación: `/calculadoras/aguinaldo-2026/`
 - Título: `Calculadora de aguinaldo 2026 e ISR`
-- Descripción (literal): `Calcule el aguinaldo completo o proporcional y estime la retención de ISR con el método opcional del artículo 174 del Reglamento de la Ley del ISR. El cálculo se realiza sin aplicar el subsidio para el empleo. Calcule un caso individual o cargue una plantilla de hasta 500 trabajadores y exporte los resultados en formato CSV.`
+- Descripción (literal): `Calcule el aguinaldo completo o proporcional y estime la retención de ISR con el método opcional del artículo 174 del Reglamento de la Ley del ISR. El cálculo se realiza sin aplicar el subsidio para el empleo. Calcule un caso individual o cargue una plantilla de hasta 500 trabajadores y exporte los resultados en Excel, PDF o CSV.`
 
 ## 2. Contexto y fundamento
 
@@ -48,17 +48,20 @@ Tarifa (límite inferior, límite superior, cuota fija, % sobre excedente):
 
 | Campo | Obligatorio | Valor por omisión |
 |---|---|---|
-| `codigo` Código de empleado | Sí. Texto; conserva ceros iniciales; letras, números, espacio, `- _ . /`; máx. 20 | — |
+| `codigo` Código de empleado | En Individual solo para exportar (sin él se ve el resultado); en Plantilla, sí. Texto; conserva ceros iniciales; letras, números, espacio, `- _ . /`; máx. 20 | — |
 | `nombre` Nombre del trabajador (opcional) | No | vacío |
 | `ingreso` Fecha de ingreso | No | vacío = se cuenta desde el 1 de enero |
 | `calculo` Fecha de cálculo del aguinaldo | No | 2026-12-31 |
 | `ultimo` Último día laborado | No | vacío = hasta la fecha de cálculo |
 | `diasCapturados` Días capturados | No | vacío = se calculan con fechas; si se capturan (0 a 365) sustituyen a las fechas |
 | `diasDescontar` Días a descontar | No | vacío = 0; entero entre 0 y los días por fechas; no se combina con `diasCapturados` |
-| `sueldo` (en pantalla: «Sueldo o cuota diaria, según el periodo») | Sí, mayor que 0 | — |
+| `sueldo` (en pantalla, según el periodo: «Sueldo mensual», «Sueldo semanal» o «Cuota diaria»; en Individual el periodo va antes) | Sí, mayor que 0 | — |
 | `periodo` mensual, semanal o diario | No | mensual |
 | `diasAguinaldo` | No | 15 |
 | `normal` Remuneración normal del mes | No | mensual: el sueldo; semanal o diario: salario diario × 30.4 |
+| `exencionPrevia` Exención de gratificaciones ya aplicada en 2026 | No; número ≥ 0 | vacío = 0 |
+
+Nota del campo (literal): «Parte exenta de otras gratificaciones ya aplicada al trabajador en 2026. Se resta del tope de 30 días. No incluya prima vacacional ni PTU: tienen su propio tope (LISR art. 93, fr. XIV).»
 
 No se capturan ni exportan RFC, CURP ni NSS.
 
@@ -98,7 +101,8 @@ SM de la zona = `S`. Es trabajador de salario mínimo si: mensual ≤ redondear2
 ### 3.5 Parte exenta
 
 - Salario mínimo: `exento = min(bruto, redondear2(salario diario × min(díasAguinaldo, 15) × proporción))`. Con 15 días o menos, todo el aguinaldo queda exento.
-- Los demás: `exento = min(bruto, redondear2(30 × base))`, donde base = UMA o `S` según el selector.
+- Los demás: `exento = min(bruto, max(0, redondear2(redondear2(30 × base) − exencionPrevia)))`, donde base = UMA o `S` según el selector.
+- La exención ya aplicada no reduce la exención del trabajador de salario mínimo (decisión del titular, 2026-12-09); se avisa que no se restó.
 - `gravable = redondear2(bruto − exento)`.
 
 ### 3.6 Retención (art. 174 RLISR), con los redondeos de la hoja de referencia
@@ -119,7 +123,7 @@ Si gravable ≤ 0: paso1, diferencia, tasa e ISR son 0. Si no:
 
 Para igualar a Excel, estos redondeos y el corte de la tasa evalúan el número con 15 cifras significativas, y la retención recibe `bruto − exento` sin volver a redondear.
 
-**Única diferencia deliberada con la hoja (aparte del salario mínimo, 3.5).** Si una base cae entre el límite superior de un renglón y el inferior del siguiente (por ejemplo 7,168.515), la hoja suma los dos renglones y puede dar un ISR negativo. La calculadora usa solo el renglón inferior.
+**Diferencias deliberadas con la hoja:** la regla de salario mínimo y la exención ya aplicada (3.5), que la hoja no tiene, y la siguiente. Si una base cae entre el límite superior de un renglón y el inferior del siguiente (por ejemplo 7,168.515), la hoja suma los dos renglones y puede dar un ISR negativo. La calculadora usa solo el renglón inferior.
 
 La tasa se muestra en por ciento con 2 decimales.
 
@@ -131,7 +135,9 @@ La tasa se muestra en por ciento con 2 decimales.
 - Días de aguinaldo < 15: "Menos de 15 días de aguinaldo: inferior al mínimo del art. 87 de la LFT."
 - Año de la fecha de cálculo distinto de 2026: "Los valores precargados son de 2026."
 - Código repetido en la plantilla: "Código de empleado repetido."
-- Trabajador de salario mínimo con gravable > 0 y exento menor que min(bruto, 30 × UMA): "Con la fracc. XIV (30 días en UMA) el exento sería mayor; valore el criterio aplicable."
+- Salario mínimo con exención ya aplicada > 0: "La exención ya aplicada no se restó: es un trabajador de salario mínimo y su aguinaldo de ley sigue exento."
+- Los demás, con exención ya aplicada mayor que el tope: "La exención ya aplicada (X) es mayor que el tope de 30 días (Y): no queda exención disponible."
+- Trabajador de salario mínimo con gravable > 0 y exento menor que min(bruto, max(0, 30 × UMA − exención ya aplicada)): "Con la fracc. XIV (30 días en UMA) el exento sería mayor; valore el criterio aplicable."
 - Fecha de cálculo anterior al 31 de diciembre, sin último día laborado ni días capturados: "El aguinaldo se proporciona solo hasta la fecha de cálculo; para un trabajador activo use el 31 de diciembre."
 
 - Descuento mayor que 0: "Se descontaron N días: verifique que la ausencia proceda. La incapacidad temporal por riesgo de trabajo (accidente o enfermedad de trabajo) es tiempo computable y no se descuenta." En la tabla, además, "Verifique si procede" bajo la celda.
@@ -140,12 +146,12 @@ Guía en pantalla (criterio orientativo, no texto expreso de ley): habitualmente
 
 Notas fijas de la pantalla:
 - Junto a la zona: "La zona se aplica a todos los trabajadores; calcule por separado los de otra zona."
-- Junto a la base: "La exención de 30 días es anual: no se descuenta la ya aplicada a otras gratificaciones de 2026."
+- Junto a la base, siempre visible: el texto de 3.8.
 - Junto a la remuneración normal: "Incluya todo el ingreso ordinario regular del mes (RLISR art. 174, fr. II)."
 
 La tarifa editada se valida (límites inferiores ascendentes, el primero ≤ 0.01, cifras no negativas); si es inválida se muestra el error y no se calcula.
 
-### 3.8 Aviso general al elegir base `sm`
+### 3.8 Nota de «Base para exentos» (siempre visible; se resalta al elegir `sm`)
 
 "Por el Decreto de desindexación (DOF 27-01-2016, transitorio tercero), la referencia al salario mínimo para la exención se entiende en UMA. Use salario mínimo solo bajo su propio criterio."
 
@@ -155,15 +161,17 @@ La tarifa editada se valida (límites inferiores ascendentes, el primero ≤ 0.0
 - Pestañas **Individual** y **Plantilla**. Panel de **Datos generales y tarifa** plegable.
 - Aviso siempre visible (literal): "Cálculo conforme a la opción del artículo 174 del RLISR, sin subsidio para el empleo. Verifica la tarifa del artículo 96 y la UMA vigentes antes de pagar o timbrar."
 - Junto a la tarifa: "Verifica esta tarifa contra la vigente antes de usarla en un caso real."
-- Con periodo diario, junto a «Sueldo»: "Remuneración ordinaria mensual estimada: cuota × 30.4 = importe." Si se captura la remuneración real del mes, esa se usa para el ISR y se indica. En la tabla se muestra bajo la celda del sueldo.
-- **Individual:** formulario; resultado en vivo con bruto, exento, gravable, tasa, ISR y neto, y el desglose paso a paso visible.
-- **Plantilla:** tabla editable; botones Agregar fila, Pegar datos, Importar CSV, Descargar plantilla (más las acciones de 4.1). Máximo 500 filas, informando cuántas se descartan. Paginación de 50 filas. Totales de todas las filas válidas: bruto, exento, gravable, ISR y neto; se indica cuántas filas con error quedan fuera. Botón "Ver" por fila para el desglose completo. Se muestran código y, si existe, nombre. Las filas totalmente vacías se ignoran.
+- Con periodo diario, junto a «Cuota diaria»: "Remuneración ordinaria mensual estimada: cuota × 30.4 = importe." Si se captura la remuneración real del mes, esa se usa para el ISR y se indica. En la tabla se muestra bajo la celda del sueldo.
+- **Individual:** formulario; resultado en vivo con bruto, exento, gravable, tasa, ISR y neto, y el desglose paso a paso visible. Sin código se muestra el resultado y «Para exportar, capture el código de empleado.»
+- Bajo el neto, una línea de supuestos: «Zona: … · Días considerados: … · Base de exención: … · ISR: art. 174 del RLISR, sin subsidio.» (con salario mínimo la base es «aguinaldo de ley de salario mínimo (LISR art. 93, fr. I)»; si se restó exención previa, se indica).
+- Debajo, el límite: «Límite de salario mínimo: $13,409.80 mensuales ($440.87 × 365 ÷ 12). Este sueldo lo rebasa. Cuota diaria usada: $X (sueldo mensual ÷ 30).» (variantes semanal y diaria; «no lo rebasa» cuando aplica). También va en el PDF individual.
+- **Plantilla:** tabla editable; botones Agregar fila, Pegar datos, Importar CSV, Descargar plantilla (más las acciones de 4.1). Máximo 500 filas, informando cuántas se descartan. Paginación de 50 filas. Totales de todas las filas válidas: bruto, exento, gravable, ISR y neto; se indica cuántas filas con error quedan fuera. Botón "Ver" por fila para el desglose completo. Se muestran código y, si existe, nombre. Las filas totalmente vacías se ignoran. Arriba, destacada: «Zona para todas las filas: … · Base de exentos: …». Dice «Acepta hasta 500 trabajadores.» De inicio muestra solo código, fecha de ingreso, sueldo, periodo, días de aguinaldo, bruto, exento, ISR, neto, observaciones y acciones; el botón «Ver todas las columnas» muestra el resto y, mientras tanto, se avisa qué columnas ocultas tienen datos. La tarifa se muestra completa, sin desplazamiento interno.
 - Al editar una celda solo se recalcula esa fila y los totales, sin perder el foco.
 - Pie: "Fundamento: LFT art. 87; LISR arts. 93 y 96; RLISR art. 174; Decreto DOF 27-01-2016 (UMA); Anexo 8 RMF 2026, B.V (DOF 28-12-2025). Trabajadores de salario mínimo: LISR art. 93, fr. I; en el mismo sentido, minuta del SAT con Síndicos del Contribuyente, 10-06-2026 (informativa)."
 
 ### 4.1 Acciones (en las dos modalidades; solo afectan a la activa)
 
-- **Nuevo cálculo:** borra datos, resultados, avisos y errores, y restaura los valores por omisión. Pide confirmación si hay datos. Conserva los datos generales y la tarifa. Sustituye a «Vaciar».
+- **Nuevo cálculo:** borra datos, resultados, avisos y errores, y restaura los valores por omisión. Pide confirmación, dentro de la página (no con la ventana del navegador), si hay datos. Conserva los datos generales y la tarifa. Sustituye a «Vaciar».
 - **Limpiar resultados:** oculta resultados, avisos y errores y conserva lo capturado. Los resultados siguen ocultos aunque se edite o se importe, hasta pulsar **Calcular** (botón que aparece en ese momento).
 - **Exportar resultados:** Excel (.xlsx), PDF y CSV. Habilitado solo con resultados vigentes (individual válido, o al menos una fila válida) y sin valores inválidos en UMA o salario mínimo.
 - Archivos: `aguinaldo-2026-<código>.<ext>` o `aguinaldo-2026-plantilla.<ext>`.
@@ -174,9 +182,9 @@ La tarifa editada se valida (límites inferiores ascendentes, el primero ≤ 0.0
 
 Orden de columnas (el nombre va al final para poder omitirlo):
 
-`Código de empleado, Fecha de ingreso, Fecha de cálculo, Último día laborado, Días capturados, Sueldo, Periodo, Días de aguinaldo, Remuneración normal, Nombre del trabajador (opcional), Días a descontar`
+`Código de empleado, Fecha de ingreso, Fecha de cálculo, Último día laborado, Días capturados, Sueldo, Periodo, Días de aguinaldo, Remuneración normal, Nombre del trabajador (opcional), Días a descontar, Exención ya aplicada`
 
-- La columna 11 es nueva: las cargas de 9 o 10 columnas siguen funcionando. Sin encabezado, para usarla se deja la columna del nombre aunque vaya vacía.
+- Las columnas 11 y 12 se agregaron al final: las cargas de 9 a 11 columnas siguen funcionando. Sin encabezado, para usarlas se dejan las anteriores aunque vayan vacías.
 - Separador: tabulador, coma o punto y coma, con comillas. Con encabezado se asignan columnas por nombre (sin distinguir mayúsculas ni acentos) y se ignoran las demás; sin encabezado, por posición.
 - Fechas `dd/mm/aaaa` o `aaaa-mm-dd`. Números con o sin `$` y comas de millares. Un dato inválido produce error en la fila; nunca se sustituye en silencio.
 - Se lee UTF-8 y, si falla, Windows-1252. El código `="000125"` se lee como `000125`. Se ignora la fila cuyo código es `TOTALES`.
@@ -184,7 +192,7 @@ Orden de columnas (el nombre va al final para poder omitirlo):
 
 ### 5.2 Exportación (sin nombre)
 
-`Código de empleado, Fecha de ingreso, Fecha de cálculo, Último día laborado, Sueldo, Periodo, Días de aguinaldo, Remuneración normal, Días por fechas, Días capturados, Días descontados, Días finales, Aguinaldo bruto, Parte exenta, Monto gravable, Tasa de retención (%), ISR a retener, Neto a pagar, Observaciones`
+`Código de empleado, Fecha de ingreso, Fecha de cálculo, Último día laborado, Sueldo, Periodo, Días de aguinaldo, Remuneración normal, Días por fechas, Días capturados, Días descontados, Días finales, Aguinaldo bruto, Parte exenta, Monto gravable, Tasa de retención (%), ISR a retener, Neto a pagar, Exención ya aplicada, Observaciones`
 
 Con `Días capturados`, «Días por fechas» y «Días descontados» van vacíos.
 
@@ -192,11 +200,11 @@ UTF-8 con BOM, separador coma, CRLF, código como `="000125"` (campo CSV `"=""00
 
 ### 5.3 Excel (.xlsx)
 
-Las mismas 19 columnas del CSV; encabezado fijo con filtros; código como texto; importes como número con formato `#,##0.00`; fechas como fecha. En carga masiva, un renglón en blanco y los totales con fórmulas SUMA. El individual no lleva totales. Las filas con error se excluyen y la pantalla informa cuántas.
+Las mismas 20 columnas del CSV; encabezado fijo con filtros; código como texto; importes como número con formato `#,##0.00`; fechas como fecha. En carga masiva, un renglón en blanco y los totales con fórmulas SUMA. El individual no lleva totales. Las filas con error se excluyen y la pantalla informa cuántas.
 
 ### 5.4 PDF (tamaño carta, descarga directa)
 
-- Individual: código, datos generales, los importes y la tasa, datos del cálculo, desglose paso a paso, avisos, aviso general y fundamento.
+- Individual: código, datos generales, los importes y la tasa, el límite de salario mínimo, datos del cálculo (con la exención ya aplicada), desglose paso a paso, avisos, aviso general y fundamento.
 - Plantilla: código, días finales, aguinaldo bruto, parte exenta, parte gravada, ISR retenido e importe neto; encabezado en cada página, «Página X de Y», totales al final, número de filas con error excluidas y número de filas con avisos.
 
 En ninguna exportación aparece el nombre.
@@ -218,7 +226,8 @@ El primer `<script id="motor">` no usa el DOM y termina con `if (typeof module !
 - `Motor.GENERAL_2026`: `{base:'uma', zona:'zlfn', uma:117.31, smGeneral:315.04, smZlfn:440.87, tarifa}`.
 - `Motor.redondear2(n)`, `Motor.tarifa(x, tabla)`.
 - `Motor.isr174(gravable, normal, tabla)` → `{paso1, baseII, isrII, isrIII, diferencia, tasa, isr}` (tasa como fracción; isr redondeado).
-- `Motor.calcular(t, g)` con los campos de 3.1 (cadenas o números; fechas `aaaa-mm-dd`) → `{ok, errores:[], avisos:[], esSalarioMinimo, dias, proporcion, salarioDiario, normal, bruto, exento, gravable, paso1, baseII, isrII, isrIII, diferencia, tasa, isr, neto, diasPorFechas, diasDescontados, normalCapturada}`.
+- `Motor.calcular(t, g)` con los campos de 3.1 (cadenas o números; fechas `aaaa-mm-dd`) → `{ok, errores:[], avisos:[], esSalarioMinimo, dias, proporcion, salarioDiario, normal, bruto, exento, gravable, paso1, baseII, isrII, isrIII, diferencia, tasa, isr, neto, diasPorFechas, diasDescontados, normalCapturada, exencionPrevia, limiteSM, salarioMinimoZona}`.
+- `Motor.textoLimiteSM(resultado)` → la línea del límite de salario mínimo. `Motor.FALTA_CODIGO` → mensaje de código obligatorio.
 - `Motor.parseNumero(s)` → número, `null` si vacío, `NaN` si inválido.
 - `Motor.parseFecha(s)` → `aaaa-mm-dd`, `''` si vacío, `null` si inválido.
 - `Motor.importar(texto)` → `{filas:[t], descartadas:n}` con máximo 500 filas; en fechas válidas guarda `aaaa-mm-dd`, y si el dato es inválido conserva el texto original.
@@ -238,6 +247,7 @@ El primer `<script id="motor">` no usa el DOM y termina con `if (typeof module !
 8. Abre desde `file://` sin errores en consola y sin peticiones de red.
 9. Legible a 375, 768, 1366 y 1920 px.
 10. Año completo con 10 días a descontar: 355 días finales. Descuento mayor que los días por fechas, no entero o junto con días capturados: error en la fila.
+11. Sueldo mensual 30,000 con exención ya aplicada de 1,000: parte exenta 2,519.30.
 
 ## 9. Formato de salida
 

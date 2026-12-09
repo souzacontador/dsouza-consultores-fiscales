@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Calcule el aguinaldo completo o proporcional y estime la retención de ISR con el método opcional del artículo 174 del Reglamento de la Ley del ISR. El cálculo se realiza sin aplicar el subsidio para el empleo. Calcule un caso individual o cargue una plantilla de hasta 500 trabajadores y exporte los resultados en formato CSV.">
+<meta name="description" content="Calcule el aguinaldo completo o proporcional y estime la retención de ISR con el método opcional del artículo 174 del Reglamento de la Ley del ISR. El cálculo se realiza sin aplicar el subsidio para el empleo. Calcule un caso individual o cargue una plantilla de hasta 500 trabajadores y exporte los resultados en Excel, PDF o CSV.">
 <title>Calculadora de aguinaldo 2026 e ISR</title>
 <style>
 [hidden] { display: none !important; }
@@ -103,6 +103,15 @@ textarea { min-height: 120px; font-family: ui-monospace, Consolas, monospace; fo
 .datos-tabla td.obs { min-width: 220px; font-size: 0.85rem; color: var(--gris); }
 .datos-tabla td.acciones { white-space: nowrap; }
 .datos-tabla td.acciones .btn { min-height: 40px; padding: 6px 10px; margin-right: 4px; }
+.datos-tabla.compacta .extra { display: none; }
+@media (min-width: 701px) {
+  .datos-tabla.compacta { width: 100%; }
+  .datos-tabla.compacta th { white-space: normal; }
+  .datos-tabla.compacta th:first-child, .datos-tabla.compacta td:first-child { min-width: 108px; }
+  .datos-tabla.compacta td input, .datos-tabla.compacta td select { min-width: 96px; }
+  .datos-tabla.compacta td.obs { min-width: 150px; }
+  .datos-tabla.compacta td.acciones .btn { padding: 6px 8px; }
+}
 .paginacion { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
 .pie { flex: 0 0 auto; margin: 0; padding: 8px 16px; font-size: 0.82rem; color: var(--gris); background: #fff; border-top: 1px solid var(--borde); }
 .pie p { margin: 0; }
@@ -110,7 +119,6 @@ textarea { min-height: 120px; font-family: ui-monospace, Consolas, monospace; fo
   body { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
   .principal { overflow: auto; gap: 8px; padding-top: 8px; padding-bottom: 8px; }
   .panel { overflow: auto; min-height: 340px; }
-  .datos-cuerpo { max-height: 45vh; overflow: auto; }
   .cabecera { padding-top: 8px; padding-bottom: 8px; }
   .pie { padding-top: 6px; padding-bottom: 6px; }
   .tabla-wrap { flex: 1 0 300px; max-height: 60vh; }
@@ -123,6 +131,13 @@ textarea { min-height: 120px; font-family: ui-monospace, Consolas, monospace; fo
   #pan-pla .msg { margin: 0; min-height: 0; }
 }
 .fuentes a { color: var(--teal); overflow-wrap: anywhere; }
+.supuestos { margin: 0 0 4px; font-size: 0.9rem; font-weight: 600; }
+.limite { margin: 0 0 4px; }
+.zona-plantilla { margin: 0; font-weight: 700; }
+.confirmar { width: min(92vw, 420px); padding: 16px; border: 1px solid var(--borde); border-radius: 10px; color: var(--azul); }
+.confirmar::backdrop { background: rgba(10, 37, 64, 0.45); }
+.confirmar p { margin: 0 0 14px; font-weight: 600; }
+.confirmar .barra { justify-content: flex-end; }
 a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 @media (min-width: 900px) { .ver-resultado { display: none !important; } }
 /* Pantallas angostas: cada renglón de las tablas se vuelve una ficha, sin desplazamiento lateral. */
@@ -161,7 +176,7 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
               <option value="uma">UMA (por omisión)</option>
               <option value="sm">Salario mínimo</option>
             </select>
-            <p class="nota">La exención de 30 días es anual: no se descuenta la ya aplicada a otras gratificaciones de 2026.</p>
+            <p id="g-aviso-sm" class="nota">Por el Decreto de desindexación (DOF 27-01-2016, transitorio tercero), la referencia al salario mínimo para la exención se entiende en UMA. Use salario mínimo solo bajo su propio criterio.</p>
           </div>
           <div class="campo">
             <label for="g-zona">Zona del salario mínimo</label>
@@ -184,7 +199,6 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
             <input id="g-smz" type="text" inputmode="decimal" autocomplete="off">
           </div>
         </div>
-        <p id="g-aviso-sm" class="aviso-sm" hidden>Por el Decreto de desindexación (DOF 27-01-2016, transitorio tercero), la referencia al salario mínimo para la exención se entiende en UMA. Use salario mínimo solo bajo su propio criterio.</p>
         <p id="g-msg" class="msg" role="status"></p>
 
         <h2>Tarifa mensual 2026 (Anexo 8 RMF 2026, apartado B.V)</h2>
@@ -216,7 +230,7 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
           <li><strong>Proporción</strong> = días considerados ÷ 365.</li>
           <li><strong>Salario diario:</strong> sueldo mensual ÷ 30, sueldo semanal ÷ 7 o la cuota diaria.</li>
           <li><strong>Aguinaldo bruto</strong> = salario diario × días de aguinaldo (15 si el campo queda vacío) × proporción.</li>
-          <li><strong>Parte exenta.</strong> En general: el menor entre el bruto y 30 veces la UMA diaria (o el salario mínimo, si se elige esa base; LISR art. 93, fr. XIV). Trabajador de salario mínimo: el menor entre el bruto y su salario diario × hasta 15 días de aguinaldo × proporción (fr. I).</li>
+          <li><strong>Parte exenta.</strong> En general: el menor entre el bruto y 30 veces la UMA diaria (o el salario mínimo, si se elige esa base; LISR art. 93, fr. XIV), menos la exención ya aplicada en 2026 a otras gratificaciones. Trabajador de salario mínimo: el menor entre el bruto y su salario diario × hasta 15 días de aguinaldo × proporción (fr. I).</li>
           <li><strong>Monto gravable</strong> = bruto − parte exenta.</li>
           <li><strong>ISR (opción del artículo 174 del RLISR).</strong> La calculadora la aplica a la parte gravada: a) gravable ÷ 365 × 30.4, redondeado a centavos; b) se suma la remuneración normal del mes (si el campo queda vacío: el sueldo mensual, o el salario diario × 30.4) y se aplica la tarifa mensual; c) se resta el ISR que corresponde solo a la remuneración normal (los dos importes de la tarifa, a centavos); d) tasa = esa diferencia ÷ el resultado de a), cortada a dos decimales en por ciento; e) ISR a retener = tasa × gravable. No se aplica subsidio para el empleo.</li>
           <li><strong>Neto a pagar</strong> = bruto − ISR.</li>
@@ -261,12 +275,13 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
         </span>
       </div>
       <p id="i-msg" class="msg" role="status"></p>
+      <p id="i-falta-codigo" class="nota" hidden>Para exportar, capture el código de empleado.</p>
       <div class="dos">
         <div class="tarjeta">
           <h2>Datos del trabajador</h2>
           <div class="grid-campos">
             <div class="campo">
-              <label for="i-codigo">Código de empleado</label>
+              <label for="i-codigo">Código de empleado (necesario solo para exportar)</label>
               <input id="i-codigo" type="text" maxlength="20" autocomplete="off">
             </div>
             <div class="campo">
@@ -297,17 +312,17 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
               <details class="nota"><summary>¿Qué se puede descontar?</summary>Habitualmente, faltas injustificadas y permisos sin goce de sueldo. Es tiempo computable y no se descuenta la incapacidad temporal por riesgo de trabajo (accidente o enfermedad de trabajo); tampoco los periodos pre y posnatales, las vacaciones, los descansos ni los festivos. La incapacidad por enfermedad general y otras suspensiones son discutibles. Criterio orientativo: verifique cada caso.</details>
             </div>
             <div class="campo">
-              <label for="i-sueldo">Sueldo o cuota diaria, según el periodo</label>
-              <input id="i-sueldo" type="text" inputmode="decimal" placeholder="18,000.00" autocomplete="off" aria-describedby="i-estimado">
-              <p class="nota estimado" id="i-estimado" aria-live="polite" hidden></p>
-            </div>
-            <div class="campo">
               <label for="i-periodo">Periodo</label>
               <select id="i-periodo">
                 <option value="mensual">Mensual</option>
                 <option value="semanal">Semanal</option>
                 <option value="diario">Diario</option>
               </select>
+            </div>
+            <div class="campo">
+              <label for="i-sueldo" id="i-sueldo-et">Sueldo mensual</label>
+              <input id="i-sueldo" type="text" inputmode="decimal" placeholder="18,000.00" autocomplete="off" aria-describedby="i-estimado">
+              <p class="nota estimado" id="i-estimado" aria-live="polite" hidden></p>
             </div>
             <div class="campo">
               <label for="i-diasag">Días de aguinaldo</label>
@@ -318,12 +333,17 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
               <input id="i-normal" type="text" inputmode="decimal" autocomplete="off">
               <p class="nota">Incluya todo el ingreso ordinario regular del mes (RLISR art. 174, fr. II). Si captura la remuneración real del mes, es la que se usa para el ISR. Si queda vacía, con periodo mensual se usa el sueldo; con periodo semanal o diario, el salario diario × 30.4. Un 0 capturado se usa como 0.</p>
             </div>
+            <div class="campo">
+              <label for="i-exprevia">Exención de gratificaciones ya aplicada en 2026 (opcional)</label>
+              <input id="i-exprevia" type="text" inputmode="decimal" autocomplete="off">
+              <p class="nota">Parte exenta de otras gratificaciones ya aplicada al trabajador en 2026. Se resta del tope de 30 días. No incluya prima vacacional ni PTU: tienen su propio tope (LISR art. 93, fr. XIV).</p>
+            </div>
           </div>
         </div>
 
         <div class="tarjeta" id="i-resultado" aria-live="polite">
           <h2 id="i-res-titulo">Resultado</h2>
-          <p id="i-hint" class="nota">Capture el código y el sueldo para ver el resultado.</p>
+          <p id="i-hint" class="nota">Capture el sueldo para ver el resultado.</p>
           <p id="i-marca" class="aviso-sm marca-parametros" hidden></p>
           <ul id="i-errores" class="lista-errores" hidden></ul>
           <ul id="i-avisos" class="lista-avisos" hidden></ul>
@@ -335,6 +355,8 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
             <div><dt>ISR a retener</dt><dd id="i-res-isr">—</dd></div>
             <div><dt>Neto a pagar</dt><dd id="i-res-neto">—</dd></div>
           </dl>
+          <p id="i-supuestos" class="supuestos" hidden></p>
+          <p id="i-limite" class="nota limite" hidden></p>
           <h3>Desglose paso a paso</h3>
           <details class="nota" id="i-redondeo"><summary>¿Cómo se redondea?</summary> El aguinaldo bruto, la parte exenta, el monto gravable, el ISR y el neto se redondean a centavos. En el método del artículo 174 del RLISR también se redondean a centavos el paso 1 y los dos importes de la tarifa; la tasa se corta a dos decimales en por ciento, sin redondear (por ejemplo, 10.879 % queda en 10.87 %), y con ella se calcula el ISR. Es un criterio de la calculadora: ese artículo no fija regla de redondeo.</details>
           <ol id="i-desglose" class="desglose"></ol>
@@ -343,6 +365,7 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
     </section>
 
     <section id="pan-pla" class="panel" role="tabpanel" aria-labelledby="tab-pla" hidden>
+      <p id="pla-zona" class="aviso-sm zona-plantilla"></p>
       <div class="barra">
         <button type="button" class="btn" id="btn-agregar">Agregar fila</button>
         <button type="button" class="btn secundario" id="btn-pegar">Pegar datos</button>
@@ -371,11 +394,11 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
         </div>
       </div>
 
-      <p class="nota">En Excel, escriba el código con apóstrofo inicial ('000127) para conservar los ceros. Remuneración normal: incluya todo el ingreso ordinario regular del mes (RLISR art. 174, fr. II). Si queda vacía, con periodo mensual se usa el sueldo; con periodo semanal o diario, el salario diario × 30.4. Un 0 capturado se usa como 0.</p>
+      <p class="nota"><strong>Acepta hasta 500 trabajadores.</strong> En Excel, escriba el código con apóstrofo inicial ('000127) para conservar los ceros. Remuneración normal: incluya todo el ingreso ordinario regular del mes (RLISR art. 174, fr. II). Si queda vacía, con periodo mensual se usa el sueldo; con periodo semanal o diario, el salario diario × 30.4. Un 0 capturado se usa como 0.</p>
       <p class="nota">«Fecha de cálculo» es la fecha de corte para contar los días, no la fecha de pago. Para un trabajador activo, use el 31 de diciembre. El aguinaldo debe pagarse antes del 20 de diciembre.</p>
       <details class="nota">
         <summary>Orden de columnas al importar o pegar</summary>
-        Código de empleado, Fecha de ingreso, Fecha de cálculo, Último día laborado, Días capturados, Sueldo, Periodo, Días de aguinaldo, Remuneración normal, Nombre del trabajador (opcional), Días a descontar. Con encabezado, las columnas se asignan por nombre. Sin encabezado, para usar «Días a descontar» deje la columna del nombre, aunque vaya vacía.
+        Código de empleado, Fecha de ingreso, Fecha de cálculo, Último día laborado, Días capturados, Sueldo, Periodo, Días de aguinaldo, Remuneración normal, Nombre del trabajador (opcional), Días a descontar, Exención ya aplicada. Con encabezado, las columnas se asignan por nombre. Sin encabezado, para usar las últimas columnas deje las anteriores, aunque vayan vacías.
       </details>
       <details class="nota"><summary>¿Qué se puede descontar en «Días a descontar»?</summary>Habitualmente, faltas injustificadas y permisos sin goce de sueldo. Es tiempo computable y no se descuenta la incapacidad temporal por riesgo de trabajo (accidente o enfermedad de trabajo); tampoco los periodos pre y posnatales, las vacaciones, los descansos ni los festivos. La incapacidad por enfermedad general y otras suspensiones son discutibles. Criterio orientativo: verifique cada caso.</details>
       <p id="pla-msg" class="msg" role="status"></p>
@@ -392,8 +415,13 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
         <div><dt>Filas con error fuera de totales</dt><dd id="t-error">0</dd></div>
       </dl>
 
+      <div class="barra">
+        <button type="button" class="btn secundario" id="pla-columnas" aria-pressed="false" aria-controls="tabla-plantilla">Ver todas las columnas</button>
+        <span id="pla-ocultas" class="nota" aria-live="polite"></span>
+      </div>
+
       <div class="tabla-wrap">
-        <table class="datos-tabla">
+        <table class="datos-tabla compacta" id="tabla-plantilla">
           <thead id="cab"></thead>
           <tbody id="cuerpo"></tbody>
         </table>
@@ -412,6 +440,14 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
       </section>
     </section>
   </main>
+
+  <dialog id="confirmar" class="confirmar" aria-labelledby="confirmar-texto">
+    <p id="confirmar-texto"></p>
+    <div class="barra">
+      <button type="button" class="btn secundario" id="confirmar-no">Cancelar</button>
+      <button type="button" class="btn peligro" id="confirmar-si">Borrar</button>
+    </div>
+  </dialog>
 
   <footer class="pie">
     <p>Fundamento: LFT art. 87; LISR arts. 93 y 96; RLISR art. 174; Decreto DOF 27-01-2016 (UMA); Anexo 8 RMF 2026, B.V (DOF 28-12-2025). Trabajadores de salario mínimo: LISR art. 93, fr. I; en el mismo sentido, minuta del SAT con Síndicos del Contribuyente, 10-06-2026 (informativa).</p>
@@ -446,9 +482,9 @@ const Motor = (function () {
   };
 
   var PERIODOS = ['mensual', 'semanal', 'diario'];
-  var CAMPOS = ['codigo', 'nombre', 'ingreso', 'calculo', 'ultimo', 'diasCapturados', 'sueldo', 'periodo', 'diasAguinaldo', 'normal', 'diasDescontar'];
-  var ORDEN_POSICIONAL = ['codigo', 'ingreso', 'calculo', 'ultimo', 'diasCapturados', 'sueldo', 'periodo', 'diasAguinaldo', 'normal', 'nombre', 'diasDescontar'];
-  var ENCABEZADO_EXPORTAR = ['Código de empleado', 'Fecha de ingreso', 'Fecha de cálculo', 'Último día laborado', 'Sueldo', 'Periodo', 'Días de aguinaldo', 'Remuneración normal', 'Días por fechas', 'Días capturados', 'Días descontados', 'Días finales', 'Aguinaldo bruto', 'Parte exenta', 'Monto gravable', 'Tasa de retención (%)', 'ISR a retener', 'Neto a pagar', 'Observaciones'];
+  var CAMPOS = ['codigo', 'nombre', 'ingreso', 'calculo', 'ultimo', 'diasCapturados', 'sueldo', 'periodo', 'diasAguinaldo', 'normal', 'diasDescontar', 'exencionPrevia'];
+  var ORDEN_POSICIONAL = ['codigo', 'ingreso', 'calculo', 'ultimo', 'diasCapturados', 'sueldo', 'periodo', 'diasAguinaldo', 'normal', 'nombre', 'diasDescontar', 'exencionPrevia'];
+  var ENCABEZADO_EXPORTAR = ['Código de empleado', 'Fecha de ingreso', 'Fecha de cálculo', 'Último día laborado', 'Sueldo', 'Periodo', 'Días de aguinaldo', 'Remuneración normal', 'Días por fechas', 'Días capturados', 'Días descontados', 'Días finales', 'Aguinaldo bruto', 'Parte exenta', 'Monto gravable', 'Tasa de retención (%)', 'ISR a retener', 'Neto a pagar', 'Exención ya aplicada', 'Observaciones'];
   var ALIAS = {
     'codigo de empleado': 'codigo', 'codigo': 'codigo',
     'fecha de ingreso': 'ingreso', 'ingreso': 'ingreso',
@@ -460,10 +496,12 @@ const Motor = (function () {
     'periodo': 'periodo',
     'dias de aguinaldo': 'diasAguinaldo',
     'remuneracion normal': 'normal', 'normal': 'normal',
+    'exencion ya aplicada': 'exencionPrevia', 'exencion ya aplicada en 2026': 'exencionPrevia', 'exencion de gratificaciones ya aplicada en 2026': 'exencionPrevia',
     'nombre del trabajador': 'nombre', 'nombre': 'nombre'
   };
   var FECHA_OMISION = '2026-12-31';
   var MAX_FILAS = 500;
+  var FALTA_CODIGO = 'Código de empleado obligatorio.';
 
   function str(v) { return v === null || v === undefined ? '' : String(v).trim(); }
 
@@ -587,7 +625,8 @@ const Motor = (function () {
       esSalarioMinimo: null, dias: null, proporcion: null, salarioDiario: null, normal: null,
       bruto: null, exento: null, gravable: null, paso1: null, baseII: null, isrII: null, isrIII: null,
       diferencia: null, tasa: null, isr: null, neto: null, baseExento: null, baseNombre: '',
-      calculo: '', ingreso: '', ultimo: '', periodo: '', sueldo: null, diasAguinaldo: null, diasCapturados: null, diasPorFechas: null, diasDescontados: null, normalCapturada: false
+      calculo: '', ingreso: '', ultimo: '', periodo: '', sueldo: null, diasAguinaldo: null, diasCapturados: null, diasPorFechas: null, diasDescontados: null, normalCapturada: false,
+      exencionPrevia: null, limiteSM: null, salarioMinimoZona: null
     };
   }
 
@@ -599,7 +638,7 @@ const Motor = (function () {
     var nombre = str(t.nombre);
     var errores = [];
     var errCodigo = null;
-    if (codigo === '') errCodigo = 'Código de empleado obligatorio.';
+    if (codigo === '') errCodigo = FALTA_CODIGO;
     else if (codigo.length > 20 || !/^[\p{L}\p{N} \-_.\/]+$/u.test(codigo)) errCodigo = 'Código de empleado: use letras, números, espacio, - _ . / (máximo 20 caracteres).';
 
     var errT = validarTarifa(tabla);
@@ -619,6 +658,9 @@ const Motor = (function () {
 
     var normalCap = parseNumero(t.normal);
     if (normalCap !== null && (isNaN(normalCap) || normalCap < 0)) errores.push('Remuneración normal no válida.');
+
+    var previaCap = parseNumero(t.exencionPrevia);
+    if (previaCap !== null && (isNaN(previaCap) || previaCap < 0)) errores.push('Exención ya aplicada: número igual o mayor que cero.');
 
     var msjFecha = t.mensajesFecha || {};   // el formulario individual trae sus propios textos
     var calculo = parseFecha(t.calculo);
@@ -661,15 +703,18 @@ const Motor = (function () {
     var S = G.zona === 'general' ? G.smGeneral : G.smZlfn;
     var baseEx = G.base === 'sm' ? S : G.uma;
     var sd = periodo === 'mensual' ? sueldo / 30 : (periodo === 'semanal' ? sueldo / 7 : sueldo);
-    var esSM = periodo === 'mensual' ? sueldo <= redondear2(S * 365 / 12)
-      : (periodo === 'semanal' ? sueldo <= redondear2(S * 7) : sueldo <= S);
+    var limiteSM = periodo === 'mensual' ? redondear2(S * 365 / 12) : (periodo === 'semanal' ? redondear2(S * 7) : S);
+    var esSM = sueldo <= limiteSM;
     var minimo = periodo === 'mensual' ? S * 30 : (periodo === 'semanal' ? S * 7 : S);
     var normal = normalCap !== null ? normalCap : (periodo === 'mensual' ? sueldo : sd * 30.4);
 
     var bruto = redondear2(sd * diasAg * proporcion);
+    // La exención ya aplicada reduce el tope anual de 30 días; no toca la regla de salario mínimo.
+    var previa = previaCap === null ? 0 : redondear2(previaCap);
+    var tope = redondear2(30 * baseEx);
     var exento = esSM
       ? Math.min(bruto, redondear2(sd * Math.min(diasAg, 15) * proporcion))
-      : Math.min(bruto, redondear2(30 * baseEx));
+      : Math.min(bruto, Math.max(0, redondear2(tope - previa)));
     var gravable = redondear2(bruto - exento);
     // La retención usa la resta sin redondear, igual que la hoja; solo importa en empates de medio centavo.
     var ret = isr174(gravable > 0 ? bruto - exento : 0, normal, tabla);
@@ -680,7 +725,9 @@ const Motor = (function () {
     if (diasDescontados > 0) avisos.push((diasDescontados === 1 ? 'Se descontó 1 día' : 'Se descontaron ' + diasDescontados + ' días') + ': verifique que la ausencia proceda. La incapacidad temporal por riesgo de trabajo (accidente o enfermedad de trabajo) es tiempo computable y no se descuenta.');
     if (esSM) avisos.push('Trabajador de salario mínimo: exento el aguinaldo de ley (LISR art. 93, fr. I).');
     if (esSM && ret.isr > 0) avisos.push('El art. 96 de la LISR no permite retener a quien en el mes únicamente percibe un salario mínimo; valore si aplica.');
-    if (esSM && gravable > 0 && exento < Math.min(bruto, 30 * G.uma)) avisos.push('Con la fracc. XIV (30 días en UMA) el exento sería mayor; valore el criterio aplicable.');
+    if (esSM && previa > 0) avisos.push('La exención ya aplicada no se restó: es un trabajador de salario mínimo y su aguinaldo de ley sigue exento.');
+    if (!esSM && previa > tope) avisos.push('La exención ya aplicada (' + dinero(previa) + ') es mayor que el tope de 30 días (' + dinero(tope) + '): no queda exención disponible.');
+    if (esSM && gravable > 0 && exento < Math.min(bruto, Math.max(0, 30 * G.uma - previa))) avisos.push('Con la fracc. XIV (30 días en UMA) el exento sería mayor; valore el criterio aplicable.');
     if (sueldo < minimo - 0.005) avisos.push('Sueldo inferior al salario mínimo de la zona: verifique la zona o la jornada.');
     if (diasAg < 15) avisos.push('Menos de 15 días de aguinaldo: inferior al mínimo del art. 87 de la LFT.');
     if (anio !== '2026') avisos.push('Los valores precargados son de 2026.');
@@ -721,8 +768,21 @@ const Motor = (function () {
       diasCapturados: capt,
       diasPorFechas: diasPorFechas,
       diasDescontados: diasDescontados,
-      normalCapturada: normalCap !== null
+      normalCapturada: normalCap !== null,
+      exencionPrevia: previaCap === null ? null : previa,
+      limiteSM: limiteSM,
+      salarioMinimoZona: S
     };
+  }
+
+  // Con qué sueldo cambia el tratamiento y qué cuota diaria se usó.
+  function textoLimiteSM(r) {
+    if (!r || r.limiteSM === null) return '';
+    var f = r.periodo === 'mensual' ? ['mensuales', ' ($' + dinero(r.salarioMinimoZona) + ' × 365 ÷ 12)', 'sueldo mensual ÷ 30']
+      : r.periodo === 'semanal' ? ['semanales', ' ($' + dinero(r.salarioMinimoZona) + ' × 7)', 'sueldo semanal ÷ 7']
+        : ['diarios', '', 'la capturada'];
+    return 'Límite de salario mínimo: $' + dinero(r.limiteSM) + ' ' + f[0] + f[1] + '. Este sueldo ' +
+      (r.esSalarioMinimo ? 'no lo rebasa' : 'lo rebasa') + '. Cuota diaria usada: $' + dinero(r.salarioDiario) + ' (' + f[2] + ').';
   }
 
   function observaciones(r, repetido) {
@@ -898,13 +958,15 @@ const Motor = (function () {
           'Días descontados': r.diasDescontados === null ? '' : String(r.diasDescontados),
           'Días finales': String(r.dias),
           'Aguinaldo bruto': r.bruto.toFixed(2), 'Parte exenta': r.exento.toFixed(2), 'Monto gravable': r.gravable.toFixed(2),
-          'Tasa de retención (%)': (r.tasa * 100).toFixed(2), 'ISR a retener': r.isr.toFixed(2), 'Neto a pagar': r.neto.toFixed(2)
+          'Tasa de retención (%)': (r.tasa * 100).toFixed(2), 'ISR a retener': r.isr.toFixed(2), 'Neto a pagar': r.neto.toFixed(2),
+          'Exención ya aplicada': r.exencionPrevia === null ? '' : r.exencionPrevia.toFixed(2)
         };
       } else {
         v = {
           'Fecha de ingreso': rawFecha(t.ingreso), 'Fecha de cálculo': rawFecha(t.calculo), 'Último día laborado': rawFecha(t.ultimo),
           'Sueldo': seguroCsv(t.sueldo), 'Periodo': seguroCsv(t.periodo), 'Días de aguinaldo': seguroCsv(t.diasAguinaldo),
-          'Remuneración normal': seguroCsv(t.normal), 'Días capturados': seguroCsv(t.diasCapturados), 'Días descontados': seguroCsv(t.diasDescontar)
+          'Remuneración normal': seguroCsv(t.normal), 'Días capturados': seguroCsv(t.diasCapturados), 'Días descontados': seguroCsv(t.diasDescontar),
+          'Exención ya aplicada': seguroCsv(t.exencionPrevia)
         };
       }
       v['Código de empleado'] = codigoCsv(x.codigo);
@@ -991,6 +1053,7 @@ const Motor = (function () {
     ['dinero', 13, function (x) { return redondear2(x.r.tasa * 100); }],
     ['dinero', 15, function (x) { return x.r.isr; }, 'isr'],
     ['dinero', 15, function (x) { return x.r.neto; }, 'neto'],
+    ['dinero', 16, function (x) { return x.r.exencionPrevia; }],
     ['texto', 60, function (x) { return x.obs; }]
   ];
 
@@ -1294,6 +1357,7 @@ const Motor = (function () {
     par('Tasa de retención (%)', dinero(r.tasa * 100));
     par('ISR retenido', dinero(r.isr));
     par('Importe neto', dinero(r.neto), true);
+    y = parrafo(doc, y + 2, textoLimiteSM(r), 8);
 
     seccion('Datos del cálculo');
     par('Fecha de ingreso', fecha(r.ingreso));
@@ -1306,6 +1370,7 @@ const Motor = (function () {
     par('Sueldo (periodo ' + r.periodo + ')', dinero(r.sueldo));
     par('Días de aguinaldo', numero(r.diasAguinaldo));
     par('Remuneración normal', dinero(r.normal));
+    par('Exención ya aplicada', r.exencionPrevia === null ? '—' : dinero(r.exencionPrevia));
 
     seccion('Desglose paso a paso');
     (pasos || []).forEach(function (p, i) { y = parrafo(doc, y, (i + 1) + '. ' + p, 9) + 2; });
@@ -1340,7 +1405,9 @@ const Motor = (function () {
     observaciones: observaciones,
     contarCodigos: contarCodigos,
     limpiarCodigo: limpiarCodigo,
-    normTexto: normTexto
+    normTexto: normTexto,
+    textoLimiteSM: textoLimiteSM,
+    FALTA_CODIGO: FALTA_CODIGO
   };
   return API;
 })();
@@ -1366,7 +1433,8 @@ if (typeof module !== 'undefined') module.exports = Motor;
     { c: 'sueldo', t: 'Sueldo', num: true },
     { c: 'periodo', t: 'Periodo', sel: true },
     { c: 'diasAguinaldo', t: 'Días de aguinaldo', num: true, ph: '15' },
-    { c: 'normal', t: 'Remuneración normal', num: true }
+    { c: 'normal', t: 'Remuneración normal', num: true },
+    { c: 'exencionPrevia', t: 'Exención ya aplicada', num: true }
   ];
   var RESULTADO = [
     { k: 'diasPorFechas', t: 'Días por fechas' },
@@ -1378,11 +1446,13 @@ if (typeof module !== 'undefined') module.exports = Motor;
     { k: 'isr', t: 'ISR a retener' },
     { k: 'neto', t: 'Neto a pagar' }
   ];
+  // Columnas visibles en la vista compacta de Plantilla.
+  var PRINCIPALES = { codigo: 1, ingreso: 1, sueldo: 1, periodo: 1, diasAguinaldo: 1, bruto: 1, exento: 1, isr: 1, neto: 1 };
   var NOMBRES_TARIFA = ['Límite inferior', '', 'Cuota fija', '% sobre excedente'];
   var PLANTILLA = [
-    'Código de empleado,Fecha de ingreso,Fecha de cálculo,Último día laborado,Días capturados,Sueldo,Periodo,Días de aguinaldo,Remuneración normal,Nombre del trabajador (opcional),Días a descontar',
-    '"=""000125""",2026-03-01,,,,18000,mensual,15,,Ejemplo A,',
-    '"=""000126""",,,,,440.87,diario,15,,Ejemplo B,'
+    'Código de empleado,Fecha de ingreso,Fecha de cálculo,Último día laborado,Días capturados,Sueldo,Periodo,Días de aguinaldo,Remuneración normal,Nombre del trabajador (opcional),Días a descontar,Exención ya aplicada',
+    '"=""000125""",2026-03-01,,,,18000,mensual,15,,Ejemplo A,,',
+    '"=""000126""",,,,,440.87,diario,15,,Ejemplo B,,'
   ];
 
   var G = JSON.parse(JSON.stringify(M.GENERAL_2026));
@@ -1421,7 +1491,9 @@ if (typeof module !== 'undefined') module.exports = Motor;
       'Trabajador de salario mínimo: ' + (r.esSalarioMinimo ? 'sí' : 'no') + '.',
       r.esSalarioMinimo
         ? 'Parte exenta = menor entre el bruto y salario diario × mín(días de aguinaldo, 15) × proporción = ' + fmt(r.exento) + '.'
-        : 'Parte exenta = menor entre el bruto y 30 × ' + r.baseNombre + ' (30 × ' + fmt(r.baseExento) + ' = ' + fmt(30 * r.baseExento) + ') = ' + fmt(r.exento) + '.',
+        : r.exencionPrevia > 0
+          ? 'Parte exenta = menor entre el bruto y la exención disponible: 30 × ' + r.baseNombre + ' (' + fmt(30 * r.baseExento) + ') − ya aplicada (' + fmt(r.exencionPrevia) + '), sin bajar de 0 = ' + fmt(r.exento) + '.'
+          : 'Parte exenta = menor entre el bruto y 30 × ' + r.baseNombre + ' (30 × ' + fmt(r.baseExento) + ' = ' + fmt(30 * r.baseExento) + ') = ' + fmt(r.exento) + '.',
       'Monto gravable = bruto − exento = ' + fmt(r.gravable) + '.',
       'Remuneración normal' + (r.normalCapturada ? ' (capturada)' : r.periodo === 'mensual' ? ' (sueldo mensual)' : ' (estimada: salario diario × 30.4)') + ': ' + fmt(r.normal) + '.'
     ];
@@ -1478,6 +1550,7 @@ if (typeof module !== 'undefined') module.exports = Motor;
       periodo: $('i-periodo').value,
       diasAguinaldo: $('i-diasag').value,
       normal: $('i-normal').value,
+      exencionPrevia: $('i-exprevia').value,
       mensajesFecha: {}
     };
     // Una fecha a medio capturar deja value vacío; sin esto se calcularía como si no hubiera fecha.
@@ -1504,6 +1577,19 @@ if (typeof module !== 'undefined') module.exports = Motor;
     $(id).hidden = texto === '';
   }
 
+  var ETIQUETA_SUELDO = { mensual: ['Sueldo mensual', '18,000.00'], semanal: ['Sueldo semanal', '4,200.00'], diario: ['Cuota diaria', '600.00'] };
+
+  function nombreZona() { return G.zona === 'general' ? 'General' : 'Frontera norte (ZLFN)'; }
+
+  function supuestosDe(r) {
+    var base = r.esSalarioMinimo
+      ? 'aguinaldo de ley de salario mínimo (LISR art. 93, fr. I)'
+      : (G.base === 'sm' ? 'salario mínimo' : 'UMA') + ' ($' + fmt(r.baseExento) + ')';
+    return 'Zona: ' + nombreZona() + ' · Días considerados: ' + r.dias + ' · Base de exención: ' + base +
+      (!r.esSalarioMinimo && r.exencionPrevia > 0 ? ' · Exención ya aplicada: $' + fmt(r.exencionPrevia) : '') +
+      ' · ISR: art. 174 del RLISR, sin subsidio.';
+  }
+
   function recalcularIndividual() {
     var t = datosIndividual();
     var r = M.calcular(t, G);
@@ -1515,11 +1601,24 @@ if (typeof module !== 'undefined') module.exports = Motor;
       (est.capturada === null ? '.' : '. Para el ISR se usa la capturada: ' + fmt(est.capturada) + '.');
     $('i-hint').hidden = ver;
     $('i-ir').hidden = !ver;
-    $('i-hint').textContent = oculto.i ? 'Resultados limpios. Pulse «Calcular» para generarlos de nuevo.' : 'Capture el código y el sueldo para ver el resultado.';
+    $('i-hint').textContent = oculto.i ? 'Resultados limpios. Pulse «Calcular» para generarlos de nuevo.' : 'Capture el sueldo para ver el resultado.';
+    var etiqueta = ETIQUETA_SUELDO[t.periodo] || ETIQUETA_SUELDO.mensual;
+    $('i-sueldo-et').textContent = etiqueta[0];
+    $('i-sueldo').placeholder = etiqueta[1];
+    // Sin código se ve el resultado; el código solo hace falta para exportar.
+    var sinCodigo = M.limpiarCodigo(t.codigo) === '';
+    var errores = r.errores.filter(function (e) { return !(sinCodigo && e === M.FALTA_CODIGO); });
+    var calculado = r.bruto !== null && errores.length === 0;
     var quien = ver ? [r.codigo, r.nombre].filter(Boolean).join(' · ') : '';
     $('i-res-titulo').textContent = quien ? 'Resultado: ' + quien : 'Resultado';
-    listar($('i-errores'), (ver && !r.ok) ? r.errores : []);
-    listar($('i-avisos'), (ver && r.ok) ? r.avisos : []);
+    listar($('i-errores'), ver ? errores : []);
+    listar($('i-avisos'), (ver && calculado) ? r.avisos : []);
+    $('i-falta-codigo').hidden = !(ver && calculado && sinCodigo);
+    var conImportes = ver && r.bruto !== null;
+    $('i-supuestos').textContent = conImportes ? supuestosDe(r) : '';
+    $('i-supuestos').hidden = !conImportes;
+    $('i-limite').textContent = conImportes ? M.textoLimiteSM(r) : '';
+    $('i-limite').hidden = !conImportes;
     pintarMarca('i-marca', ver && r.bruto !== null);
     ['bruto', 'exento', 'gravable', 'tasa', 'isr', 'neto'].forEach(function (k) {
       var txt = '—';
@@ -1581,9 +1680,10 @@ if (typeof module !== 'undefined') module.exports = Motor;
   }
 
   function avisoSm() {
-    $('g-aviso-sm').hidden = G.base !== 'sm';
-    $('g-resumen').textContent = '· Zona: ' + (G.zona === 'general' ? 'General' : 'Frontera norte (ZLFN)') +
-      ' · Base de exentos: ' + (G.base === 'sm' ? 'Salario mínimo' : 'UMA');
+    $('g-aviso-sm').className = G.base === 'sm' ? 'aviso-sm' : 'nota';
+    var base = G.base === 'sm' ? 'Salario mínimo' : 'UMA';
+    $('g-resumen').textContent = '· Zona: ' + nombreZona() + ' · Base de exentos: ' + base;
+    $('pla-zona').textContent = 'Zona para todas las filas: ' + nombreZona() + ' · Base de exentos: ' + base + '. Se cambia en «Datos generales y tarifa».';
   }
 
   function recalcularTodo() {
@@ -1597,7 +1697,7 @@ if (typeof module !== 'undefined') module.exports = Motor;
 
   /* ---------- Plantilla ---------- */
   function nuevoT() {
-    return { codigo: '', nombre: '', ingreso: '', calculo: '', ultimo: '', diasCapturados: '', diasDescontar: '', sueldo: '', periodo: '', diasAguinaldo: '', normal: '' };
+    return { codigo: '', nombre: '', ingreso: '', calculo: '', ultimo: '', diasCapturados: '', diasDescontar: '', sueldo: '', periodo: '', diasAguinaldo: '', normal: '', exencionPrevia: '' };
   }
 
   function recalcularFila(f) {
@@ -1639,7 +1739,17 @@ if (typeof module !== 'undefined') module.exports = Motor;
     filas.forEach(function (f) { if (f.el) pintarFila(f, cnt); });
   }
 
+  // Avisa si la vista compacta está escondiendo datos capturados.
+  function pintarOcultas() {
+    var compacta = $('tabla-plantilla').classList.contains('compacta');
+    var conDatos = !compacta ? [] : ENTRADA.filter(function (c) {
+      return !PRINCIPALES[c.c] && filas.some(function (f) { return String(f.t[c.c] || '').trim() !== ''; });
+    }).map(function (c) { return c.t; });
+    $('pla-ocultas').textContent = conDatos.length ? 'Hay datos en columnas ocultas: ' + conDatos.join(', ') + '.' : '';
+  }
+
   function actualizarTotales() {
+    pintarOcultas();
     var n = 0, err = 0;
     var c = { bruto: 0, exento: 0, gravable: 0, isr: 0, neto: 0 };
     filas.forEach(function (f) {
@@ -1665,6 +1775,7 @@ if (typeof module !== 'undefined') module.exports = Motor;
     tr.dataset.idx = String(i);
     ENTRADA.forEach(function (c) {
       var td = crear('td', '', c.num ? 'num' : '');
+      if (!PRINCIPALES[c.c]) td.classList.add('extra');
       td.dataset.label = c.t;
       var el;
       if (c.sel) {
@@ -1706,6 +1817,7 @@ if (typeof module !== 'undefined') module.exports = Motor;
     });
     RESULTADO.forEach(function (c) {
       var td = crear('td', '', 'num');
+      if (!PRINCIPALES[c.k]) td.classList.add('extra');
       td.dataset.r = c.k;
       td.dataset.label = c.t;
       tr.appendChild(td);
@@ -1944,17 +2056,37 @@ if (typeof module !== 'undefined') module.exports = Motor;
   });
 
   /* ---------- Nuevo cálculo, limpiar y exportar ---------- */
-  var DEFECTOS = { 'i-codigo': '', 'i-nombre': '', 'i-ingreso': '', 'i-calculo': '2026-12-31', 'i-ultimo': '', 'i-capt': '', 'i-desc': '', 'i-sueldo': '', 'i-periodo': 'mensual', 'i-diasag': '15', 'i-normal': '' };
+  var DEFECTOS = { 'i-codigo': '', 'i-nombre': '', 'i-ingreso': '', 'i-calculo': '2026-12-31', 'i-ultimo': '', 'i-capt': '', 'i-desc': '', 'i-sueldo': '', 'i-periodo': 'mensual', 'i-diasag': '15', 'i-normal': '', 'i-exprevia': '' };
+
+  // Confirmación propia: la ventana del navegador puede quedar bloqueada y el botón parecería no funcionar.
+  var alConfirmar = null;
+  function confirmar(texto, accion) {
+    alConfirmar = accion;
+    $('confirmar-texto').textContent = texto;
+    $('confirmar').showModal();
+    $('confirmar-no').focus();
+  }
+  $('confirmar-no').addEventListener('click', function () { alConfirmar = null; $('confirmar').close(); });
+  $('confirmar-si').addEventListener('click', function () {
+    var accion = alConfirmar;
+    alConfirmar = null;
+    $('confirmar').close();
+    if (accion) accion();
+  });
 
   $('i-nuevo').addEventListener('click', function () {
     var hayDatos = Object.keys(DEFECTOS).some(function (id) { return $(id).value !== DEFECTOS[id] || $(id).validity.badInput; });
-    if (hayDatos && !window.confirm('¿Borrar los datos y resultados de la captura individual?')) return;
+    if (hayDatos) confirmar('¿Borrar los datos y resultados de la captura individual?', nuevoIndividual);
+    else nuevoIndividual();
+  });
+
+  function nuevoIndividual() {
     Object.keys(DEFECTOS).forEach(function (id) { $(id).value = DEFECTOS[id]; });
     oculto.i = false;
     msg('i-msg', '');
     recalcularIndividual();
     $('i-codigo').focus();
-  });
+  }
   $('i-limpiar').addEventListener('click', function () {
     oculto.i = true;
     msg('i-msg', '');
@@ -1967,7 +2099,11 @@ if (typeof module !== 'undefined') module.exports = Motor;
 
   $('pla-nuevo').addEventListener('click', function () {
     var hayDatos = filas.some(function (f) { return !M.esVacia(f.t); }) || $('pegar-texto').value.trim() !== '';
-    if (hayDatos && !window.confirm('¿Borrar todas las filas y resultados de la carga masiva?')) return;
+    if (hayDatos) confirmar('¿Borrar todas las filas y resultados de la carga masiva?', nuevaPlantilla);
+    else nuevaPlantilla();
+  });
+
+  function nuevaPlantilla() {
     filas = [];
     pagina = 0;
     oculto.pla = false;
@@ -1978,7 +2114,7 @@ if (typeof module !== 'undefined') module.exports = Motor;
     actualizarTotales();
     msg('pla-msg', '');
     $('btn-agregar').focus();
-  });
+  }
   $('pla-limpiar').addEventListener('click', function () {
     oculto.pla = true;
     $('ver-caja').hidden = true;
@@ -2046,6 +2182,13 @@ if (typeof module !== 'undefined') module.exports = Motor;
     });
   });
 
+  $('pla-columnas').addEventListener('click', function () {
+    var todas = !$('tabla-plantilla').classList.toggle('compacta');
+    $('pla-columnas').setAttribute('aria-pressed', String(todas));
+    $('pla-columnas').textContent = todas ? 'Ver solo las principales' : 'Ver todas las columnas';
+    pintarOcultas();
+  });
+
   $('pag-ant').addEventListener('click', function () { pagina--; renderPagina(); });
   $('pag-sig').addEventListener('click', function () { pagina++; renderPagina(); });
 
@@ -2062,8 +2205,13 @@ if (typeof module !== 'undefined') module.exports = Motor;
   /* Cabecera de la tabla */
   (function () {
     var tr = document.createElement('tr');
-    ENTRADA.forEach(function (c) { tr.appendChild(crear('th', c.t, c.num ? 'num' : '')); });
-    RESULTADO.forEach(function (c) { tr.appendChild(crear('th', c.t, 'num')); });
+    function cabecera(texto, clase, clave) {
+      var th = crear('th', texto, clase);
+      if (!PRINCIPALES[clave]) th.classList.add('extra');
+      tr.appendChild(th);
+    }
+    ENTRADA.forEach(function (c) { cabecera(c.t, c.num ? 'num' : '', c.c); });
+    RESULTADO.forEach(function (c) { cabecera(c.t, 'num', c.k); });
     tr.appendChild(crear('th', 'Observaciones'));
     tr.appendChild(crear('th', 'Acciones'));
     $('cab').appendChild(tr);
