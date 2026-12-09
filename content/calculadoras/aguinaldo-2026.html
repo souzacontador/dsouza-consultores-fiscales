@@ -122,6 +122,24 @@ textarea { min-height: 120px; font-family: ui-monospace, Consolas, monospace; fo
   #pan-pla > * { flex-shrink: 0; }
   #pan-pla .msg { margin: 0; min-height: 0; }
 }
+.fuentes a { color: var(--teal); overflow-wrap: anywhere; }
+a.btn { display: inline-flex; align-items: center; text-decoration: none; }
+@media (min-width: 900px) { .ver-resultado { display: none !important; } }
+/* Pantallas angostas: cada renglón de las tablas se vuelve una ficha, sin desplazamiento lateral. */
+@media (max-width: 700px) {
+  .tabla-tarifa { overflow: visible; }
+  .tabla-wrap { max-height: none; overflow: visible; }
+  .tabla-tarifa table, .tabla-tarifa tbody, .datos-tabla, .datos-tabla tbody { display: block; width: 100%; min-width: 0; }
+  .tabla-tarifa thead, .datos-tabla thead { display: none; }
+  .tabla-tarifa tr, .datos-tabla tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 10px; border-bottom: 3px solid var(--borde); }
+  .tabla-tarifa td, .tabla-tarifa td:first-child, .datos-tabla td, .datos-tabla td:first-child { display: block; position: static; min-width: 0; padding: 0; border: 0; text-align: left; white-space: normal; }
+  .tabla-tarifa td::before, .datos-tabla td::before { content: attr(data-label); display: block; font-size: 0.78rem; font-weight: 600; color: var(--gris); }
+  .tabla-tarifa td:first-child, .datos-tabla td.obs, .datos-tabla td.acciones { grid-column: 1 / -1; }
+  .tabla-tarifa input, .datos-tabla td input, .datos-tabla td select { min-width: 0; text-align: left; }
+  .datos-tabla td.num, .datos-tabla td input.num { text-align: left; }
+  .est, .verifique { white-space: normal; }
+}
+@media (max-width: 420px) { #g-base, #g-zona { font-size: 0.85rem; padding-left: 6px; padding-right: 2px; } }
 </style>
 </head>
 <body>
@@ -189,6 +207,37 @@ textarea { min-height: 120px; font-family: ui-monospace, Consolas, monospace; fo
       </div>
     </details>
 
+    <details class="datos" id="ayuda">
+      <summary>Cómo se calcula y fuentes oficiales</summary>
+      <div class="datos-cuerpo">
+        <h2>Cómo se calcula</h2>
+        <ol class="desglose">
+          <li><strong>Días considerados:</strong> del 1 de enero (o de la fecha de ingreso, si es posterior) a la fecha de corte (o al último día laborado), con un máximo de 365, menos los días a descontar. Si se capturan días, sustituyen a las fechas.</li>
+          <li><strong>Proporción</strong> = días considerados ÷ 365.</li>
+          <li><strong>Salario diario:</strong> sueldo mensual ÷ 30, sueldo semanal ÷ 7 o la cuota diaria.</li>
+          <li><strong>Aguinaldo bruto</strong> = salario diario × días de aguinaldo (15 si el campo queda vacío) × proporción.</li>
+          <li><strong>Parte exenta.</strong> En general: el menor entre el bruto y 30 veces la UMA diaria (o el salario mínimo, si se elige esa base; LISR art. 93, fr. XIV). Trabajador de salario mínimo: el menor entre el bruto y su salario diario × hasta 15 días de aguinaldo × proporción (fr. I).</li>
+          <li><strong>Monto gravable</strong> = bruto − parte exenta.</li>
+          <li><strong>ISR (opción del artículo 174 del RLISR).</strong> La calculadora la aplica a la parte gravada: a) gravable ÷ 365 × 30.4; b) se suma la remuneración normal del mes (si el campo queda vacío: el sueldo mensual, o el salario diario × 30.4) y se aplica la tarifa mensual; c) se resta el ISR que corresponde solo a la remuneración normal; d) tasa = esa diferencia ÷ el resultado de a); e) ISR a retener = tasa × gravable. No se aplica subsidio para el empleo.</li>
+          <li><strong>Neto a pagar</strong> = bruto − ISR.</li>
+        </ol>
+        <h2>Fecha de corte y fecha de pago</h2>
+        <p class="nota">La «Fecha de cálculo del aguinaldo» es la fecha de corte: hasta ella se cuentan los días. No es la fecha de pago. El aguinaldo debe pagarse antes del 20 de diciembre (LFT art. 87).</p>
+        <h2>Fuentes oficiales</h2>
+        <ul class="desglose fuentes">
+          <li><a href="https://www.diputados.gob.mx/LeyesBiblio/pdf/LFT.pdf" target="_blank" rel="noopener noreferrer">Ley Federal del Trabajo (art. 87)</a></li>
+          <li><a href="https://www.diputados.gob.mx/LeyesBiblio/pdf/LISR.pdf" target="_blank" rel="noopener noreferrer">Ley del Impuesto sobre la Renta (arts. 93 y 96)</a></li>
+          <li><a href="https://www.diputados.gob.mx/LeyesBiblio/regley/Reg_LISR_060516.pdf" target="_blank" rel="noopener noreferrer">Reglamento de la Ley del ISR (art. 174)</a></li>
+          <li><a href="https://www.sat.gob.mx/minisitio/NormatividadRMFyRGCE/documentos2026/rmf/anexos/Anexo-8-RMF-2026_DOF-28122025.pdf" target="_blank" rel="noopener noreferrer">Anexo 8 de la RMF 2026, tarifas (DOF 28-12-2025)</a></li>
+          <li><a href="https://dof.gob.mx/nota_detalle.php?codigo=5778072&amp;fecha=09/01/2026" target="_blank" rel="noopener noreferrer">Valor de la UMA 2026 (DOF 09-01-2026)</a></li>
+          <li><a href="https://dof.gob.mx/nota_detalle.php?codigo=5775534&amp;fecha=09/12/2025" target="_blank" rel="noopener noreferrer">Salarios mínimos 2026 (DOF 09-12-2025)</a></li>
+          <li><a href="https://dof.gob.mx/nota_detalle.php?codigo=5423663&amp;fecha=27/01/2016" target="_blank" rel="noopener noreferrer">Decreto de desindexación del salario mínimo (DOF 27-01-2016)</a></li>
+          <li><a href="https://www.gob.mx/cms/uploads/attachment/file/1085884/Minuta_segunda_reunion_2026_VF_24.06.2026.pdf" target="_blank" rel="noopener noreferrer">Minuta del SAT con Síndicos del Contribuyente, 10-06-2026 (planteamiento 11)</a></li>
+        </ul>
+        <p class="nota">Enlaces revisados el 8 de diciembre de 2026.</p>
+      </div>
+    </details>
+
     <p id="g-marca" class="aviso-sm marca-parametros" role="status" hidden></p>
 
     <div class="pestanas" role="tablist">
@@ -201,6 +250,7 @@ textarea { min-height: 120px; font-family: ui-monospace, Consolas, monospace; fo
         <button type="button" class="btn secundario" id="i-nuevo">Nuevo cálculo</button>
         <button type="button" class="btn secundario" id="i-limpiar" disabled>Limpiar resultados</button>
         <button type="button" class="btn" id="i-calcular" hidden>Calcular</button>
+        <a class="btn secundario ver-resultado" id="i-ir" href="#i-resultado" hidden>Ver resultado</a>
         <span class="exportar">
           <button type="button" class="btn" id="i-exportar" aria-expanded="false" aria-controls="i-opciones" disabled>Exportar resultados</button>
           <span class="opciones" id="i-opciones" hidden>
@@ -230,6 +280,7 @@ textarea { min-height: 120px; font-family: ui-monospace, Consolas, monospace; fo
             <div class="campo">
               <label for="i-calculo">Fecha de cálculo del aguinaldo</label>
               <input id="i-calculo" type="date" value="2026-12-31">
+              <p class="nota">Es la fecha de corte para contar los días, no la fecha de pago. Para un trabajador activo, use el 31 de diciembre. El aguinaldo debe pagarse antes del 20 de diciembre.</p>
             </div>
             <div class="campo">
               <label for="i-ultimo">Último día laborado (opcional)</label>
@@ -270,7 +321,7 @@ textarea { min-height: 120px; font-family: ui-monospace, Consolas, monospace; fo
           </div>
         </div>
 
-        <div class="tarjeta" aria-live="polite">
+        <div class="tarjeta" id="i-resultado" aria-live="polite">
           <h2 id="i-res-titulo">Resultado</h2>
           <p id="i-hint" class="nota">Capture el código y el sueldo para ver el resultado.</p>
           <p id="i-marca" class="aviso-sm marca-parametros" hidden></p>
@@ -321,6 +372,7 @@ textarea { min-height: 120px; font-family: ui-monospace, Consolas, monospace; fo
       </div>
 
       <p class="nota">En Excel, escriba el código con apóstrofo inicial ('000127) para conservar los ceros. Remuneración normal: incluya todo el ingreso ordinario regular del mes (RLISR art. 174, fr. II). Si queda vacía, con periodo mensual se usa el sueldo; con periodo semanal o diario, el salario diario × 30.4. Un 0 capturado se usa como 0.</p>
+      <p class="nota">«Fecha de cálculo» es la fecha de corte para contar los días, no la fecha de pago. Para un trabajador activo, use el 31 de diciembre. El aguinaldo debe pagarse antes del 20 de diciembre.</p>
       <details class="nota">
         <summary>Orden de columnas al importar o pegar</summary>
         Código de empleado, Fecha de ingreso, Fecha de cálculo, Último día laborado, Días capturados, Sueldo, Periodo, Días de aguinaldo, Remuneración normal, Nombre del trabajador (opcional), Días a descontar. Con encabezado, las columnas se asignan por nombre. Sin encabezado, para usar «Días a descontar» deje la columna del nombre, aunque vaya vacía.
@@ -362,7 +414,7 @@ textarea { min-height: 120px; font-family: ui-monospace, Consolas, monospace; fo
   </main>
 
   <footer class="pie">
-    <p>Fundamento: LFT art. 87; LISR arts. 93 y 96; RLISR art. 174; Decreto DOF 27-01-2016 (UMA); Anexo 8 RMF 2026, B.V (DOF 28-12-2025). Trabajadores de salario mínimo: criterio informativo del SAT (minuta de Síndicos del Contribuyente, 10-06-2026).</p>
+    <p>Fundamento: LFT art. 87; LISR arts. 93 y 96; RLISR art. 174; Decreto DOF 27-01-2016 (UMA); Anexo 8 RMF 2026, B.V (DOF 28-12-2025). Trabajadores de salario mínimo: LISR art. 93, fr. I; en el mismo sentido, minuta del SAT con Síndicos del Contribuyente, 10-06-2026 (informativa).</p>
   </footer>
 </div>
 
@@ -1452,6 +1504,7 @@ if (typeof module !== 'undefined') module.exports = Motor;
     $('i-estimado').textContent = !est ? '' : 'Remuneración ordinaria mensual estimada: ' + fmt(est.cuota) + ' × 30.4 = ' + fmt(est.mensual) +
       (est.capturada === null ? '.' : '. Para el ISR se usa la capturada: ' + fmt(est.capturada) + '.');
     $('i-hint').hidden = ver;
+    $('i-ir').hidden = !ver;
     $('i-hint').textContent = oculto.i ? 'Resultados limpios. Pulse «Calcular» para generarlos de nuevo.' : 'Capture el código y el sueldo para ver el resultado.';
     var quien = ver ? [r.codigo, r.nombre].filter(Boolean).join(' · ') : '';
     $('i-res-titulo').textContent = quien ? 'Resultado: ' + quien : 'Resultado';
@@ -1509,6 +1562,9 @@ if (typeof module !== 'undefined') module.exports = Motor;
       tr.appendChild(sup);
       tr.appendChild(celdaTarifa(i, 2));
       tr.appendChild(celdaTarifa(i, 3));
+      ['Renglón', 'Límite inferior', 'Límite superior', 'Cuota fija', '% sobre excedente'].forEach(function (t, c) {
+        tr.children[c].dataset.label = t;
+      });
       tb.appendChild(tr);
     });
     refrescarSuperiores();
@@ -1599,6 +1655,7 @@ if (typeof module !== 'undefined') module.exports = Motor;
     tr.dataset.idx = String(i);
     ENTRADA.forEach(function (c) {
       var td = crear('td', '', c.num ? 'num' : '');
+      td.dataset.label = c.t;
       var el;
       if (c.sel) {
         el = document.createElement('select');
@@ -1640,10 +1697,12 @@ if (typeof module !== 'undefined') module.exports = Motor;
     RESULTADO.forEach(function (c) {
       var td = crear('td', '', 'num');
       td.dataset.r = c.k;
+      td.dataset.label = c.t;
       tr.appendChild(td);
     });
     var tdObs = crear('td', '', 'obs');
     tdObs.dataset.r = 'obs';
+    tdObs.dataset.label = 'Observaciones';
     tr.appendChild(tdObs);
     var tdAc = crear('td', '', 'acciones');
     var bv = crear('button', 'Ver', 'btn secundario');

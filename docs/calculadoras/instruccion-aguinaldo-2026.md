@@ -74,6 +74,12 @@ Base para exentos: `uma` (por omisión) o `sm` (salario mínimo). Zona del salar
 
 **Notas en pantalla.** «¿Cómo se redondea?» bajo «Desglose paso a paso» (también en el PDF individual): a centavos el bruto, la parte exenta, el monto gravable, el ISR y el neto; los pasos del art. 174 y la tasa no se redondean al calcular. Remuneración normal (nota del campo y de Plantilla): vacía = sueldo si es mensual, salario diario × 30.4 si es semanal o diario; un 0 capturado se usa como 0.
 
+**Presentación.** Sección plegable «Cómo se calcula y fuentes oficiales» (fórmula, fecha de corte contra fecha de pago y enlaces oficiales revisados el 2026-12-08). Junto a la fecha de cálculo: es la fecha de corte, no la de pago, y «El aguinaldo debe pagarse antes del 20 de diciembre». Hasta 700 px, las tablas de tarifa y plantilla se muestran como fichas; hasta 899 px aparece «Ver resultado».
+
+**Salario mínimo mensual.** El tope mensual (diario × 365 ÷ 12: 13,409.80 ZLFN; 9,582.47 general) coincide con el resolutivo CUARTO de la resolución de salarios mínimos, DOF 09-12-2025.
+
+**Tope de la exención con salario mínimo (decisión del titular, 2026-12-08).** Se conserva: salario diario (sueldo mensual ÷ 30) × hasta 15 días × proporción, sin limitarlo a 15 salarios mínimos. No se localizó fundamento que decida entre ambas lecturas de la LISR art. 93, fr. I.
+
 ### 3.3 Aguinaldo
 
 1. Fin = `ultimo` si se capturó; si no, `calculo`. `ultimo` debe estar entre el 1 de enero del año de `calculo` y `calculo`.
@@ -147,7 +153,7 @@ La tarifa editada se valida (límites inferiores ascendentes, el primero ≤ 0.0
 - **Individual:** formulario; resultado en vivo con bruto, exento, gravable, tasa, ISR y neto, y el desglose paso a paso visible.
 - **Plantilla:** tabla editable; botones Agregar fila, Pegar datos, Importar CSV, Descargar plantilla (más las acciones de 4.1). Máximo 500 filas, informando cuántas se descartan. Paginación de 50 filas. Totales de todas las filas válidas: bruto, exento, gravable, ISR y neto; se indica cuántas filas con error quedan fuera. Botón "Ver" por fila para el desglose completo. Se muestran código y, si existe, nombre. Las filas totalmente vacías se ignoran.
 - Al editar una celda solo se recalcula esa fila y los totales, sin perder el foco.
-- Pie: "Fundamento: LFT art. 87; LISR arts. 93 y 96; RLISR art. 174; Decreto DOF 27-01-2016 (UMA); Anexo 8 RMF 2026, B.V (DOF 28-12-2025). Trabajadores de salario mínimo: criterio informativo del SAT (minuta de Síndicos del Contribuyente, 10-06-2026)."
+- Pie: "Fundamento: LFT art. 87; LISR arts. 93 y 96; RLISR art. 174; Decreto DOF 27-01-2016 (UMA); Anexo 8 RMF 2026, B.V (DOF 28-12-2025). Trabajadores de salario mínimo: LISR art. 93, fr. I; en el mismo sentido, minuta del SAT con Síndicos del Contribuyente, 10-06-2026 (informativa)."
 
 ### 4.1 Acciones (en las dos modalidades; solo afectan a la activa)
 
