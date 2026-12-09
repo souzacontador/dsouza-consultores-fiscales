@@ -218,7 +218,7 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
           <li><strong>Aguinaldo bruto</strong> = salario diario × días de aguinaldo (15 si el campo queda vacío) × proporción.</li>
           <li><strong>Parte exenta.</strong> En general: el menor entre el bruto y 30 veces la UMA diaria (o el salario mínimo, si se elige esa base; LISR art. 93, fr. XIV). Trabajador de salario mínimo: el menor entre el bruto y su salario diario × hasta 15 días de aguinaldo × proporción (fr. I).</li>
           <li><strong>Monto gravable</strong> = bruto − parte exenta.</li>
-          <li><strong>ISR (opción del artículo 174 del RLISR).</strong> La calculadora la aplica a la parte gravada: a) gravable ÷ 365 × 30.4; b) se suma la remuneración normal del mes (si el campo queda vacío: el sueldo mensual, o el salario diario × 30.4) y se aplica la tarifa mensual; c) se resta el ISR que corresponde solo a la remuneración normal; d) tasa = esa diferencia ÷ el resultado de a); e) ISR a retener = tasa × gravable. No se aplica subsidio para el empleo.</li>
+          <li><strong>ISR (opción del artículo 174 del RLISR).</strong> La calculadora la aplica a la parte gravada: a) gravable ÷ 365 × 30.4, redondeado a centavos; b) se suma la remuneración normal del mes (si el campo queda vacío: el sueldo mensual, o el salario diario × 30.4) y se aplica la tarifa mensual; c) se resta el ISR que corresponde solo a la remuneración normal (los dos importes de la tarifa, a centavos); d) tasa = esa diferencia ÷ el resultado de a), cortada a dos decimales en por ciento; e) ISR a retener = tasa × gravable. No se aplica subsidio para el empleo.</li>
           <li><strong>Neto a pagar</strong> = bruto − ISR.</li>
         </ol>
         <h2>Fecha de corte y fecha de pago</h2>
@@ -336,7 +336,7 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
             <div><dt>Neto a pagar</dt><dd id="i-res-neto">—</dd></div>
           </dl>
           <h3>Desglose paso a paso</h3>
-          <details class="nota" id="i-redondeo"><summary>¿Cómo se redondea?</summary> El aguinaldo bruto, la parte exenta, el monto gravable, el ISR y el neto se redondean a centavos. Los pasos del artículo 174 del RLISR, incluida la tasa, no se redondean al calcular. Por eso, multiplicar la tasa mostrada por el monto gravable puede no dar exactamente el ISR. Es un criterio de la calculadora: ese artículo no fija regla de redondeo.</details>
+          <details class="nota" id="i-redondeo"><summary>¿Cómo se redondea?</summary> El aguinaldo bruto, la parte exenta, el monto gravable, el ISR y el neto se redondean a centavos. En el método del artículo 174 del RLISR también se redondean a centavos el paso 1 y los dos importes de la tarifa; la tasa se corta a dos decimales en por ciento, sin redondear (por ejemplo, 10.879 % queda en 10.87 %), y con ella se calcula el ISR. Es un criterio de la calculadora: ese artículo no fija regla de redondeo.</details>
           <ol id="i-desglose" class="desglose"></ol>
         </div>
       </div>
@@ -477,6 +477,11 @@ const Motor = (function () {
     return r / 100 + 0;
   }
 
+  // Redondeo a centavos como REDONDEAR de Excel: toma el número con 15 cifras significativas.
+  function redondearExcel(n) {
+    return Math.round(Number((Number(n) * 100).toPrecision(15))) / 100 + 0;
+  }
+
   function validarTarifa(tabla) {
     if (!Array.isArray(tabla) || tabla.length === 0) return 'la tarifa no tiene renglones.';
     for (var i = 0; i < tabla.length; i++) {
@@ -493,26 +498,30 @@ const Motor = (function () {
 
   function tarifa(x, tabla) {
     tabla = tabla || TARIFA_2026;
-    if (!(x >= 0.01)) return 0;
-    var fila = null;
-    for (var i = 0; i < tabla.length; i++) {
-      if (tabla[i][0] <= x) fila = tabla[i];
+    if (!(x > 0)) return 0;
+    var i = 0;
+    for (var k = 0; k < tabla.length; k++) {
+      if (tabla[k][0] <= x) i = k;
     }
-    if (!fila) return 0;
-    return fila[2] + (x - fila[0]) * fila[3] / 100;
+    // Como en la hoja de cálculo de referencia: en el primer renglón el porcentaje se aplica a toda la base.
+    var excedente = i === 0 ? x : x - tabla[i][0];
+    return excedente * (tabla[i][3] / 100) + tabla[i][2];
   }
 
+  // Redondeos iguales a los de la hoja de cálculo de referencia: paso 1 y los dos importes
+  // de la tarifa a centavos, y la tasa cortada (no redondeada) a 4 decimales.
   function isr174(gravable, normal, tabla) {
     tabla = tabla || TARIFA_2026;
-    var isrIII = tarifa(normal, tabla);
+    var isrIII = redondearExcel(tarifa(normal, tabla));
     var paso1 = 0, baseII = normal, isrII = isrIII, diferencia = 0, tasa = 0, isr = 0;
     if (gravable > 0) {
-      paso1 = gravable / 365 * 30.4;
-      baseII = normal + paso1;
-      isrII = tarifa(baseII, tabla);
+      paso1 = redondearExcel(gravable / 365 * 30.4);
+      baseII = paso1 + normal;
+      isrII = redondearExcel(tarifa(baseII, tabla));
       diferencia = isrII - isrIII;
-      tasa = diferencia / paso1;
-      isr = redondear2(tasa * gravable);
+      // Con un gravable de pocos centavos el paso 1 es 0.00 y no hay diferencia que dividir.
+      if (diferencia !== 0) tasa = Math.floor(Number((diferencia / paso1 * 10000).toPrecision(15))) / 10000;
+      isr = redondearExcel(tasa * gravable);
     }
     return { paso1: paso1, baseII: baseII, isrII: isrII, isrIII: isrIII, diferencia: diferencia, tasa: tasa, isr: isr };
   }
@@ -662,7 +671,8 @@ const Motor = (function () {
       ? Math.min(bruto, redondear2(sd * Math.min(diasAg, 15) * proporcion))
       : Math.min(bruto, redondear2(30 * baseEx));
     var gravable = redondear2(bruto - exento);
-    var ret = isr174(gravable, normal, tabla);
+    // La retención usa la resta sin redondear, igual que la hoja; solo importa en empates de medio centavo.
+    var ret = isr174(gravable > 0 ? bruto - exento : 0, normal, tabla);
     var neto = redondear2(bruto - ret.isr);
 
     var avisos = [];
@@ -1418,12 +1428,12 @@ if (typeof module !== 'undefined') module.exports = Motor;
     if (r.gravable <= 0) {
       pasos.push('Sin monto gravable: no hay retención (ISR = 0.00).');
     } else {
-      pasos.push('Paso 1 = gravable ÷ 365 × 30.4 = ' + fmt(r.paso1) + '.');
+      pasos.push('Paso 1 = gravable ÷ 365 × 30.4, a centavos = ' + fmt(r.paso1) + '.');
       pasos.push('Base II = normal + paso 1 = ' + fmt(r.baseII) + '.');
       pasos.push('ISR sobre base II (tarifa) = ' + fmt(r.isrII) + '.');
       pasos.push('ISR sobre la normal (tarifa) = ' + fmt(r.isrIII) + '.');
       pasos.push('Diferencia = ' + fmt(r.diferencia) + '.');
-      pasos.push('Tasa = diferencia ÷ paso 1 = ' + pct(r.tasa) + '.');
+      pasos.push('Tasa = diferencia ÷ paso 1, cortada a 2 decimales = ' + pct(r.tasa) + '.');
       pasos.push('ISR a retener = tasa × gravable = ' + fmt(r.isr) + '.');
     }
     pasos.push('Neto a pagar = bruto − ISR = ' + fmt(r.neto) + '.');

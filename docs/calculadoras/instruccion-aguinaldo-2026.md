@@ -72,7 +72,7 @@ Base para exentos: `uma` (por omisión) o `sm` (salario mínimo). Zona del salar
 
 **Marca de parámetros modificados.** Se activa si la tarifa, la UMA o alguno de los salarios mínimos difiere del precargado 2026 (la base de exentos y la zona no cuentan). Texto: «Cálculo con parámetros modificados respecto de los precargados 2026: [lo que cambió]. Verifica que sean los vigentes.» Va en pantalla (bajo Datos generales y junto a los resultados), bajo el encabezado del PDF y en «Observaciones» de cada renglón de Excel y CSV. No bloquea ni cuenta como aviso de fila.
 
-**Notas en pantalla.** «¿Cómo se redondea?» bajo «Desglose paso a paso» (también en el PDF individual): a centavos el bruto, la parte exenta, el monto gravable, el ISR y el neto; los pasos del art. 174 y la tasa no se redondean al calcular. Remuneración normal (nota del campo y de Plantilla): vacía = sueldo si es mensual, salario diario × 30.4 si es semanal o diario; un 0 capturado se usa como 0.
+**Notas en pantalla.** «¿Cómo se redondea?» bajo «Desglose paso a paso» (también en el PDF individual): a centavos el bruto, la parte exenta, el monto gravable, el ISR, el neto, el paso 1 y los dos importes de la tarifa; la tasa se corta a 4 decimales (ver 3.6). Remuneración normal (nota del campo y de Plantilla): vacía = sueldo si es mensual, salario diario × 30.4 si es semanal o diario; un 0 capturado se usa como 0.
 
 **Presentación.** Sección plegable «Cómo se calcula y fuentes oficiales» (fórmula, fecha de corte contra fecha de pago y enlaces oficiales revisados el 2026-12-08). Junto a la fecha de cálculo: es la fecha de corte, no la de pago, y «El aguinaldo debe pagarse antes del 20 de diciembre». Hasta 700 px, las tablas de tarifa y plantilla se muestran como fichas; hasta 899 px aparece «Ver resultado».
 
@@ -101,21 +101,27 @@ SM de la zona = `S`. Es trabajador de salario mínimo si: mensual ≤ redondear2
 - Los demás: `exento = min(bruto, redondear2(30 × base))`, donde base = UMA o `S` según el selector.
 - `gravable = redondear2(bruto − exento)`.
 
-### 3.6 Retención (art. 174 RLISR), sin redondeos intermedios
+### 3.6 Retención (art. 174 RLISR), con los redondeos de la hoja de referencia
+
+Decisión del titular (2026-12-08): la página, el PDF y las exportaciones dan los mismos resultados que su hoja «Opcion2026 pago Aguinaldo.xls». Sustituye al «redondeo solo al final». El art. 174 no fija regla de redondeo.
 
 Si gravable ≤ 0: paso1, diferencia, tasa e ISR son 0. Si no:
 
-1. `paso1 = gravable / 365 × 30.4`
-2. `baseII = normal + paso1`; `isrII = tarifa(baseII)`
-3. `isrIII = tarifa(normal)`
+1. `paso1 = redondear2(gravable / 365 × 30.4)`
+2. `baseII = paso1 + normal` (normal sin redondear); `isrII = redondear2(tarifa(baseII))`
+3. `isrIII = redondear2(tarifa(normal))`
 4. `diferencia = isrII − isrIII`
-5. `tasa = diferencia / paso1`
+5. `tasa = INT(diferencia / paso1 × 10000) / 10000` (se corta a 4 decimales, no se redondea); si la diferencia es 0, tasa 0
 6. **`isr = redondear2(tasa × gravable)`**
 7. **`neto = redondear2(bruto − isr)`**
 
-`tarifa(x)`: si x < 0.01, 0. Si no, tomar el último renglón con límite inferior ≤ x: cuota fija + (x − límite inferior) × % / 100.
+`tarifa(x)`: si x ≤ 0, 0. Si no, tomar el último renglón con límite inferior ≤ x: cuota fija + (x − límite inferior) × % / 100. En el primer renglón, igual que la hoja, el porcentaje se aplica a toda la base: cuota fija + x × % / 100.
 
-`redondear2` es redondeo a centavos, mitad hacia arriba. Solo se redondean bruto, exento, gravable, isr y neto. La tasa se muestra en por ciento con 2 decimales.
+Para igualar a Excel, estos redondeos y el corte de la tasa evalúan el número con 15 cifras significativas, y la retención recibe `bruto − exento` sin volver a redondear.
+
+**Única diferencia deliberada con la hoja (aparte del salario mínimo, 3.5).** Si una base cae entre el límite superior de un renglón y el inferior del siguiente (por ejemplo 7,168.515), la hoja suma los dos renglones y puede dar un ISR negativo. La calculadora usa solo el renglón inferior.
+
+La tasa se muestra en por ciento con 2 decimales.
 
 ### 3.7 Avisos por trabajador (no detienen el cálculo)
 
@@ -222,7 +228,7 @@ El primer `<script id="motor">` no usa el DOM y termina con `if (typeof module !
 
 ## 8. Criterios de calidad
 
-1. Con tarifa 2026: `isr174(6480.70, 9577.216)` da tasa 10.88 % e ISR 705.10.
+1. Con tarifa 2026: `isr174(6480.70, 9577.216)` da tasa 10.87 % e ISR 704.45, como la hoja de referencia.
 2. Sueldo mensual 6,000, ingreso 2026-03-01, 15 días: 306 días y bruto 2,515.07.
 3. Salario mínimo ZLFN (diario 440.87), 15 días, año completo: bruto 6,613.05, todo exento, ISR 0.
 4. Código `000125` idéntico en plantilla, pantalla y CSV.
