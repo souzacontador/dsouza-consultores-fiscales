@@ -1,10 +1,10 @@
 # Instrucción: Calculadora de aguinaldo 2026 e ISR
 
-Acordada con el titular el 2026-12-08; ese día se agregaron «Días a descontar» y la remuneración mensual estimada. En pruebas: sin publicar.
+Acordada con el titular el 2026-12-08; ese día se agregaron «Días a descontar» y la remuneración mensual estimada. Publicada ese día (commit `e94e141`). Los botones «Nuevo cálculo», «Limpiar resultados» y «Exportar resultados» (secciones 4 y 5) se publicaron el 2026-12-08 con aprobación del titular.
 
 ## 1. Objetivo
 
-Un solo archivo HTML (HTML5, CSS y JavaScript) que calcule el aguinaldo completo o proporcional y la retención de ISR por la opción del art. 174 del RLISR, sin subsidio para el empleo, para un trabajador o una plantilla de hasta 500, y que funcione sin internet.
+Un solo archivo HTML (HTML5, CSS y JavaScript) que calcule el aguinaldo completo o proporcional y la retención de ISR por la opción del art. 174 del RLISR, sin subsidio para el empleo, para un trabajador o una plantilla de hasta 500, y cuyos cálculos y exportaciones se procesen en el navegador, de modo que los datos de nómina permanezcan en el dispositivo. Publicada en el sitio, abrirla requiere conexión; no se envía ningún dato.
 
 - Archivo fuente: `content/calculadoras/aguinaldo-2026.html`
 - Publicación: `/calculadoras/aguinaldo-2026/`
@@ -137,11 +137,18 @@ La tarifa editada se valida (límites inferiores ascendentes, el primero ≤ 0.0
 - Junto a la tarifa: "Verifica esta tarifa contra la vigente antes de usarla en un caso real."
 - Con periodo diario, junto a «Sueldo»: "Remuneración ordinaria mensual estimada: cuota × 30.4 = importe." Si se captura la remuneración real del mes, esa se usa para el ISR y se indica. En la tabla se muestra bajo la celda del sueldo.
 - **Individual:** formulario; resultado en vivo con bruto, exento, gravable, tasa, ISR y neto, y el desglose paso a paso visible.
-- **Plantilla:** tabla editable; botones Agregar fila, Pegar datos, Importar CSV, Descargar plantilla, Exportar CSV, Vaciar. Máximo 500 filas, informando cuántas se descartan. Paginación de 50 filas. Totales de todas las filas válidas: bruto, exento, gravable, ISR y neto; se indica cuántas filas con error quedan fuera. Botón "Ver" por fila para el desglose completo. Se muestran código y, si existe, nombre. Las filas totalmente vacías se ignoran.
+- **Plantilla:** tabla editable; botones Agregar fila, Pegar datos, Importar CSV, Descargar plantilla (más las acciones de 4.1). Máximo 500 filas, informando cuántas se descartan. Paginación de 50 filas. Totales de todas las filas válidas: bruto, exento, gravable, ISR y neto; se indica cuántas filas con error quedan fuera. Botón "Ver" por fila para el desglose completo. Se muestran código y, si existe, nombre. Las filas totalmente vacías se ignoran.
 - Al editar una celda solo se recalcula esa fila y los totales, sin perder el foco.
 - Pie: "Fundamento: LFT art. 87; LISR arts. 93 y 96; RLISR art. 174; Decreto DOF 27-01-2016 (UMA); Anexo 8 RMF 2026, B.V (DOF 28-12-2025). Trabajadores de salario mínimo: criterio informativo del SAT (minuta de Síndicos del Contribuyente, 10-06-2026)."
 
-## 5. CSV
+### 4.1 Acciones (en las dos modalidades; solo afectan a la activa)
+
+- **Nuevo cálculo:** borra datos, resultados, avisos y errores, y restaura los valores por omisión. Pide confirmación si hay datos. Conserva los datos generales y la tarifa. Sustituye a «Vaciar».
+- **Limpiar resultados:** oculta resultados, avisos y errores y conserva lo capturado. Los resultados siguen ocultos aunque se edite o se importe, hasta pulsar **Calcular** (botón que aparece en ese momento).
+- **Exportar resultados:** Excel (.xlsx), PDF y CSV. Habilitado solo con resultados vigentes (individual válido, o al menos una fila válida) y sin valores inválidos en UMA o salario mínimo.
+- Archivos: `aguinaldo-2026-<código>.<ext>` o `aguinaldo-2026-plantilla.<ext>`.
+
+## 5. Exportaciones y CSV
 
 ### 5.1 Plantilla de carga y pegado
 
@@ -163,9 +170,20 @@ Con `Días capturados`, «Días por fechas» y «Días descontados» van vacíos
 
 UTF-8 con BOM, separador coma, CRLF, código como `="000125"` (campo CSV `"=""000125"""`), fechas dd/mm/aaaa, números sin separador de millares, renglón final `TOTALES`. Ningún otro campo puede iniciar fórmula de Excel.
 
+### 5.3 Excel (.xlsx)
+
+Las mismas 19 columnas del CSV; encabezado fijo con filtros; código como texto; importes como número con formato `#,##0.00`; fechas como fecha. En carga masiva, un renglón en blanco y los totales con fórmulas SUMA. El individual no lleva totales. Las filas con error se excluyen y la pantalla informa cuántas.
+
+### 5.4 PDF (tamaño carta, descarga directa)
+
+- Individual: código, datos generales, los importes y la tasa, datos del cálculo, desglose paso a paso, avisos, aviso general y fundamento.
+- Plantilla: código, días finales, aguinaldo bruto, parte exenta, parte gravada, ISR retenido e importe neto; encabezado en cada página, «Página X de Y», totales al final, número de filas con error excluidas y número de filas con avisos.
+
+En ninguna exportación aparece el nombre.
+
 ## 6. Restricciones
 
-- Sin dependencias externas: ni CDN, ni fuentes web, ni peticiones de red. Sin guardar datos (sin localStorage ni cookies).
+- Sin dependencias externas (el .xlsx y el PDF se generan con código propio): ni CDN, ni fuentes web, ni peticiones de red. Sin guardar datos (sin localStorage ni cookies).
 - Datos capturados nunca se insertan con `innerHTML`.
 - Dentro de `<script>` y `<style>` no deben aparecer los textos literales `<body`, `</body>` ni `</head>`.
 - Solo datos inventados en ejemplos y pruebas.
@@ -185,6 +203,8 @@ El primer `<script id="motor">` no usa el DOM y termina con `if (typeof module !
 - `Motor.parseFecha(s)` → `aaaa-mm-dd`, `''` si vacío, `null` si inválido.
 - `Motor.importar(texto)` → `{filas:[t], descartadas:n}` con máximo 500 filas; en fechas válidas guarda `aaaa-mm-dd`, y si el dato es inválido conserva el texto original.
 - `Motor.exportar(lista, g)` → cadena CSV completa, con BOM.
+- `Motor.tabla(lista, g)` → filas calculadas y totales (base común de las tres exportaciones).
+- `Motor.xlsx(lista, g, {totales})`, `Motor.pdfListado(lista, g, meta)`, `Motor.pdfIndividual(resultado, g, pasos, meta)` → `Uint8Array`.
 
 ## 8. Criterios de calidad
 

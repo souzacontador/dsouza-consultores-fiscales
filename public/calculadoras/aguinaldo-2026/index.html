@@ -34,6 +34,10 @@ body {
 .estimado, .est { color: var(--teal); font-weight: 600; }
 .est { display: block; font-size: 0.8rem; white-space: nowrap; }
 .verifique { display: block; font-size: 0.8rem; font-weight: 600; color: #8A5300; white-space: nowrap; }
+.exportar, .opciones { display: inline-flex; flex-wrap: wrap; gap: 8px; align-items: center; max-width: 100%; }
+.opciones { padding: 4px; border: 1px solid var(--borde); border-radius: 10px; background: var(--fondo); }
+#pan-ind > * { flex-shrink: 0; }
+#i-msg { margin: 0; min-height: 0; }
 .resumen-datos { font-weight: 400; color: var(--gris); font-size: 0.92rem; }
 .datos-cuerpo h2 { font-size: 1rem; margin: 16px 0 4px; }
 .grid-campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
@@ -202,6 +206,20 @@ textarea { min-height: 120px; font-family: ui-monospace, Consolas, monospace; fo
     </div>
 
     <section id="pan-ind" class="panel" role="tabpanel" aria-labelledby="tab-ind">
+      <div class="barra">
+        <button type="button" class="btn secundario" id="i-nuevo">Nuevo cálculo</button>
+        <button type="button" class="btn secundario" id="i-limpiar" disabled>Limpiar resultados</button>
+        <button type="button" class="btn" id="i-calcular" hidden>Calcular</button>
+        <span class="exportar">
+          <button type="button" class="btn" id="i-exportar" aria-expanded="false" aria-controls="i-opciones" disabled>Exportar resultados</button>
+          <span class="opciones" id="i-opciones" hidden>
+            <button type="button" class="btn secundario" data-formato="xlsx">Excel (.xlsx)</button>
+            <button type="button" class="btn secundario" data-formato="pdf">PDF</button>
+            <button type="button" class="btn secundario" data-formato="csv">CSV</button>
+          </span>
+        </span>
+      </div>
+      <p id="i-msg" class="msg" role="status"></p>
       <div class="dos">
         <div class="tarjeta">
           <h2>Datos del trabajador</h2>
@@ -286,8 +304,17 @@ textarea { min-height: 120px; font-family: ui-monospace, Consolas, monospace; fo
         <button type="button" class="btn secundario" id="btn-pegar">Pegar datos</button>
         <button type="button" class="btn secundario" id="btn-importar">Importar CSV</button>
         <button type="button" class="btn secundario" id="btn-plantilla">Descargar plantilla</button>
-        <button type="button" class="btn secundario" id="btn-exportar">Exportar CSV</button>
-        <button type="button" class="btn peligro" id="btn-vaciar">Vaciar</button>
+        <button type="button" class="btn secundario" id="pla-nuevo">Nuevo cálculo</button>
+        <button type="button" class="btn secundario" id="pla-limpiar" disabled>Limpiar resultados</button>
+        <button type="button" class="btn" id="pla-calcular" hidden>Calcular</button>
+        <span class="exportar">
+          <button type="button" class="btn" id="pla-exportar" aria-expanded="false" aria-controls="pla-opciones" disabled>Exportar resultados</button>
+          <span class="opciones" id="pla-opciones" hidden>
+            <button type="button" class="btn secundario" data-formato="xlsx">Excel (.xlsx)</button>
+            <button type="button" class="btn secundario" data-formato="pdf">PDF</button>
+            <button type="button" class="btn secundario" data-formato="csv">CSV</button>
+          </span>
+        </span>
         <input type="file" id="archivo" accept=".csv,.txt,text/csv,text/plain" hidden>
       </div>
 
@@ -753,26 +780,35 @@ const Motor = (function () {
     return p === null ? seguroCsv(v) : fechaCsv(p);
   }
 
-  function exportar(lista, g) {
+  // Filas calculadas y totales: base común de CSV, Excel y PDF.
+  function tabla(lista, g) {
     var G = Object.assign({}, GENERAL_2026, g || {});
-    var validas = (lista || []).filter(function (t) { return !esVacia(t); });
-    var conteo = contarCodigos(validas);
-    var filas = [ENCABEZADO_EXPORTAR.slice()];
+    var capturadas = (lista || []).filter(function (t) { return !esVacia(t); });
+    var conteo = contarCodigos(capturadas);
     var cent = { bruto: 0, exento: 0, gravable: 0, isr: 0, neto: 0 };
-    var nValidas = 0, nError = 0;
-    validas.forEach(function (t) {
+    var validas = 0, errores = 0, conAvisos = 0;
+    var filas = capturadas.map(function (t) {
       var r = calcular(t, G);
-      var cod = limpiarCodigo(t.codigo);
-      var rep = cod !== '' && conteo[cod] > 1;
-      var obs = seguroCsv(observaciones(r, rep));
-      var v;
+      var codigo = limpiarCodigo(t.codigo);
+      var repetido = codigo !== '' && conteo[codigo] > 1;
       if (r.ok) {
-        nValidas++;
-        cent.bruto += Math.round(r.bruto * 100);
-        cent.exento += Math.round(r.exento * 100);
-        cent.gravable += Math.round(r.gravable * 100);
-        cent.isr += Math.round(r.isr * 100);
-        cent.neto += Math.round(r.neto * 100);
+        validas++;
+        if (r.avisos.length || repetido) conAvisos++;
+        Object.keys(cent).forEach(function (k) { cent[k] += Math.round(r[k] * 100); });
+      } else errores++;
+      return { t: t, r: r, codigo: codigo, obs: observaciones(r, repetido) };
+    });
+    var totales = {};
+    Object.keys(cent).forEach(function (k) { totales[k] = cent[k] / 100; });
+    return { filas: filas, totales: totales, validas: validas, errores: errores, conAvisos: conAvisos, general: G };
+  }
+
+  function exportar(lista, g) {
+    var T = tabla(lista, g);
+    var filas = [ENCABEZADO_EXPORTAR.slice()];
+    T.filas.forEach(function (x) {
+      var r = x.r, t = x.t, v;
+      if (r.ok) {
         v = {
           'Fecha de ingreso': fechaCsv(r.ingreso), 'Fecha de cálculo': fechaCsv(r.calculo), 'Último día laborado': fechaCsv(r.ultimo),
           'Sueldo': r.sueldo.toFixed(2), 'Periodo': r.periodo, 'Días de aguinaldo': String(r.diasAguinaldo), 'Remuneración normal': r.normal.toFixed(2),
@@ -784,30 +820,410 @@ const Motor = (function () {
           'Tasa de retención (%)': (r.tasa * 100).toFixed(2), 'ISR a retener': r.isr.toFixed(2), 'Neto a pagar': r.neto.toFixed(2)
         };
       } else {
-        nError++;
         v = {
           'Fecha de ingreso': rawFecha(t.ingreso), 'Fecha de cálculo': rawFecha(t.calculo), 'Último día laborado': rawFecha(t.ultimo),
           'Sueldo': seguroCsv(t.sueldo), 'Periodo': seguroCsv(t.periodo), 'Días de aguinaldo': seguroCsv(t.diasAguinaldo),
           'Remuneración normal': seguroCsv(t.normal), 'Días capturados': seguroCsv(t.diasCapturados), 'Días descontados': seguroCsv(t.diasDescontar)
         };
       }
-      v['Código de empleado'] = codigoCsv(cod);
-      v['Observaciones'] = obs;
+      v['Código de empleado'] = codigoCsv(x.codigo);
+      v['Observaciones'] = seguroCsv(x.obs);
       filas.push(ENCABEZADO_EXPORTAR.map(function (h) { return v[h] || ''; }));
     });
     var totales = {
       'Código de empleado': 'TOTALES',
-      'Aguinaldo bruto': (cent.bruto / 100).toFixed(2),
-      'Parte exenta': (cent.exento / 100).toFixed(2),
-      'Monto gravable': (cent.gravable / 100).toFixed(2),
-      'ISR a retener': (cent.isr / 100).toFixed(2),
-      'Neto a pagar': (cent.neto / 100).toFixed(2),
-      'Observaciones': 'Filas incluidas: ' + nValidas + '. Filas con error excluidas: ' + nError + '.'
+      'Aguinaldo bruto': T.totales.bruto.toFixed(2),
+      'Parte exenta': T.totales.exento.toFixed(2),
+      'Monto gravable': T.totales.gravable.toFixed(2),
+      'ISR a retener': T.totales.isr.toFixed(2),
+      'Neto a pagar': T.totales.neto.toFixed(2),
+      'Observaciones': 'Filas incluidas: ' + T.validas + '. Filas con error excluidas: ' + T.errores + '.'
     };
     filas.push(ENCABEZADO_EXPORTAR.map(function (h) { return totales[h] || ''; }));
     return '﻿' + filas.map(function (f) {
       return f.map(csvCampo).join(',');
     }).join('\r\n') + '\r\n';
+  }
+
+  /* ---------- Excel (.xlsx): ZIP sin compresión con las partes XML mínimas ---------- */
+  function unir(trozos) {
+    var largo = trozos.reduce(function (n, x) { return n + x.length; }, 0);
+    var salida = new Uint8Array(largo), pos = 0;
+    trozos.forEach(function (x) { salida.set(x, pos); pos += x.length; });
+    return salida;
+  }
+
+  function crc32(datos) {
+    var tablaCrc = [], n, k, c;
+    for (n = 0; n < 256; n++) {
+      c = n;
+      for (k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1;
+      tablaCrc[n] = c >>> 0;
+    }
+    c = 0xFFFFFFFF;
+    for (n = 0; n < datos.length; n++) c = tablaCrc[(c ^ datos[n]) & 255] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  function zip(partes) {
+    var codificador = new TextEncoder();
+    var locales = [], central = [], pos = 0;
+    function u16(v) { return [v & 255, (v >>> 8) & 255]; }
+    function u32(v) { return [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255]; }
+    partes.forEach(function (p) {
+      var nombre = codificador.encode(p[0]), datos = codificador.encode(p[1]);
+      var comun = [].concat(u16(20), u16(0), u16(0), u16(0), u16(0x21), u32(crc32(datos)), u32(datos.length), u32(datos.length), u16(nombre.length), u16(0));
+      var cabecera = new Uint8Array([].concat(u32(0x04034b50), comun));
+      locales.push(cabecera, nombre, datos);
+      central.push(new Uint8Array([].concat(u32(0x02014b50), u16(20), comun, u16(0), u16(0), u16(0), u32(0), u32(pos))), nombre);
+      pos += cabecera.length + nombre.length + datos.length;
+    });
+    var tamCentral = central.reduce(function (n, x) { return n + x.length; }, 0);
+    var fin = new Uint8Array([].concat(u32(0x06054b50), u16(0), u16(0), u16(partes.length), u16(partes.length), u32(tamCentral), u32(pos), u16(0)));
+    return unir(locales.concat(central, [fin]));
+  }
+
+  function xml(s) {
+    return String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '')
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  // Estilos: 1 encabezado, 2 texto, 3 importe, 4 fecha, 5 total importe, 6 total texto
+  var ESTILO = { texto: 2, dinero: 3, fecha: 4, numero: 0 };
+
+  var COLUMNAS_XLSX = [
+    ['texto', 18, function (x) { return x.r.codigo; }],
+    ['fecha', 14, function (x) { return x.r.ingreso; }],
+    ['fecha', 14, function (x) { return x.r.calculo; }],
+    ['fecha', 14, function (x) { return x.r.ultimo; }],
+    ['dinero', 14, function (x) { return redondear2(x.r.sueldo); }],
+    ['texto', 10, function (x) { return x.r.periodo; }],
+    ['numero', 11, function (x) { return x.r.diasAguinaldo; }],
+    ['dinero', 16, function (x) { return redondear2(x.r.normal); }],
+    ['numero', 11, function (x) { return x.r.diasPorFechas; }],
+    ['numero', 11, function (x) { return x.r.diasCapturados; }],
+    ['numero', 11, function (x) { return x.r.diasDescontados; }],
+    ['numero', 11, function (x) { return x.r.dias; }],
+    ['dinero', 15, function (x) { return x.r.bruto; }, 'bruto'],
+    ['dinero', 15, function (x) { return x.r.exento; }, 'exento'],
+    ['dinero', 15, function (x) { return x.r.gravable; }, 'gravable'],
+    ['dinero', 13, function (x) { return redondear2(x.r.tasa * 100); }],
+    ['dinero', 15, function (x) { return x.r.isr; }, 'isr'],
+    ['dinero', 15, function (x) { return x.r.neto; }, 'neto'],
+    ['texto', 60, function (x) { return x.obs; }]
+  ];
+
+  function celdaTexto(ref, valor, estilo) {
+    return '<c r="' + ref + '" s="' + estilo + '" t="inlineStr"><is><t xml:space="preserve">' + xml(valor) + '</t></is></c>';
+  }
+
+  function celda(ref, tipo, valor) {
+    if (valor === null || valor === undefined || valor === '') return '';
+    if (tipo === 'texto') return celdaTexto(ref, valor, ESTILO.texto);
+    var n = tipo === 'fecha' ? (utc(valor) - Date.UTC(1899, 11, 30)) / 864e5 : valor;
+    return '<c r="' + ref + '" s="' + ESTILO[tipo] + '"><v>' + n + '</v></c>';
+  }
+
+  // Solo filas válidas. opciones.totales agrega el renglón de totales (carga masiva).
+  function xlsx(lista, g, opciones) {
+    var T = tabla(lista, g);
+    var buenas = T.filas.filter(function (x) { return x.r.ok; });
+    var ultimaCol = String.fromCharCode(64 + COLUMNAS_XLSX.length);
+    var ultima = buenas.length + 1;
+    var renglones = ['<row r="1">' + ENCABEZADO_EXPORTAR.map(function (h, i) {
+      return celdaTexto(String.fromCharCode(65 + i) + '1', h, 1);
+    }).join('') + '</row>'];
+    buenas.forEach(function (x, n) {
+      var f = n + 2;
+      renglones.push('<row r="' + f + '">' + COLUMNAS_XLSX.map(function (c, i) {
+        return celda(String.fromCharCode(65 + i) + f, c[0], c[2](x));
+      }).join('') + '</row>');
+    });
+    if (opciones && opciones.totales && buenas.length) {
+      var ft = ultima + 2;
+      renglones.push('<row r="' + ft + '">' + COLUMNAS_XLSX.map(function (c, i) {
+        var col = String.fromCharCode(65 + i);
+        if (i === 0) return celdaTexto(col + ft, 'TOTALES', 6);
+        if (!c[3]) return '';
+        return '<c r="' + col + ft + '" s="5"><f>SUM(' + col + '2:' + col + ultima + ')</f><v>' + T.totales[c[3]] + '</v></c>';
+      }).join('') + '</row>');
+    }
+    var ns = 'http://schemas.openxmlformats.org/';
+    var cab = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+    var rango = 'A1:' + ultimaCol + ultima;
+    var hoja = cab + '<worksheet xmlns="' + ns + 'spreadsheetml/2006/main">' +
+      '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>' +
+      '<sheetFormatPr defaultRowHeight="15"/>' +
+      '<cols>' + COLUMNAS_XLSX.map(function (c, i) {
+        return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + c[1] + '" customWidth="1"/>';
+      }).join('') + '</cols>' +
+      '<sheetData>' + renglones.join('') + '</sheetData>' +
+      '<autoFilter ref="' + rango + '"/>' +
+      '<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/>' +
+      (buenas.length ? '<ignoredErrors><ignoredError sqref="A2:A' + ultima + '" numberStoredAsText="1"/></ignoredErrors>' : '') +
+      '</worksheet>';
+    var estilos = cab + '<styleSheet xmlns="' + ns + 'spreadsheetml/2006/main">' +
+      '<numFmts count="1"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/></numFmts>' +
+      '<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts>' +
+      '<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>' +
+      '<fill><patternFill patternType="solid"><fgColor rgb="FFE2E9F0"/><bgColor indexed="64"/></patternFill></fill></fills>' +
+      '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>' +
+      '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+      '<cellXfs count="7">' +
+      '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
+      '<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="center"/></xf>' +
+      '<xf numFmtId="49" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>' +
+      '<xf numFmtId="4" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>' +
+      '<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>' +
+      '<xf numFmtId="4" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/>' +
+      '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>' +
+      '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+    var rel = ns + 'officeDocument/2006/relationships';
+    var tipo = 'application/vnd.openxmlformats-officedocument.spreadsheetml.';
+    return zip([
+      ['[Content_Types].xml', cab + '<Types xmlns="' + ns + 'package/2006/content-types">' +
+        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+        '<Default Extension="xml" ContentType="application/xml"/>' +
+        '<Override PartName="/xl/workbook.xml" ContentType="' + tipo + 'sheet.main+xml"/>' +
+        '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="' + tipo + 'worksheet+xml"/>' +
+        '<Override PartName="/xl/styles.xml" ContentType="' + tipo + 'styles+xml"/></Types>'],
+      ['_rels/.rels', cab + '<Relationships xmlns="' + ns + 'package/2006/relationships">' +
+        '<Relationship Id="rId1" Type="' + rel + '/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+      ['xl/workbook.xml', cab + '<workbook xmlns="' + ns + 'spreadsheetml/2006/main" xmlns:r="' + rel + '">' +
+        '<sheets><sheet name="Aguinaldo" sheetId="1" r:id="rId1"/></sheets>' +
+        '<definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">Aguinaldo!$A$1:$' + ultimaCol + '$' + ultima + '</definedName></definedNames></workbook>'],
+      ['xl/_rels/workbook.xml.rels', cab + '<Relationships xmlns="' + ns + 'package/2006/relationships">' +
+        '<Relationship Id="rId1" Type="' + rel + '/worksheet" Target="worksheets/sheet1.xml"/>' +
+        '<Relationship Id="rId2" Type="' + rel + '/styles" Target="styles.xml"/></Relationships>'],
+      ['xl/styles.xml', estilos],
+      ['xl/worksheets/sheet1.xml', hoja]
+    ]);
+  }
+
+  /* ---------- PDF tamaño carta con las fuentes estándar Helvetica ---------- */
+  var HELVETICA = [278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278,
+    556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 278, 278, 584, 584, 584, 556, 1015,
+    667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611,
+    278, 278, 278, 469, 556, 333,
+    556, 556, 500, 556, 556, 278, 556, 556, 222, 222, 500, 222, 833, 556, 556, 556, 556, 333, 500, 278, 556, 500, 722, 500, 500, 500,
+    334, 260, 334, 584];
+  var WINANSI = { '−': '-', '—': '\u0097', '–': '\u0096', '‘': '\u0091', '’': '\u0092', '“': '\u0093', '”': '\u0094', '•': '\u0095', '…': '\u0085' };
+
+  function aWinAnsi(s) {
+    return String(s).normalize('NFC').replace(/[^ -~ -ÿ]/g, function (c) {
+      if (WINANSI[c]) return WINANSI[c];
+      return /\s/.test(c) ? ' ' : '?';
+    });
+  }
+
+  function anchoTexto(s, tam, negrita) {
+    var base = String(s).normalize('NFD').replace(/[̀-ͯ]/g, '');
+    var suma = 0;
+    for (var i = 0; i < base.length; i++) suma += HELVETICA[base.charCodeAt(i) - 32] || 584;
+    // Cifras y signos miden igual en negrita; las letras, un poco más.
+    return suma * tam / 1000 * (negrita && !/^[\d.,\- %]+$/.test(base) ? 1.07 : 1);
+  }
+
+  function partirLineas(texto, tam, maximo) {
+    var lineas = [], actual = '';
+    String(texto).split(/\s+/).forEach(function (palabra) {
+      var prueba = actual ? actual + ' ' + palabra : palabra;
+      if (actual && anchoTexto(prueba, tam) > maximo) { lineas.push(actual); actual = palabra; }
+      else actual = prueba;
+    });
+    if (actual) lineas.push(actual);
+    return lineas;
+  }
+
+  var HOJA = { ancho: 612, alto: 792, margen: 36, fondo: 748 };
+
+  function nuevoPdf() {
+    var paginas = [];
+    function n(v) { return Math.round(v * 100) / 100; }
+    var doc = {
+      paginas: paginas,
+      pagina: function () { paginas.push([]); },
+      // y se mide desde arriba; derecha: x es el borde derecho del texto
+      texto: function (x, y, s, o) {
+        o = o || {};
+        var tam = o.tam || 9;
+        if (o.derecha) x -= anchoTexto(s, tam, o.negrita);
+        var limpio = aWinAnsi(s).replace(/[\\()]/g, '\\$&');
+        paginas[paginas.length - 1].push('BT /F' + (o.negrita ? 2 : 1) + ' ' + n(tam) + ' Tf ' + n(x) + ' ' + n(HOJA.alto - y) + ' Td (' + limpio + ') Tj ET');
+      },
+      linea: function (x1, x2, y) {
+        paginas[paginas.length - 1].push('0.6 w ' + n(x1) + ' ' + n(HOJA.alto - y) + ' m ' + n(x2) + ' ' + n(HOJA.alto - y) + ' l S');
+      },
+      fondo: function (x, y, ancho, alto, gris) {
+        paginas[paginas.length - 1].push(gris + ' g ' + n(x) + ' ' + n(HOJA.alto - y - alto) + ' ' + n(ancho) + ' ' + n(alto) + ' re f 0 g');
+      },
+      bytes: function () {
+        var total = paginas.length;
+        paginas.forEach(function (ops, i) {
+          var rotulo = 'Página ' + (i + 1) + ' de ' + total;
+          ops.push('BT /F1 8 Tf ' + n(HOJA.ancho - HOJA.margen - anchoTexto(rotulo, 8)) + ' 24 Td (' + aWinAnsi(rotulo) + ') Tj ET');
+        });
+        var objetos = [
+          '<< /Type /Catalog /Pages 2 0 R >>',
+          '<< /Type /Pages /Count ' + total + ' /Kids [' + paginas.map(function (p, i) { return (5 + i * 2) + ' 0 R'; }).join(' ') + '] >>',
+          '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
+          '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'
+        ];
+        paginas.forEach(function (ops, i) {
+          var contenido = ops.join('\n');
+          objetos.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + HOJA.ancho + ' ' + HOJA.alto + '] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ' + (6 + i * 2) + ' 0 R >>');
+          objetos.push('<< /Length ' + contenido.length + ' >>\nstream\n' + contenido + '\nendstream');
+        });
+        // Cada carácter es un byte, así que la longitud de la cadena es el desplazamiento.
+        var salida = '%PDF-1.4\n%âãÏÓ\n';
+        var posiciones = objetos.map(function (o, i) {
+          var inicio = salida.length;
+          salida += (i + 1) + ' 0 obj\n' + o + '\nendobj\n';
+          return inicio;
+        });
+        var xref = salida.length;
+        salida += 'xref\n0 ' + (objetos.length + 1) + '\n0000000000 65535 f \n' + posiciones.map(function (p) {
+          return ('000000000' + p).slice(-10) + ' 00000 n \n';
+        }).join('') + 'trailer\n<< /Size ' + (objetos.length + 1) + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n';
+        var bytes = new Uint8Array(salida.length);
+        for (var i = 0; i < salida.length; i++) bytes[i] = salida.charCodeAt(i) & 255;
+        return bytes;
+      }
+    };
+    return doc;
+  }
+
+  function dinero(n) {
+    var partes = Math.abs(n).toFixed(2).split('.');
+    return (n < 0 ? '-' : '') + partes[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '.' + partes[1];
+  }
+
+  function lineaGeneral(meta, G) {
+    var zona = G.zona === 'general' ? 'General' : 'Frontera norte (ZLFN)';
+    var base = G.base === 'sm' ? 'Salario mínimo (' + dinero(G.zona === 'general' ? G.smGeneral : G.smZlfn) + ')' : 'UMA (' + dinero(G.uma) + ')';
+    return 'Generado: ' + (meta.generado || '') + ' · Zona: ' + zona + ' · Base de exentos: ' + base;
+  }
+
+  // Escribe párrafos con salto de página; devuelve la nueva posición vertical.
+  function parrafo(doc, y, texto, tam, sangria, alSaltar) {
+    var ancho = HOJA.ancho - 2 * HOJA.margen - (sangria || 0);
+    partirLineas(texto, tam, ancho).forEach(function (linea) {
+      if (y > HOJA.fondo) { doc.pagina(); y = alSaltar ? alSaltar() : 50; }
+      doc.texto(HOJA.margen + (sangria || 0), y, linea, { tam: tam });
+      y += tam + 3.5;
+    });
+    return y;
+  }
+
+  // Listado de la plantilla: encabezado repetido en cada página y totales al final.
+  function pdfListado(lista, g, meta) {
+    meta = meta || {};
+    var T = tabla(lista, g);
+    var doc = nuevoPdf();
+    var izq = HOJA.margen, der = HOJA.ancho - HOJA.margen;
+    var bordes = [191, 268, 345, 422, 499, 576];
+    var titulos = ['Aguinaldo bruto', 'Parte exenta', 'Parte gravada', 'ISR retenido', 'Importe neto'];
+    var claves = ['bruto', 'exento', 'gravable', 'isr', 'neto'];
+    var y;
+
+    function encabezado() {
+      doc.fondo(izq, y - 10, der - izq, 15, 0.88);
+      doc.texto(izq + 3, y, 'Código de empleado', { tam: 8, negrita: true });
+      doc.texto(bordes[0], y, 'Días', { tam: 8, negrita: true, derecha: true });
+      titulos.forEach(function (h, i) { doc.texto(bordes[i + 1] - 2, y, h, { tam: 8, negrita: true, derecha: true }); });
+      y += 17;
+    }
+    function nuevaHoja() {
+      doc.pagina();
+      doc.texto(izq, 44, 'Aguinaldo 2026: listado de la plantilla', { tam: 13, negrita: true });
+      doc.texto(izq, 58, lineaGeneral(meta, T.general), { tam: 8 });
+      y = 78;
+    }
+
+    nuevaHoja();
+    if (meta.aviso) y = parrafo(doc, y - 4, meta.aviso, 8) + 12;
+    encabezado();
+    T.filas.filter(function (x) { return x.r.ok; }).forEach(function (x, n) {
+      if (y > HOJA.fondo) { nuevaHoja(); encabezado(); }
+      if (n % 2) doc.fondo(izq, y - 9, der - izq, 13, 0.96);
+      var tam = Math.min(8.5, 8.5 * 118 / Math.max(118, anchoTexto(x.r.codigo, 8.5)));
+      doc.texto(izq + 3, y, x.r.codigo, { tam: tam });
+      doc.texto(bordes[0], y, String(x.r.dias), { tam: 8.5, derecha: true });
+      claves.forEach(function (k, i) { doc.texto(bordes[i + 1] - 2, y, dinero(x.r[k]), { tam: 8.5, derecha: true }); });
+      y += 13;
+    });
+    if (y > HOJA.fondo - 40) { nuevaHoja(); encabezado(); }
+    doc.linea(izq, der, y - 6);
+    y += 6;
+    doc.texto(izq + 3, y, 'TOTALES', { tam: 8.5, negrita: true });
+    claves.forEach(function (k, i) { doc.texto(bordes[i + 1] - 2, y, dinero(T.totales[k]), { tam: 8.5, negrita: true, derecha: true }); });
+    y += 20;
+    var notas = ['Filas incluidas: ' + T.validas + '. Filas con error excluidas: ' + T.errores + '.'];
+    if (T.conAvisos) notas.push('Filas incluidas que tienen avisos: ' + T.conAvisos + '. Consúltelos en la exportación a Excel o CSV.');
+    if (meta.fundamento) notas.push(meta.fundamento);
+    notas.forEach(function (t) { y = parrafo(doc, y, t, 8) + 3; });
+    return doc.bytes();
+  }
+
+  // Reporte individual. r es el resultado de calcular(); el nombre nunca se usa.
+  function pdfIndividual(r, g, pasos, meta) {
+    meta = meta || {};
+    var G = Object.assign({}, GENERAL_2026, g || {});
+    var doc = nuevoPdf();
+    var izq = HOJA.margen, der = HOJA.ancho - HOJA.margen;
+    var y;
+    function seccion(titulo) {
+      if (y > HOJA.fondo - 40) { doc.pagina(); y = 50; }
+      y += 8;
+      doc.texto(izq, y, titulo, { tam: 11, negrita: true });
+      doc.linea(izq, der, y + 5);
+      y += 20;
+    }
+    function par(rotulo, valor, negrita) {
+      if (y > HOJA.fondo) { doc.pagina(); y = 50; }
+      doc.texto(izq, y, rotulo, { tam: 9.5, negrita: negrita });
+      doc.texto(izq + 330, y, valor, { tam: 9.5, negrita: negrita, derecha: true });
+      y += 14;
+    }
+    function fecha(f) { return f ? fechaCsv(f) : '—'; }
+    function numero(n) { return n === null || n === undefined ? '—' : String(n); }
+
+    doc.pagina();
+    doc.texto(izq, 46, 'Aguinaldo 2026: reporte individual', { tam: 15, negrita: true });
+    doc.texto(izq, 64, 'Código de empleado: ' + r.codigo, { tam: 11, negrita: true });
+    doc.texto(izq, 78, lineaGeneral(meta, G), { tam: 8 });
+    y = 92;
+    if (meta.aviso) y = parrafo(doc, y, meta.aviso, 8);
+
+    seccion('Resultado');
+    par('Aguinaldo bruto', dinero(r.bruto));
+    par('Parte exenta', dinero(r.exento));
+    par('Parte gravada', dinero(r.gravable));
+    par('Tasa de retención (%)', dinero(r.tasa * 100));
+    par('ISR retenido', dinero(r.isr));
+    par('Importe neto', dinero(r.neto), true);
+
+    seccion('Datos del cálculo');
+    par('Fecha de ingreso', fecha(r.ingreso));
+    par('Fecha de cálculo', fecha(r.calculo));
+    par('Último día laborado', fecha(r.ultimo));
+    par('Días por fechas', numero(r.diasPorFechas));
+    par('Días capturados', numero(r.diasCapturados));
+    par('Días descontados', numero(r.diasDescontados));
+    par('Días finales', numero(r.dias));
+    par('Sueldo (periodo ' + r.periodo + ')', dinero(r.sueldo));
+    par('Días de aguinaldo', numero(r.diasAguinaldo));
+    par('Remuneración normal', dinero(r.normal));
+
+    seccion('Desglose paso a paso');
+    (pasos || []).forEach(function (p, i) { y = parrafo(doc, y, (i + 1) + '. ' + p, 9) + 2; });
+
+    if (r.avisos.length) {
+      seccion('Avisos');
+      r.avisos.forEach(function (a) { y = parrafo(doc, y, '- ' + a, 9) + 2; });
+    }
+    if (meta.fundamento) parrafo(doc, y + 12, meta.fundamento, 8);
+    return doc.bytes();
   }
 
   var API = {
@@ -822,6 +1238,10 @@ const Motor = (function () {
     parseFecha: parseFecha,
     importar: importar,
     exportar: exportar,
+    tabla: tabla,
+    xlsx: xlsx,
+    pdfListado: pdfListado,
+    pdfIndividual: pdfIndividual,
     esVacia: esVacia,
     observaciones: observaciones,
     contarCodigos: contarCodigos,
@@ -874,6 +1294,8 @@ if (typeof module !== 'undefined') module.exports = Motor;
   var G = JSON.parse(JSON.stringify(M.GENERAL_2026));
   var filas = [];
   var pagina = 0;
+  var oculto = { i: false, pla: false };   // true tras «Limpiar resultados»
+  var generalInvalido = {};
   var nf2 = new Intl.NumberFormat('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   var nf6 = new Intl.NumberFormat('es-MX', { minimumFractionDigits: 0, maximumFractionDigits: 6 });
 
@@ -894,9 +1316,7 @@ if (typeof module !== 'undefined') module.exports = Motor;
     ul.hidden = items.length === 0;
   }
 
-  function pintarDesglose(ol, r) {
-    vaciar(ol);
-    if (r.bruto === null) return;
+  function pasosDe(r) {
     var pasos = [
       (r.diasPorFechas === null
         ? 'Días capturados (sustituyen a las fechas): ' + r.dias + '.'
@@ -923,7 +1343,24 @@ if (typeof module !== 'undefined') module.exports = Motor;
       pasos.push('ISR a retener = tasa × gravable = ' + fmt(r.isr) + '.');
     }
     pasos.push('Neto a pagar = bruto − ISR = ' + fmt(r.neto) + '.');
-    pasos.forEach(function (p) { ol.appendChild(crear('li', p)); });
+    return pasos;
+  }
+
+  function pintarDesglose(ol, r) {
+    vaciar(ol);
+    if (r.bruto === null) return;
+    pasosDe(r).forEach(function (p) { ol.appendChild(crear('li', p)); });
+  }
+
+  function cerrarOpciones(p) {
+    $(p + '-opciones').hidden = true;
+    $(p + '-exportar').setAttribute('aria-expanded', 'false');
+  }
+
+  function habilitarExportar(p, si) {
+    si = si && Object.keys(generalInvalido).length === 0;
+    $(p + '-exportar').disabled = !si;
+    if (!si) cerrarOpciones(p);
   }
 
   /* ---------- Individual ---------- */
@@ -954,22 +1391,27 @@ if (typeof module !== 'undefined') module.exports = Motor;
   function recalcularIndividual() {
     var t = datosIndividual();
     var r = M.calcular(t, G);
-    var est = estimadoDiario(t);
+    var vacio = M.esVacia(t) || (M.limpiarCodigo(t.codigo) === '' && M.normTexto(t.sueldo) === '');
+    var ver = !vacio && !oculto.i;
+    var est = oculto.i ? null : estimadoDiario(t);
     $('i-estimado').hidden = !est;
     $('i-estimado').textContent = !est ? '' : 'Remuneración ordinaria mensual estimada: ' + fmt(est.cuota) + ' × 30.4 = ' + fmt(est.mensual) +
       (est.capturada === null ? '.' : '. Para el ISR se usa la capturada: ' + fmt(est.capturada) + '.');
-    var vacio = M.esVacia(t) || (M.limpiarCodigo(t.codigo) === '' && M.normTexto(t.sueldo) === '');
-    $('i-hint').hidden = !vacio;
-    var quien = [r.codigo, r.nombre].filter(Boolean).join(' · ');
+    $('i-hint').hidden = ver;
+    $('i-hint').textContent = oculto.i ? 'Resultados limpios. Pulse «Calcular» para generarlos de nuevo.' : 'Capture el código y el sueldo para ver el resultado.';
+    var quien = ver ? [r.codigo, r.nombre].filter(Boolean).join(' · ') : '';
     $('i-res-titulo').textContent = quien ? 'Resultado: ' + quien : 'Resultado';
-    listar($('i-errores'), (!vacio && !r.ok) ? r.errores : []);
-    listar($('i-avisos'), (!vacio && r.ok) ? r.avisos : []);
+    listar($('i-errores'), (ver && !r.ok) ? r.errores : []);
+    listar($('i-avisos'), (ver && r.ok) ? r.avisos : []);
     ['bruto', 'exento', 'gravable', 'tasa', 'isr', 'neto'].forEach(function (k) {
       var txt = '—';
-      if (!vacio && r[k === 'tasa' ? 'tasa' : k] !== null) txt = k === 'tasa' ? pct(r.tasa) : fmt(r[k]);
+      if (ver && r[k] !== null) txt = k === 'tasa' ? pct(r.tasa) : fmt(r[k]);
       $('i-res-' + k).textContent = txt;
     });
-    if (vacio) vaciar($('i-desglose')); else pintarDesglose($('i-desglose'), r);
+    if (ver) pintarDesglose($('i-desglose'), r); else vaciar($('i-desglose'));
+    $('i-limpiar').disabled = vacio || oculto.i;
+    $('i-calcular').hidden = !oculto.i;
+    habilitarExportar('i', ver && r.ok);
   }
 
   /* ---------- Tarifa y datos generales ---------- */
@@ -1028,6 +1470,7 @@ if (typeof module !== 'undefined') module.exports = Motor;
     filas.forEach(recalcularFila);
     pintarVisibles();
     actualizarTotales();
+    $('ver-caja').hidden = true;
   }
 
   /* ---------- Plantilla ---------- */
@@ -1047,7 +1490,7 @@ if (typeof module !== 'undefined') module.exports = Motor;
     var tr = f.el;
     if (!tr) return;
     var r = f.res;
-    var vacia = !r;
+    var vacia = !r || oculto.pla;
     tr.classList.toggle('fila-error', !vacia && !r.ok);
     var cod = M.limpiarCodigo(f.t.codigo);
     var rep = cod !== '' && cnt[cod] > 1;
@@ -1063,7 +1506,7 @@ if (typeof module !== 'undefined') module.exports = Motor;
       }
       td.textContent = txt;
     });
-    var est = estimadoDiario(f.t);
+    var est = oculto.pla ? null : estimadoDiario(f.t);
     tr.querySelector('[data-est]').textContent = !est ? '' : '× 30.4 = ' + fmt(est.mensual) + (est.capturada === null ? '' : ' (se usa la capturada)');
     tr.querySelector('[data-verifique]').textContent = (!vacia && M.parseNumero(f.t.diasDescontar) > 0) ? 'Verifique si procede' : '';
     tr.querySelector('[data-r="obs"]').textContent = vacia ? '' : M.observaciones(r, rep);
@@ -1083,13 +1526,14 @@ if (typeof module !== 'undefined') module.exports = Motor;
       n++;
       Object.keys(c).forEach(function (k) { c[k] += Math.round(f.res[k] * 100); });
     });
-    $('t-filas').textContent = String(n);
-    $('t-bruto').textContent = fmt(c.bruto / 100);
-    $('t-exento').textContent = fmt(c.exento / 100);
-    $('t-gravable').textContent = fmt(c.gravable / 100);
-    $('t-isr').textContent = fmt(c.isr / 100);
-    $('t-neto').textContent = fmt(c.neto / 100);
-    $('t-error').textContent = String(err);
+    if (n + err === 0) oculto.pla = false;
+    var o = oculto.pla;
+    $('t-filas').textContent = o ? '—' : String(n);
+    Object.keys(c).forEach(function (k) { $('t-' + k).textContent = o ? '—' : fmt(c[k] / 100); });
+    $('t-error').textContent = o ? '—' : String(err);
+    $('pla-limpiar').disabled = o || n + err === 0;
+    $('pla-calcular').hidden = !o;
+    habilitarExportar('pla', !o && n > 0);
   }
 
   function crearFila(i) {
@@ -1185,6 +1629,7 @@ if (typeof module !== 'undefined') module.exports = Motor;
   function mostrarVer(i) {
     var f = filas[i];
     if (!f) return;
+    if (oculto.pla) { msg('pla-msg', 'Pulse «Calcular» para ver el desglose.'); return; }
     var r = M.calcular(f.t, G);
     var cod = M.limpiarCodigo(f.t.codigo) || 'sin código';
     var nom = M.normTexto(f.t.nombre) ? String(f.t.nombre).trim() : '';
@@ -1217,11 +1662,12 @@ if (typeof module !== 'undefined') module.exports = Motor;
     renderPagina();
     actualizarTotales();
     msg('pla-msg', 'Se agregaron ' + tomar.length + ' filas.' +
-      (descartadas > 0 ? ' Se descartaron ' + descartadas + ' filas por el límite de ' + MAX + ' filas.' : ''));
+      (descartadas > 0 ? ' Se descartaron ' + descartadas + ' filas por el límite de ' + MAX + ' filas.' : '') +
+      (oculto.pla ? ' Pulse «Calcular» para ver los resultados.' : ''));
   }
 
-  function descargar(nombre, texto) {
-    var blob = new Blob([texto], { type: 'text/csv;charset=utf-8' });
+  function descargar(nombre, contenido, tipo) {
+    var blob = new Blob([contenido], { type: tipo || 'text/csv;charset=utf-8' });
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
     a.href = url;
@@ -1249,6 +1695,7 @@ if (typeof module !== 'undefined') module.exports = Motor;
     var f = filas[Number(tr.dataset.idx)];
     if (!f) return;
     f.t[campo] = el.value;
+    $('ver-caja').hidden = true;
     recalcularFila(f);
     if (campo === 'codigo') pintarVisibles();
     else pintarFila(f, conteo());
@@ -1276,7 +1723,7 @@ if (typeof module !== 'undefined') module.exports = Motor;
   $('tab-ind').addEventListener('click', function () { pestana('ind'); });
   $('tab-pla').addEventListener('click', function () { pestana('pla'); });
 
-  $('pan-ind').addEventListener('input', recalcularIndividual);
+  $('pan-ind').addEventListener('input', function () { msg('i-msg', ''); recalcularIndividual(); });
   $('pan-ind').addEventListener('change', recalcularIndividual);
 
   $('g-base').addEventListener('change', function () { G.base = $('g-base').value; avisoSm(); recalcularTodo(); });
@@ -1284,7 +1731,13 @@ if (typeof module !== 'undefined') module.exports = Motor;
   [['g-uma', 'uma'], ['g-smg', 'smGeneral'], ['g-smz', 'smZlfn']].forEach(function (par) {
     $(par[0]).addEventListener('input', function () {
       var v = leerMonto(par[0]);
-      if (v === null) { msg('g-msg', 'Valor no válido: escriba un número mayor que cero.'); return; }
+      if (v === null) {
+        generalInvalido[par[0]] = true;
+        msg('g-msg', 'Valor no válido: escriba un número mayor que cero.');
+        recalcularTodo();
+        return;
+      }
+      delete generalInvalido[par[0]];
       G[par[1]] = v;
       msg('g-msg', '');
       recalcularTodo();
@@ -1359,19 +1812,105 @@ if (typeof module !== 'undefined') module.exports = Motor;
     msg('pla-msg', 'En Excel, escriba el código con apóstrofo inicial (\'000127) para conservar los ceros.');
   });
 
-  $('btn-exportar').addEventListener('click', function () {
-    if (filas.length === 0) { msg('pla-msg', 'No hay filas para exportar.'); return; }
-    descargar('aguinaldo-2026.csv', M.exportar(filas.map(function (f) { return f.t; }), G));
+  /* ---------- Nuevo cálculo, limpiar y exportar ---------- */
+  var DEFECTOS = { 'i-codigo': '', 'i-nombre': '', 'i-ingreso': '', 'i-calculo': '2026-12-31', 'i-ultimo': '', 'i-capt': '', 'i-desc': '', 'i-sueldo': '', 'i-periodo': 'mensual', 'i-diasag': '15', 'i-normal': '' };
+
+  $('i-nuevo').addEventListener('click', function () {
+    var hayDatos = Object.keys(DEFECTOS).some(function (id) { return $(id).value !== DEFECTOS[id]; });
+    if (hayDatos && !window.confirm('¿Borrar los datos y resultados de la captura individual?')) return;
+    Object.keys(DEFECTOS).forEach(function (id) { $(id).value = DEFECTOS[id]; });
+    oculto.i = false;
+    msg('i-msg', '');
+    recalcularIndividual();
+    $('i-codigo').focus();
+  });
+  $('i-limpiar').addEventListener('click', function () {
+    oculto.i = true;
+    msg('i-msg', '');
+    recalcularIndividual();
+  });
+  $('i-calcular').addEventListener('click', function () {
+    oculto.i = false;
+    recalcularIndividual();
   });
 
-  $('btn-vaciar').addEventListener('click', function () {
-    if (filas.length && !window.confirm('¿Vaciar todas las filas de la plantilla?')) return;
+  $('pla-nuevo').addEventListener('click', function () {
+    var hayDatos = filas.some(function (f) { return !M.esVacia(f.t); }) || $('pegar-texto').value.trim() !== '';
+    if (hayDatos && !window.confirm('¿Borrar todas las filas y resultados de la carga masiva?')) return;
     filas = [];
     pagina = 0;
+    oculto.pla = false;
     $('ver-caja').hidden = true;
+    $('pegar-texto').value = '';
+    $('pegar-caja').hidden = true;
     renderPagina();
     actualizarTotales();
-    msg('pla-msg', 'Plantilla vaciada.');
+    msg('pla-msg', '');
+    $('btn-agregar').focus();
+  });
+  $('pla-limpiar').addEventListener('click', function () {
+    oculto.pla = true;
+    $('ver-caja').hidden = true;
+    pintarVisibles();
+    actualizarTotales();
+    msg('pla-msg', 'Resultados limpios; los datos se conservan. Pulse «Calcular» para generarlos de nuevo.');
+  });
+  $('pla-calcular').addEventListener('click', function () {
+    oculto.pla = false;
+    filas.forEach(recalcularFila);
+    pintarVisibles();
+    actualizarTotales();
+    msg('pla-msg', '');
+  });
+
+  function datosReporte() {
+    var d = new Date();
+    return {
+      generado: ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear(),
+      aviso: document.querySelector('.aviso-principal').textContent.trim(),
+      fundamento: document.querySelector('.pie p').textContent.trim()
+    };
+  }
+
+  function exportarComo(p, formato) {
+    if ($(p + '-exportar').disabled) return;
+    var masiva = p === 'pla';
+    var lista = masiva ? filas.map(function (f) { return f.t; }) : [datosIndividual()];
+    var resumen = M.tabla(lista, G);
+    var nombre = 'aguinaldo-2026-' + (masiva ? 'plantilla' : resumen.filas[0].codigo.replace(/[^A-Za-z0-9_-]+/g, '_'));
+    if (formato === 'csv') {
+      descargar(nombre + '.csv', M.exportar(lista, G));
+    } else if (formato === 'xlsx') {
+      descargar(nombre + '.xlsx', M.xlsx(lista, G, { totales: masiva }), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    } else {
+      var pdf = masiva
+        ? M.pdfListado(lista, G, datosReporte())
+        : M.pdfIndividual(resumen.filas[0].r, G, pasosDe(resumen.filas[0].r), datosReporte());
+      descargar(nombre + '.pdf', pdf, 'application/pdf');
+    }
+    var texto = 'Archivo ' + (formato === 'xlsx' ? 'Excel' : formato.toUpperCase()) + ' generado.';
+    if (masiva) {
+      texto += ' Filas con resultado: ' + resumen.validas + '.';
+      if (resumen.errores) {
+        texto += formato === 'csv'
+          ? ' Filas con error: ' + resumen.errores + '; van en el archivo con su motivo y sin importes.'
+          : ' Filas con error excluidas: ' + resumen.errores + '.';
+      }
+    }
+    msg(p + '-msg', texto);
+    cerrarOpciones(p);
+  }
+
+  ['i', 'pla'].forEach(function (p) {
+    $(p + '-exportar').addEventListener('click', function () {
+      var abrir = $(p + '-opciones').hidden;
+      $(p + '-opciones').hidden = !abrir;
+      $(p + '-exportar').setAttribute('aria-expanded', String(abrir));
+    });
+    $(p + '-opciones').addEventListener('click', function (ev) {
+      var b = ev.target.closest('button[data-formato]');
+      if (b) exportarComo(p, b.dataset.formato);
+    });
   });
 
   $('pag-ant').addEventListener('click', function () { pagina--; renderPagina(); });
