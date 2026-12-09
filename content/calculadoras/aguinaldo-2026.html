@@ -265,7 +265,7 @@ textarea { min-height: 120px; font-family: ui-monospace, Consolas, monospace; fo
             <div class="campo">
               <label for="i-normal">Remuneración normal del mes (opcional)</label>
               <input id="i-normal" type="text" inputmode="decimal" autocomplete="off">
-              <p class="nota">Incluya todo el ingreso ordinario regular del mes (RLISR art. 174, fr. II). Si captura la remuneración real del mes, es la que se usa para el ISR.</p>
+              <p class="nota">Incluya todo el ingreso ordinario regular del mes (RLISR art. 174, fr. II). Si captura la remuneración real del mes, es la que se usa para el ISR. Si queda vacía, con periodo mensual se usa el sueldo; con periodo semanal o diario, el salario diario × 30.4. Un 0 capturado se usa como 0.</p>
             </div>
           </div>
         </div>
@@ -285,6 +285,7 @@ textarea { min-height: 120px; font-family: ui-monospace, Consolas, monospace; fo
             <div><dt>Neto a pagar</dt><dd id="i-res-neto">—</dd></div>
           </dl>
           <h3>Desglose paso a paso</h3>
+          <details class="nota" id="i-redondeo"><summary>¿Cómo se redondea?</summary> El aguinaldo bruto, la parte exenta, el monto gravable, el ISR y el neto se redondean a centavos. Los pasos del artículo 174 del RLISR, incluida la tasa, no se redondean al calcular. Por eso, multiplicar la tasa mostrada por el monto gravable puede no dar exactamente el ISR. Es un criterio de la calculadora: ese artículo no fija regla de redondeo.</details>
           <ol id="i-desglose" class="desglose"></ol>
         </div>
       </div>
@@ -319,7 +320,7 @@ textarea { min-height: 120px; font-family: ui-monospace, Consolas, monospace; fo
         </div>
       </div>
 
-      <p class="nota">En Excel, escriba el código con apóstrofo inicial ('000127) para conservar los ceros. Remuneración normal: incluya todo el ingreso ordinario regular del mes (RLISR art. 174, fr. II).</p>
+      <p class="nota">En Excel, escriba el código con apóstrofo inicial ('000127) para conservar los ceros. Remuneración normal: incluya todo el ingreso ordinario regular del mes (RLISR art. 174, fr. II). Si queda vacía, con periodo mensual se usa el sueldo; con periodo semanal o diario, el salario diario × 30.4. Un 0 capturado se usa como 0.</p>
       <details class="nota">
         <summary>Orden de columnas al importar o pegar</summary>
         Código de empleado, Fecha de ingreso, Fecha de cálculo, Último día laborado, Días capturados, Sueldo, Periodo, Días de aguinaldo, Remuneración normal, Nombre del trabajador (opcional), Días a descontar. Con encabezado, las columnas se asignan por nombre. Sin encabezado, para usar «Días a descontar» deje la columna del nombre, aunque vaya vacía.
@@ -1246,6 +1247,7 @@ const Motor = (function () {
 
     seccion('Desglose paso a paso');
     (pasos || []).forEach(function (p, i) { y = parrafo(doc, y, (i + 1) + '. ' + p, 9) + 2; });
+    if (meta.redondeo) y = parrafo(doc, y + 4, meta.redondeo, 8);
 
     if (r.avisos.length) {
       seccion('Avisos');
@@ -1928,6 +1930,7 @@ if (typeof module !== 'undefined') module.exports = Motor;
     return {
       generado: ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear(),
       aviso: document.querySelector('.aviso-principal').textContent.trim(),
+      redondeo: $('i-redondeo').textContent.trim(),
       fundamento: document.querySelector('.pie p').textContent.trim()
     };
   }

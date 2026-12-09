@@ -72,6 +72,8 @@ Base para exentos: `uma` (por omisión) o `sm` (salario mínimo). Zona del salar
 
 **Marca de parámetros modificados.** Se activa si la tarifa, la UMA o alguno de los salarios mínimos difiere del precargado 2026 (la base de exentos y la zona no cuentan). Texto: «Cálculo con parámetros modificados respecto de los precargados 2026: [lo que cambió]. Verifica que sean los vigentes.» Va en pantalla (bajo Datos generales y junto a los resultados), bajo el encabezado del PDF y en «Observaciones» de cada renglón de Excel y CSV. No bloquea ni cuenta como aviso de fila.
 
+**Notas en pantalla.** «¿Cómo se redondea?» bajo «Desglose paso a paso» (también en el PDF individual): a centavos el bruto, la parte exenta, el monto gravable, el ISR y el neto; los pasos del art. 174 y la tasa no se redondean al calcular. Remuneración normal (nota del campo y de Plantilla): vacía = sueldo si es mensual, salario diario × 30.4 si es semanal o diario; un 0 capturado se usa como 0.
+
 ### 3.3 Aguinaldo
 
 1. Fin = `ultimo` si se capturó; si no, `calculo`. `ultimo` debe estar entre el 1 de enero del año de `calculo` y `calculo`.
