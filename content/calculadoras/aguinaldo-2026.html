@@ -51,6 +51,7 @@ textarea { min-height: 120px; font-family: ui-monospace, Consolas, monospace; fo
 .nota { margin: 4px 0 0; color: var(--gris); font-size: 0.9rem; }
 .aviso-sm { background: #FFF6E6; border-left: 4px solid var(--ambar); padding: 8px 10px; border-radius: 6px; margin: 12px 0 0; }
 .msg { min-height: 1.2em; margin: 8px 0 0; font-weight: 600; }
+.marca-parametros { margin: 0 0 8px; font-weight: 700; flex-shrink: 0; }
 .tabla-tarifa { overflow-x: auto; margin-top: 8px; border: 1px solid var(--borde); border-radius: 8px; background: #fff; }
 .tabla-tarifa table { border-collapse: collapse; width: 100%; min-width: 520px; font-size: 0.9rem; }
 .tabla-tarifa th, .tabla-tarifa td { padding: 4px 8px; border-bottom: 1px solid var(--borde); text-align: right; }
@@ -188,6 +189,8 @@ textarea { min-height: 120px; font-family: ui-monospace, Consolas, monospace; fo
       </div>
     </details>
 
+    <p id="g-marca" class="aviso-sm marca-parametros" role="status" hidden></p>
+
     <div class="pestanas" role="tablist">
       <button type="button" role="tab" id="tab-ind" aria-controls="pan-ind" aria-selected="true">Individual</button>
       <button type="button" role="tab" id="tab-pla" aria-controls="pan-pla" aria-selected="false">Plantilla</button>
@@ -270,6 +273,7 @@ textarea { min-height: 120px; font-family: ui-monospace, Consolas, monospace; fo
         <div class="tarjeta" aria-live="polite">
           <h2 id="i-res-titulo">Resultado</h2>
           <p id="i-hint" class="nota">Capture el código y el sueldo para ver el resultado.</p>
+          <p id="i-marca" class="aviso-sm marca-parametros" hidden></p>
           <ul id="i-errores" class="lista-errores" hidden></ul>
           <ul id="i-avisos" class="lista-avisos" hidden></ul>
           <dl class="resumen">
@@ -322,6 +326,8 @@ textarea { min-height: 120px; font-family: ui-monospace, Consolas, monospace; fo
       </details>
       <details class="nota"><summary>¿Qué se puede descontar en «Días a descontar»?</summary>Habitualmente, faltas injustificadas y permisos sin goce de sueldo. Es tiempo computable y no se descuenta la incapacidad temporal por riesgo de trabajo (accidente o enfermedad de trabajo); tampoco los periodos pre y posnatales, las vacaciones, los descansos ni los festivos. La incapacidad por enfermedad general y otras suspensiones son discutibles. Criterio orientativo: verifique cada caso.</details>
       <p id="pla-msg" class="msg" role="status"></p>
+
+      <p id="pla-marca" class="aviso-sm marca-parametros" hidden></p>
 
       <dl class="totales" aria-live="polite">
         <div><dt>Filas válidas</dt><dd id="t-filas">0</dd></div>
@@ -770,6 +776,27 @@ const Motor = (function () {
     return p === null ? seguroCsv(v) : fechaCsv(p);
   }
 
+  // Valores editados respecto de los precargados; base y zona son opciones y no cuentan.
+  // La comparación es exacta porque el cálculo usa el valor tal cual (columna 1 de la tarifa: no se usa).
+  function parametrosModificados(g) {
+    var G = Object.assign({}, GENERAL_2026, g || {});
+    var t = G.tarifa || TARIFA_2026;
+    var lista = [];
+    var igual = t.length === TARIFA_2026.length && TARIFA_2026.every(function (f, i) {
+      return t[i][0] === f[0] && t[i][2] === f[2] && t[i][3] === f[3];
+    });
+    if (!igual) lista.push('tarifa mensual');
+    if (G.uma !== GENERAL_2026.uma) lista.push('UMA');
+    if (G.smGeneral !== GENERAL_2026.smGeneral) lista.push('salario mínimo general');
+    if (G.smZlfn !== GENERAL_2026.smZlfn) lista.push('salario mínimo ZLFN');
+    return lista;
+  }
+
+  function marcaParametros(g) {
+    var lista = parametrosModificados(g);
+    return lista.length ? 'Cálculo con parámetros modificados respecto de los precargados 2026: ' + lista.join(', ') + '. Verifica que sean los vigentes.' : '';
+  }
+
   // Filas calculadas y totales: base común de CSV, Excel y PDF.
   function tabla(lista, g) {
     var G = Object.assign({}, GENERAL_2026, g || {});
@@ -777,6 +804,7 @@ const Motor = (function () {
     var conteo = contarCodigos(capturadas);
     var cent = { bruto: 0, exento: 0, gravable: 0, isr: 0, neto: 0 };
     var validas = 0, errores = 0, conAvisos = 0;
+    var marca = marcaParametros(G);   // va en Observaciones de cada renglón, sin contar como aviso
     var filas = capturadas.map(function (t) {
       var r = calcular(t, G);
       var codigo = limpiarCodigo(t.codigo);
@@ -786,7 +814,7 @@ const Motor = (function () {
         if (r.avisos.length || repetido) conAvisos++;
         Object.keys(cent).forEach(function (k) { cent[k] += Math.round(r[k] * 100); });
       } else errores++;
-      return { t: t, r: r, codigo: codigo, obs: observaciones(r, repetido) };
+      return { t: t, r: r, codigo: codigo, obs: [marca, observaciones(r, repetido)].filter(Boolean).join(' ') };
     });
     var totales = {};
     Object.keys(cent).forEach(function (k) { totales[k] = cent[k] / 100; });
@@ -1105,6 +1133,15 @@ const Motor = (function () {
     return y;
   }
 
+  // Marca en negritas bajo el encabezado; la negrita es algo más ancha que la medida normal.
+  function escribirMarca(doc, y, marca) {
+    partirLineas(marca, 9, (HOJA.ancho - 2 * HOJA.margen) / 1.07).forEach(function (linea) {
+      doc.texto(HOJA.margen, y, linea, { tam: 9, negrita: true });
+      y += 12.5;
+    });
+    return y;
+  }
+
   // Listado de la plantilla: encabezado repetido en cada página y totales al final.
   function pdfListado(lista, g, meta) {
     meta = meta || {};
@@ -1127,7 +1164,8 @@ const Motor = (function () {
       doc.pagina();
       doc.texto(izq, 44, 'Aguinaldo 2026: listado de la plantilla', { tam: 13, negrita: true });
       doc.texto(izq, 58, lineaGeneral(meta, T.general), { tam: 8 });
-      y = 78;
+      var marca = marcaParametros(T.general);
+      y = marca ? escribirMarca(doc, 71, marca) + 6 : 78;
     }
 
     nuevaHoja();
@@ -1182,7 +1220,8 @@ const Motor = (function () {
     doc.texto(izq, 46, 'Aguinaldo 2026: reporte individual', { tam: 15, negrita: true });
     doc.texto(izq, 64, 'Código de empleado: ' + r.codigo, { tam: 11, negrita: true });
     doc.texto(izq, 78, lineaGeneral(meta, G), { tam: 8 });
-    y = 92;
+    var marca = marcaParametros(G);
+    y = marca ? escribirMarca(doc, 91, marca) + 2 : 92;
     if (meta.aviso) y = parrafo(doc, y, meta.aviso, 8);
 
     seccion('Resultado');
@@ -1219,6 +1258,7 @@ const Motor = (function () {
   var API = {
     TARIFA_2026: TARIFA_2026,
     GENERAL_2026: GENERAL_2026,
+    marcaParametros: marcaParametros,
     redondear2: redondear2,
     tarifa: tarifa,
     validarTarifa: validarTarifa,
@@ -1394,6 +1434,12 @@ if (typeof module !== 'undefined') module.exports = Motor;
     return { cuota: cuota, mensual: cuota * 30.4, capturada: capturada >= 0 && capturada !== null ? capturada : null };
   }
 
+  function pintarMarca(id, visible) {
+    var texto = visible ? M.marcaParametros(G) : '';
+    $(id).textContent = texto;
+    $(id).hidden = texto === '';
+  }
+
   function recalcularIndividual() {
     var t = datosIndividual();
     var r = M.calcular(t, G);
@@ -1409,6 +1455,7 @@ if (typeof module !== 'undefined') module.exports = Motor;
     $('i-res-titulo').textContent = quien ? 'Resultado: ' + quien : 'Resultado';
     listar($('i-errores'), (ver && !r.ok) ? r.errores : []);
     listar($('i-avisos'), (ver && r.ok) ? r.avisos : []);
+    pintarMarca('i-marca', ver && r.bruto !== null);
     ['bruto', 'exento', 'gravable', 'tasa', 'isr', 'neto'].forEach(function (k) {
       var txt = '—';
       if (ver && r[k] !== null) txt = k === 'tasa' ? pct(r.tasa) : fmt(r[k]);
@@ -1472,6 +1519,7 @@ if (typeof module !== 'undefined') module.exports = Motor;
   }
 
   function recalcularTodo() {
+    pintarMarca('g-marca', true);
     recalcularIndividual();
     filas.forEach(recalcularFila);
     pintarVisibles();
@@ -1537,6 +1585,7 @@ if (typeof module !== 'undefined') module.exports = Motor;
     $('t-filas').textContent = o ? '—' : String(n);
     Object.keys(c).forEach(function (k) { $('t-' + k).textContent = o ? '—' : fmt(c[k] / 100); });
     $('t-error').textContent = o ? '—' : String(err);
+    pintarMarca('pla-marca', !o && n > 0);
     $('pla-limpiar').disabled = o || n + err === 0;
     $('pla-calcular').hidden = !o;
     habilitarExportar('pla', !o && n > 0);
