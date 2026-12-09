@@ -34,5 +34,14 @@
     "path": "/calculadoras/nomina-2026/",
     "pageTitle": "Calculadora Nómina 2026 y Carga Social",
     "sizeKB": 1013
+  },
+  {
+    "slug": "aguinaldo-2026",
+    "title": "Calculadora de aguinaldo 2026 e ISR",
+    "description": "Calcule el aguinaldo completo o proporcional y estime la retención de ISR con el método opcional del artículo 174 del Reglamento de la Ley del ISR. El cálculo se realiza sin aplicar el subsidio para el empleo. Calcule un caso individual o cargue una plantilla de hasta 500 trabajadores y exporte los resultados en formato CSV.",
+    "icon": "calculator",
+    "path": "/calculadoras/aguinaldo-2026/",
+    "pageTitle": "Calculadora de aguinaldo 2026 e ISR",
+    "sizeKB": 64
   }
 ]

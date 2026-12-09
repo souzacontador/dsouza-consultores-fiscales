@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Calcule el aguinaldo completo o proporcional y estime la retención de ISR con el método opcional del artículo 174 del Reglamento de la Ley del ISR. El cálculo se realiza sin aplicar el subsidio para el empleo. Calcule un caso individual o cargue una plantilla de hasta 500 trabajadores y exporte los resultados en formato CSV.">
+<title>Calculadora de aguinaldo 2026 e ISR</title>
+<style>
+[hidden] { display: none !important; }
+*, *::before, *::after { box-sizing: border-box; }
+:root {
+  --azul: #0A2540; --cian: #00B8D9; --teal: #00738A; --ambar: #F5A623;
+  --fondo: #F3F7FA; --gris: #52657A; --borde: #E2E9F0; --rojo: #E5484D; --blanco: #FFFFFF;
+}
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; display: flex; flex-direction: column; min-height: 100vh;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 16px; line-height: 1.45; color: var(--azul); background: var(--fondo);
+  overflow-x: hidden;
+}
+.app { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; min-width: 0; max-width: 100%; }
+:focus-visible { outline: 3px solid var(--cian); outline-offset: 2px; }
+.cabecera { background: var(--azul); color: #fff; padding: 14px 20px; border-bottom: 3px solid var(--cian); flex: 0 0 auto; }
+.cabecera h1 { margin: 0; font-size: 1.35rem; font-weight: 700; }
+.principal {
+  flex: 1 1 auto; min-height: 0; min-width: 0; width: 100%; max-width: 1280px; margin: 0 auto;
+  padding: 12px 16px; display: flex; flex-direction: column; gap: 12px;
+}
+.aviso-principal { margin: 0; background: #FFF6E6; border-left: 4px solid var(--ambar); padding: 10px 12px; border-radius: 6px; flex: 0 0 auto; }
+.datos { background: var(--blanco); border: 1px solid var(--borde); border-radius: 10px; flex: 0 0 auto; min-width: 0; }
+.datos > summary { cursor: pointer; padding: 10px 14px; min-height: 40px; font-weight: 700; }
+.datos-cuerpo { padding: 0 14px 14px; min-width: 0; }
+.estimado, .est { color: var(--teal); font-weight: 600; }
+.est { display: block; font-size: 0.8rem; white-space: nowrap; }
+.verifique { display: block; font-size: 0.8rem; font-weight: 600; color: #8A5300; white-space: nowrap; }
+.resumen-datos { font-weight: 400; color: var(--gris); font-size: 0.92rem; }
+.datos-cuerpo h2 { font-size: 1rem; margin: 16px 0 4px; }
+.grid-campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.campo { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.campo label { font-weight: 600; font-size: 0.92rem; }
+input, select, textarea {
+  font: inherit; min-height: 40px; width: 100%; min-width: 0; padding: 6px 10px;
+  border: 1px solid #B8C7D6; border-radius: 8px; background: #fff; color: var(--azul);
+}
+textarea { min-height: 120px; font-family: ui-monospace, Consolas, monospace; font-size: 0.9rem; }
+.nota { margin: 4px 0 0; color: var(--gris); font-size: 0.9rem; }
+.aviso-sm { background: #FFF6E6; border-left: 4px solid var(--ambar); padding: 8px 10px; border-radius: 6px; margin: 12px 0 0; }
+.msg { min-height: 1.2em; margin: 8px 0 0; font-weight: 600; }
+.tabla-tarifa { overflow-x: auto; margin-top: 8px; border: 1px solid var(--borde); border-radius: 8px; background: #fff; }
+.tabla-tarifa table { border-collapse: collapse; width: 100%; min-width: 520px; font-size: 0.9rem; }
+.tabla-tarifa th, .tabla-tarifa td { padding: 4px 8px; border-bottom: 1px solid var(--borde); text-align: right; }
+.tabla-tarifa th { background: var(--fondo); color: var(--gris); font-weight: 600; text-align: right; }
+.tabla-tarifa th:first-child, .tabla-tarifa td:first-child { text-align: left; }
+.tabla-tarifa input { min-width: 100px; text-align: right; }
+.pestanas { display: flex; gap: 6px; border-bottom: 2px solid var(--borde); flex: 0 0 auto; }
+.pestanas button {
+  min-height: 40px; padding: 8px 18px; border: 0; background: transparent; color: var(--gris);
+  font: inherit; font-weight: 600; cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -2px;
+}
+.pestanas button[aria-selected="true"] { color: var(--teal); border-bottom-color: var(--teal); font-weight: 700; }
+.panel { flex: 1 1 auto; min-height: 0; min-width: 0; display: flex; flex-direction: column; gap: 10px; padding-top: 4px; }
+.dos { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; }
+@media (min-width: 900px) { .dos { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.tarjeta { background: #fff; border: 1px solid var(--borde); border-radius: 10px; padding: 14px; min-width: 0; }
+.tarjeta h2 { margin: 0 0 10px; font-size: 1.05rem; }
+.tarjeta h3 { margin: 14px 0 6px; font-size: 0.98rem; }
+.btn {
+  min-height: 40px; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--teal);
+  background: var(--teal); color: #fff; font: inherit; font-weight: 600; cursor: pointer;
+}
+.btn.secundario { background: #fff; color: var(--teal); }
+.btn.peligro { background: #fff; color: #B42318; border-color: var(--rojo); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.barra { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.resumen, .totales { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin: 0 0 12px; }
+.resumen > div, .totales > div { background: var(--fondo); border-radius: 8px; padding: 8px 10px; min-width: 0; }
+.resumen dt, .totales dt { font-size: 0.85rem; color: var(--gris); }
+.resumen dd, .totales dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; font-size: 1.1rem; font-weight: 700; }
+.lista-errores { margin: 0 0 10px; padding: 8px 10px 8px 26px; background: #FDECEC; border-left: 4px solid var(--rojo); border-radius: 6px; }
+.lista-avisos { margin: 0 0 10px; padding: 8px 10px 8px 26px; background: #FFF6E6; border-left: 4px solid var(--ambar); border-radius: 6px; }
+.desglose { margin: 0; padding-left: 22px; font-size: 0.93rem; }
+.desglose li { margin: 4px 0; }
+.tabla-wrap {
+  overflow: auto; max-height: 55vh; min-width: 0; border: 1px solid var(--borde); border-radius: 10px;
+  background: #fff; -webkit-overflow-scrolling: touch;
+}
+.datos-tabla { border-collapse: separate; border-spacing: 0; width: max-content; min-width: 100%; font-size: 0.88rem; }
+.datos-tabla th, .datos-tabla td { padding: 4px 6px; border-bottom: 1px solid var(--borde); border-right: 1px solid var(--borde); vertical-align: middle; background: #fff; }
+.datos-tabla th { position: sticky; top: 0; z-index: 2; background: var(--fondo); text-align: left; font-weight: 700; color: var(--gris); white-space: nowrap; padding: 8px 6px; }
+.datos-tabla th:first-child, .datos-tabla td:first-child { position: sticky; left: 0; z-index: 1; min-width: 150px; }
+.datos-tabla th:first-child { z-index: 3; }
+.datos-tabla th.num, .datos-tabla td.num { text-align: right; }
+.datos-tabla td.num { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.datos-tabla td input, .datos-tabla td select { min-width: 110px; }
+.datos-tabla td input.num { text-align: right; }
+.datos-tabla tr.fila-error td { background: #FDF0F0; }
+.datos-tabla td.obs { min-width: 220px; font-size: 0.85rem; color: var(--gris); }
+.datos-tabla td.acciones { white-space: nowrap; }
+.datos-tabla td.acciones .btn { min-height: 40px; padding: 6px 10px; margin-right: 4px; }
+.paginacion { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.pie { flex: 0 0 auto; margin: 0; padding: 8px 16px; font-size: 0.82rem; color: var(--gris); background: #fff; border-top: 1px solid var(--borde); }
+.pie p { margin: 0; }
+@media (min-width: 1024px) {
+  body { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
+  .principal { overflow: auto; gap: 8px; padding-top: 8px; padding-bottom: 8px; }
+  .panel { overflow: auto; min-height: 340px; }
+  .datos-cuerpo { max-height: 45vh; overflow: auto; }
+  .cabecera { padding-top: 8px; padding-bottom: 8px; }
+  .pie { padding-top: 6px; padding-bottom: 6px; }
+  .tabla-wrap { flex: 1 0 300px; max-height: 60vh; }
+  .totales { margin: 0; gap: 6px; flex: 0 0 auto; }
+  .totales > div { padding: 3px 8px; }
+  .totales dt { font-size: 0.78rem; }
+  .totales dd { font-size: 0.98rem; }
+  #pan-pla { gap: 6px; }
+  #pan-pla > * { flex-shrink: 0; }
+  #pan-pla .msg { margin: 0; min-height: 0; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="cabecera">
+    <h1>Calculadora de aguinaldo 2026 e ISR</h1>
+  </header>
+
+  <main class="principal">
+    <p class="aviso-principal" role="note">Cálculo conforme a la opción del artículo 174 del RLISR, sin subsidio para el empleo. Verifica la tarifa del artículo 96 y la UMA vigentes antes de pagar o timbrar.</p>
+
+    <details class="datos" id="datos">
+      <summary>Datos generales y tarifa <span id="g-resumen" class="resumen-datos">· Zona: Frontera norte (ZLFN) · Base de exentos: UMA</span></summary>
+      <div class="datos-cuerpo">
+        <div class="grid-campos">
+          <div class="campo">
+            <label for="g-base">Base para exentos</label>
+            <select id="g-base">
+              <option value="uma">UMA (por omisión)</option>
+              <option value="sm">Salario mínimo</option>
+            </select>
+            <p class="nota">La exención de 30 días es anual: no se descuenta la ya aplicada a otras gratificaciones de 2026.</p>
+          </div>
+          <div class="campo">
+            <label for="g-zona">Zona del salario mínimo</label>
+            <select id="g-zona">
+              <option value="zlfn">Zona libre de la frontera norte (por omisión)</option>
+              <option value="general">General</option>
+            </select>
+            <p class="nota">La zona se aplica a todos los trabajadores; calcule por separado los de otra zona.</p>
+          </div>
+          <div class="campo">
+            <label for="g-uma">UMA diaria 2026</label>
+            <input id="g-uma" type="text" inputmode="decimal" autocomplete="off">
+          </div>
+          <div class="campo">
+            <label for="g-smg">Salario mínimo general 2026</label>
+            <input id="g-smg" type="text" inputmode="decimal" autocomplete="off">
+          </div>
+          <div class="campo">
+            <label for="g-smz">Salario mínimo ZLFN 2026</label>
+            <input id="g-smz" type="text" inputmode="decimal" autocomplete="off">
+          </div>
+        </div>
+        <p id="g-aviso-sm" class="aviso-sm" hidden>Por el Decreto de desindexación (DOF 27-01-2016, transitorio tercero), la referencia al salario mínimo para la exención se entiende en UMA. Use salario mínimo solo bajo su propio criterio.</p>
+        <p id="g-msg" class="msg" role="status"></p>
+
+        <h2>Tarifa mensual 2026 (Anexo 8 RMF 2026, apartado B.V)</h2>
+        <p class="nota">Verifica esta tarifa contra la vigente antes de usarla en un caso real.</p>
+        <div class="tabla-tarifa">
+          <table>
+            <thead>
+              <tr>
+                <th>Renglón</th>
+                <th>Límite inferior</th>
+                <th>Límite superior</th>
+                <th>Cuota fija</th>
+                <th>% sobre excedente</th>
+              </tr>
+            </thead>
+            <tbody id="tarifa-cuerpo"></tbody>
+          </table>
+        </div>
+        <p><button type="button" class="btn secundario" id="btn-tarifa">Restaurar tarifa</button></p>
+      </div>
+    </details>
+
+    <div class="pestanas" role="tablist">
+      <button type="button" role="tab" id="tab-ind" aria-controls="pan-ind" aria-selected="true">Individual</button>
+      <button type="button" role="tab" id="tab-pla" aria-controls="pan-pla" aria-selected="false">Plantilla</button>
+    </div>
+
+    <section id="pan-ind" class="panel" role="tabpanel" aria-labelledby="tab-ind">
+      <div class="dos">
+        <div class="tarjeta">
+          <h2>Datos del trabajador</h2>
+          <div class="grid-campos">
+            <div class="campo">
+              <label for="i-codigo">Código de empleado</label>
+              <input id="i-codigo" type="text" maxlength="20" autocomplete="off">
+            </div>
+            <div class="campo">
+              <label for="i-nombre">Nombre del trabajador (opcional)</label>
+              <input id="i-nombre" type="text" autocomplete="off">
+            </div>
+            <div class="campo">
+              <label for="i-ingreso">Fecha de ingreso (opcional)</label>
+              <input id="i-ingreso" type="date">
+            </div>
+            <div class="campo">
+              <label for="i-calculo">Fecha de cálculo del aguinaldo</label>
+              <input id="i-calculo" type="date" value="2026-12-31">
+            </div>
+            <div class="campo">
+              <label for="i-ultimo">Último día laborado (opcional)</label>
+              <input id="i-ultimo" type="date">
+            </div>
+            <div class="campo">
+              <label for="i-capt">Días capturados (opcional, 0 a 365)</label>
+              <input id="i-capt" type="text" inputmode="numeric" autocomplete="off">
+            </div>
+            <div class="campo">
+              <label for="i-desc">Días a descontar (opcional)</label>
+              <input id="i-desc" type="text" inputmode="numeric" autocomplete="off">
+              <p class="nota">Se restan de los días por fechas. No los combine con «Días capturados».</p>
+              <details class="nota"><summary>¿Qué se puede descontar?</summary>Habitualmente, faltas injustificadas y permisos sin goce de sueldo. Es tiempo computable y no se descuenta la incapacidad temporal por riesgo de trabajo (accidente o enfermedad de trabajo); tampoco los periodos pre y posnatales, las vacaciones, los descansos ni los festivos. La incapacidad por enfermedad general y otras suspensiones son discutibles. Criterio orientativo: verifique cada caso.</details>
+            </div>
+            <div class="campo">
+              <label for="i-sueldo">Sueldo o cuota diaria, según el periodo</label>
+              <input id="i-sueldo" type="text" inputmode="decimal" placeholder="18,000.00" autocomplete="off" aria-describedby="i-estimado">
+              <p class="nota estimado" id="i-estimado" aria-live="polite" hidden></p>
+            </div>
+            <div class="campo">
+              <label for="i-periodo">Periodo</label>
+              <select id="i-periodo">
+                <option value="mensual">Mensual</option>
+                <option value="semanal">Semanal</option>
+                <option value="diario">Diario</option>
+              </select>
+            </div>
+            <div class="campo">
+              <label for="i-diasag">Días de aguinaldo</label>
+              <input id="i-diasag" type="text" inputmode="numeric" value="15" autocomplete="off">
+            </div>
+            <div class="campo">
+              <label for="i-normal">Remuneración normal del mes (opcional)</label>
+              <input id="i-normal" type="text" inputmode="decimal" autocomplete="off">
+              <p class="nota">Incluya todo el ingreso ordinario regular del mes (RLISR art. 174, fr. II). Si captura la remuneración real del mes, es la que se usa para el ISR.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="tarjeta" aria-live="polite">
+          <h2 id="i-res-titulo">Resultado</h2>
+          <p id="i-hint" class="nota">Capture el código y el sueldo para ver el resultado.</p>
+          <ul id="i-errores" class="lista-errores" hidden></ul>
+          <ul id="i-avisos" class="lista-avisos" hidden></ul>
+          <dl class="resumen">
+            <div><dt>Aguinaldo bruto</dt><dd id="i-res-bruto">—</dd></div>
+            <div><dt>Parte exenta</dt><dd id="i-res-exento">—</dd></div>
+            <div><dt>Monto gravable</dt><dd id="i-res-gravable">—</dd></div>
+            <div><dt>Tasa (%)</dt><dd id="i-res-tasa">—</dd></div>
+            <div><dt>ISR a retener</dt><dd id="i-res-isr">—</dd></div>
+            <div><dt>Neto a pagar</dt><dd id="i-res-neto">—</dd></div>
+          </dl>
+          <h3>Desglose paso a paso</h3>
+          <ol id="i-desglose" class="desglose"></ol>
+        </div>
+      </div>
+    </section>
+
+    <section id="pan-pla" class="panel" role="tabpanel" aria-labelledby="tab-pla" hidden>
+      <div class="barra">
+        <button type="button" class="btn" id="btn-agregar">Agregar fila</button>
+        <button type="button" class="btn secundario" id="btn-pegar">Pegar datos</button>
+        <button type="button" class="btn secundario" id="btn-importar">Importar CSV</button>
+        <button type="button" class="btn secundario" id="btn-plantilla">Descargar plantilla</button>
+        <button type="button" class="btn secundario" id="btn-exportar">Exportar CSV</button>
+        <button type="button" class="btn peligro" id="btn-vaciar">Vaciar</button>
+        <input type="file" id="archivo" accept=".csv,.txt,text/csv,text/plain" hidden>
+      </div>
+
+      <div id="pegar-caja" class="tarjeta" hidden>
+        <label for="pegar-texto">Pegue aquí las filas (desde Excel, separadas por tabuladores)</label>
+        <textarea id="pegar-texto"></textarea>
+        <div class="barra" style="margin-top:8px">
+          <button type="button" class="btn" id="btn-pegar-aplicar">Agregar filas pegadas</button>
+          <button type="button" class="btn secundario" id="btn-pegar-cerrar">Cerrar</button>
+        </div>
+      </div>
+
+      <p class="nota">En Excel, escriba el código con apóstrofo inicial ('000127) para conservar los ceros. Remuneración normal: incluya todo el ingreso ordinario regular del mes (RLISR art. 174, fr. II).</p>
+      <details class="nota">
+        <summary>Orden de columnas al importar o pegar</summary>
+        Código de empleado, Fecha de ingreso, Fecha de cálculo, Último día laborado, Días capturados, Sueldo, Periodo, Días de aguinaldo, Remuneración normal, Nombre del trabajador (opcional), Días a descontar. Con encabezado, las columnas se asignan por nombre. Sin encabezado, para usar «Días a descontar» deje la columna del nombre, aunque vaya vacía.
+      </details>
+      <details class="nota"><summary>¿Qué se puede descontar en «Días a descontar»?</summary>Habitualmente, faltas injustificadas y permisos sin goce de sueldo. Es tiempo computable y no se descuenta la incapacidad temporal por riesgo de trabajo (accidente o enfermedad de trabajo); tampoco los periodos pre y posnatales, las vacaciones, los descansos ni los festivos. La incapacidad por enfermedad general y otras suspensiones son discutibles. Criterio orientativo: verifique cada caso.</details>
+      <p id="pla-msg" class="msg" role="status"></p>
+
+      <dl class="totales" aria-live="polite">
+        <div><dt>Filas válidas</dt><dd id="t-filas">0</dd></div>
+        <div><dt>Aguinaldo bruto</dt><dd id="t-bruto">0.00</dd></div>
+        <div><dt>Parte exenta</dt><dd id="t-exento">0.00</dd></div>
+        <div><dt>Monto gravable</dt><dd id="t-gravable">0.00</dd></div>
+        <div><dt>ISR a retener</dt><dd id="t-isr">0.00</dd></div>
+        <div><dt>Neto a pagar</dt><dd id="t-neto">0.00</dd></div>
+        <div><dt>Filas con error fuera de totales</dt><dd id="t-error">0</dd></div>
+      </dl>
+
+      <div class="tabla-wrap">
+        <table class="datos-tabla">
+          <thead id="cab"></thead>
+          <tbody id="cuerpo"></tbody>
+        </table>
+      </div>
+      <div class="paginacion">
+        <button type="button" class="btn secundario" id="pag-ant">Anterior</button>
+        <span id="pag-info" aria-live="polite"></span>
+        <button type="button" class="btn secundario" id="pag-sig">Siguiente</button>
+      </div>
+
+      <section id="ver-caja" class="tarjeta" hidden>
+        <h2 id="ver-titulo"></h2>
+        <ul id="ver-errores" class="lista-errores" hidden></ul>
+        <ul id="ver-avisos" class="lista-avisos" hidden></ul>
+        <ol id="ver-desglose" class="desglose"></ol>
+      </section>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <p>Fundamento: LFT art. 87; LISR arts. 93 y 96; RLISR art. 174; Decreto DOF 27-01-2016 (UMA); Anexo 8 RMF 2026, B.V (DOF 28-12-2025). Trabajadores de salario mínimo: criterio informativo del SAT (minuta de Síndicos del Contribuyente, 10-06-2026).</p>
+  </footer>
+</div>
+
+<script id="motor">
+const Motor = (function () {
+  'use strict';
+
+  var TARIFA_2026 = [
+    [0.01, 844.59, 0.00, 1.92],
+    [844.60, 7168.51, 16.22, 6.40],
+    [7168.52, 12598.02, 420.95, 10.88],
+    [12598.03, 14644.64, 1011.68, 16.00],
+    [14644.65, 17533.64, 1339.14, 17.92],
+    [17533.65, 35362.83, 1856.84, 21.36],
+    [35362.84, 55736.68, 5665.16, 23.52],
+    [55736.69, 106410.50, 10457.09, 30.00],
+    [106410.51, 141880.66, 25659.23, 32.00],
+    [141880.67, 425641.99, 37009.69, 34.00],
+    [425642.00, null, 133488.54, 35.00]
+  ];
+
+  var GENERAL_2026 = {
+    base: 'uma',
+    zona: 'zlfn',
+    uma: 117.31,
+    smGeneral: 315.04,
+    smZlfn: 440.87,
+    tarifa: TARIFA_2026
+  };
+
+  var PERIODOS = ['mensual', 'semanal', 'diario'];
+  var CAMPOS = ['codigo', 'nombre', 'ingreso', 'calculo', 'ultimo', 'diasCapturados', 'sueldo', 'periodo', 'diasAguinaldo', 'normal', 'diasDescontar'];
+  var ORDEN_POSICIONAL = ['codigo', 'ingreso', 'calculo', 'ultimo', 'diasCapturados', 'sueldo', 'periodo', 'diasAguinaldo', 'normal', 'nombre', 'diasDescontar'];
+  var ENCABEZADO_EXPORTAR = ['Código de empleado', 'Fecha de ingreso', 'Fecha de cálculo', 'Último día laborado', 'Sueldo', 'Periodo', 'Días de aguinaldo', 'Remuneración normal', 'Días por fechas', 'Días capturados', 'Días descontados', 'Días finales', 'Aguinaldo bruto', 'Parte exenta', 'Monto gravable', 'Tasa de retención (%)', 'ISR a retener', 'Neto a pagar', 'Observaciones'];
+  var ALIAS = {
+    'codigo de empleado': 'codigo', 'codigo': 'codigo',
+    'fecha de ingreso': 'ingreso', 'ingreso': 'ingreso',
+    'fecha de calculo': 'calculo', 'calculo': 'calculo',
+    'ultimo dia laborado': 'ultimo', 'ultimo': 'ultimo',
+    'dias capturados': 'diasCapturados',
+    'dias a descontar': 'diasDescontar', 'dias descontados': 'diasDescontar',
+    'sueldo': 'sueldo',
+    'periodo': 'periodo',
+    'dias de aguinaldo': 'diasAguinaldo',
+    'remuneracion normal': 'normal', 'normal': 'normal',
+    'nombre del trabajador': 'nombre', 'nombre': 'nombre'
+  };
+  var FECHA_OMISION = '2026-12-31';
+  var MAX_FILAS = 500;
+
+  function str(v) { return v === null || v === undefined ? '' : String(v).trim(); }
+
+  function normTexto(v) {
+    return str(v).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+  }
+
+  function redondear2(n) {
+    // La tolerancia (una millonésima de centavo) evita que el punto flotante baje un medio centavo exacto.
+    var r = Math.round(Number(n) * 100 + 1e-6);
+    return r / 100 + 0;
+  }
+
+  function validarTarifa(tabla) {
+    if (!Array.isArray(tabla) || tabla.length === 0) return 'la tarifa no tiene renglones.';
+    for (var i = 0; i < tabla.length; i++) {
+      var f = tabla[i];
+      if (!Array.isArray(f) || f.length < 4) return 'renglón ' + (i + 1) + ' incompleto.';
+      if (typeof f[0] !== 'number' || !isFinite(f[0]) || f[0] < 0) return 'renglón ' + (i + 1) + ': límite inferior no válido.';
+      if (typeof f[2] !== 'number' || !isFinite(f[2]) || f[2] < 0) return 'renglón ' + (i + 1) + ': cuota fija no válida.';
+      if (typeof f[3] !== 'number' || !isFinite(f[3]) || f[3] < 0) return 'renglón ' + (i + 1) + ': porcentaje no válido.';
+      if (i === 0 && f[0] > 0.01) return 'el primer límite inferior debe ser 0.01 o menor.';
+      if (i > 0 && !(f[0] > tabla[i - 1][0])) return 'los límites inferiores deben ser ascendentes (renglón ' + (i + 1) + ').';
+    }
+    return '';
+  }
+
+  function tarifa(x, tabla) {
+    tabla = tabla || TARIFA_2026;
+    if (!(x >= 0.01)) return 0;
+    var fila = null;
+    for (var i = 0; i < tabla.length; i++) {
+      if (tabla[i][0] <= x) fila = tabla[i];
+    }
+    if (!fila) return 0;
+    return fila[2] + (x - fila[0]) * fila[3] / 100;
+  }
+
+  function isr174(gravable, normal, tabla) {
+    tabla = tabla || TARIFA_2026;
+    var isrIII = tarifa(normal, tabla);
+    var paso1 = 0, baseII = normal, isrII = isrIII, diferencia = 0, tasa = 0, isr = 0;
+    if (gravable > 0) {
+      paso1 = gravable / 365 * 30.4;
+      baseII = normal + paso1;
+      isrII = tarifa(baseII, tabla);
+      diferencia = isrII - isrIII;
+      tasa = diferencia / paso1;
+      isr = redondear2(tasa * gravable);
+    }
+    return { paso1: paso1, baseII: baseII, isrII: isrII, isrIII: isrIII, diferencia: diferencia, tasa: tasa, isr: isr };
+  }
+
+  function parseNumero(s) {
+    if (typeof s === 'number') return isFinite(s) ? s : NaN;
+    if (s === null || s === undefined) return null;
+    var t = String(s).replace(/\s+/g, '').replace(/\$/g, '');
+    if (t === '') return null;
+    if (t.indexOf(',') >= 0) {
+      if (!/^[+-]?\d{1,3}(,\d{3})+(\.\d+)?$/.test(t)) return NaN;
+      t = t.replace(/,/g, '');
+    }
+    if (!/^[+-]?(\d+\.?\d*|\.\d+)$/.test(t)) return NaN;
+    return Number(t);
+  }
+
+  function parseFecha(s) {
+    var t = str(s);
+    if (t === '') return '';
+    var y, m, d, mt;
+    if ((mt = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(t))) { y = +mt[1]; m = +mt[2]; d = +mt[3]; }
+    else if ((mt = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(t))) { d = +mt[1]; m = +mt[2]; y = +mt[3]; }
+    else return null;
+    if (y < 1900 || y > 2999) return null;
+    var dt = new Date(Date.UTC(y, m - 1, d));
+    if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) return null;
+    return y + '-' + (m < 10 ? '0' : '') + m + '-' + (d < 10 ? '0' : '') + d;
+  }
+
+  function utc(f) {
+    var p = f.split('-');
+    return Date.UTC(+p[0], +p[1] - 1, +p[2]);
+  }
+
+  function limpiarCodigo(s) {
+    var t = str(s);
+    var m = /^="(.*)"$/.exec(t);
+    if (m) t = m[1].trim();
+    return t;
+  }
+
+  function esVacia(t) {
+    if (!t) return true;
+    return CAMPOS.every(function (c) { return str(t[c]) === ''; });
+  }
+
+  function contarCodigos(lista) {
+    var conteo = Object.create(null);
+    (lista || []).forEach(function (t) {
+      if (esVacia(t)) return;
+      var c = limpiarCodigo(t.codigo);
+      if (c !== '') conteo[c] = (conteo[c] || 0) + 1;
+    });
+    return conteo;
+  }
+
+  function fallo(errores, errCodigo, codigo, nombre) {
+    var e = errores.slice();
+    if (errCodigo) e.unshift(errCodigo);
+    return {
+      ok: false, errores: e, avisos: [], codigo: codigo, nombre: nombre,
+      esSalarioMinimo: null, dias: null, proporcion: null, salarioDiario: null, normal: null,
+      bruto: null, exento: null, gravable: null, paso1: null, baseII: null, isrII: null, isrIII: null,
+      diferencia: null, tasa: null, isr: null, neto: null, baseExento: null, baseNombre: '',
+      calculo: '', ingreso: '', ultimo: '', periodo: '', sueldo: null, diasAguinaldo: null, diasCapturados: null, diasPorFechas: null, diasDescontados: null, normalCapturada: false
+    };
+  }
+
+  function calcular(t, g) {
+    var G = Object.assign({}, GENERAL_2026, g || {});
+    var tabla = G.tarifa || TARIFA_2026;
+    t = t || {};
+    var codigo = limpiarCodigo(t.codigo);
+    var nombre = str(t.nombre);
+    var errores = [];
+    var errCodigo = null;
+    if (codigo === '') errCodigo = 'Código de empleado obligatorio.';
+    else if (codigo.length > 20 || !/^[\p{L}\p{N} \-_.\/]+$/u.test(codigo)) errCodigo = 'Código de empleado: use letras, números, espacio, - _ . / (máximo 20 caracteres).';
+
+    var errT = validarTarifa(tabla);
+    if (errT) errores.push('Tarifa no válida: ' + errT + ' No se calcula.');
+
+    var sueldo = parseNumero(t.sueldo);
+    if (sueldo === null) errores.push('Sueldo obligatorio.');
+    else if (isNaN(sueldo)) errores.push('Sueldo no válido.');
+    else if (sueldo <= 0) errores.push('El sueldo debe ser mayor que cero.');
+
+    var periodo = normTexto(t.periodo) || 'mensual';
+    if (PERIODOS.indexOf(periodo) < 0) errores.push('Periodo: use mensual, semanal o diario.');
+
+    var diasAg = parseNumero(t.diasAguinaldo);
+    if (diasAg === null) diasAg = 15;
+    else if (isNaN(diasAg) || diasAg < 0 || diasAg > 365) errores.push('Días de aguinaldo: número entre 0 y 365.');
+
+    var normalCap = parseNumero(t.normal);
+    if (normalCap !== null && (isNaN(normalCap) || normalCap < 0)) errores.push('Remuneración normal no válida.');
+
+    var calculo = parseFecha(t.calculo);
+    if (calculo === null) errores.push('Fecha de cálculo no válida (use aaaa-mm-dd o dd/mm/aaaa).');
+    else if (calculo === '') calculo = FECHA_OMISION;
+
+    var ingreso = parseFecha(t.ingreso);
+    if (ingreso === null) errores.push('Fecha de ingreso no válida (use aaaa-mm-dd o dd/mm/aaaa).');
+
+    var ultimo = parseFecha(t.ultimo);
+    if (ultimo === null) errores.push('Último día laborado no válido (use aaaa-mm-dd o dd/mm/aaaa).');
+
+    var capt = parseNumero(t.diasCapturados);
+    if (capt !== null && (isNaN(capt) || capt < 0 || capt > 365 || Math.floor(capt) !== capt)) errores.push('Días capturados: entero entre 0 y 365.');
+
+    var desc = parseNumero(t.diasDescontar);
+    if (desc !== null && (isNaN(desc) || desc < 0 || Math.floor(desc) !== desc)) errores.push('Días a descontar: entero entre 0 y los días por fechas.');
+    else if (desc > 0 && capt !== null) errores.push('Capture «Días capturados» o «Días a descontar», no ambos.');
+
+    if (errores.length) return fallo(errores, errCodigo, codigo, nombre);
+
+    var anio = calculo.slice(0, 4);
+    var inicioAnio = anio + '-01-01';
+    var dias, diasPorFechas = null, diasDescontados = null;
+    if (capt !== null) {
+      dias = capt;
+    } else {
+      var fin = ultimo || calculo;
+      var inicio = (ingreso && ingreso > inicioAnio) ? ingreso : inicioAnio;
+      if (ultimo && (ultimo < inicioAnio || ultimo > calculo)) errores.push('El último día laborado debe estar entre el 1 de enero del año de cálculo y la fecha de cálculo.');
+      if (inicio > fin) errores.push('Fechas inválidas: el inicio del periodo es posterior al fin (revise ingreso y último día).');
+      if (errores.length) return fallo(errores, errCodigo, codigo, nombre);
+      diasPorFechas = Math.min(365, Math.round((utc(fin) - utc(inicio)) / 864e5) + 1);
+      diasDescontados = desc || 0;
+      if (diasDescontados > diasPorFechas) return fallo(['Días a descontar: no puede exceder los días por fechas (' + diasPorFechas + ').'], errCodigo, codigo, nombre);
+      dias = diasPorFechas - diasDescontados;
+    }
+
+    var proporcion = dias / 365;
+    var S = G.zona === 'general' ? G.smGeneral : G.smZlfn;
+    var baseEx = G.base === 'sm' ? S : G.uma;
+    var sd = periodo === 'mensual' ? sueldo / 30 : (periodo === 'semanal' ? sueldo / 7 : sueldo);
+    var esSM = periodo === 'mensual' ? sueldo <= redondear2(S * 365 / 12)
+      : (periodo === 'semanal' ? sueldo <= redondear2(S * 7) : sueldo <= S);
+    var minimo = periodo === 'mensual' ? S * 30 : (periodo === 'semanal' ? S * 7 : S);
+    var normal = normalCap !== null ? normalCap : (periodo === 'mensual' ? sueldo : sd * 30.4);
+
+    var bruto = redondear2(sd * diasAg * proporcion);
+    var exento = esSM
+      ? Math.min(bruto, redondear2(sd * Math.min(diasAg, 15) * proporcion))
+      : Math.min(bruto, redondear2(30 * baseEx));
+    var gravable = redondear2(bruto - exento);
+    var ret = isr174(gravable, normal, tabla);
+    var neto = redondear2(bruto - ret.isr);
+
+    var avisos = [];
+    if (diasDescontados > 0) avisos.push((diasDescontados === 1 ? 'Se descontó 1 día' : 'Se descontaron ' + diasDescontados + ' días') + ': verifique que la ausencia proceda. La incapacidad temporal por riesgo de trabajo (accidente o enfermedad de trabajo) es tiempo computable y no se descuenta.');
+    if (esSM) avisos.push('Trabajador de salario mínimo: exento el aguinaldo de ley (LISR art. 93, fr. I).');
+    if (esSM && ret.isr > 0) avisos.push('El art. 96 de la LISR no permite retener a quien en el mes únicamente percibe un salario mínimo; valore si aplica.');
+    if (esSM && gravable > 0 && exento < Math.min(bruto, 30 * G.uma)) avisos.push('Con la fracc. XIV (30 días en UMA) el exento sería mayor; valore el criterio aplicable.');
+    if (sueldo < minimo - 0.005) avisos.push('Sueldo inferior al salario mínimo de la zona: verifique la zona o la jornada.');
+    if (diasAg < 15) avisos.push('Menos de 15 días de aguinaldo: inferior al mínimo del art. 87 de la LFT.');
+    if (anio !== '2026') avisos.push('Los valores precargados son de 2026.');
+    if (capt === null && !ultimo && calculo < anio + '-12-31') avisos.push('El aguinaldo se proporciona solo hasta la fecha de cálculo; para un trabajador activo use el 31 de diciembre.');
+
+    var errores2 = errCodigo ? [errCodigo] : [];
+    if (errT) errores2.unshift('Tarifa no válida: ' + errT + ' No se calcula.');
+    return {
+      ok: errores2.length === 0,
+      errores: errores2,
+      avisos: avisos,
+      codigo: codigo,
+      nombre: nombre,
+      esSalarioMinimo: esSM,
+      dias: dias,
+      proporcion: proporcion,
+      salarioDiario: sd,
+      normal: normal,
+      bruto: bruto,
+      exento: exento,
+      gravable: gravable,
+      paso1: ret.paso1,
+      baseII: ret.baseII,
+      isrII: ret.isrII,
+      isrIII: ret.isrIII,
+      diferencia: ret.diferencia,
+      tasa: ret.tasa,
+      isr: ret.isr,
+      neto: neto,
+      baseExento: baseEx,
+      baseNombre: G.base === 'sm' ? 'salario mínimo' : 'UMA',
+      calculo: calculo,
+      ingreso: ingreso,
+      ultimo: ultimo,
+      periodo: periodo,
+      sueldo: sueldo,
+      diasAguinaldo: diasAg,
+      diasCapturados: capt,
+      diasPorFechas: diasPorFechas,
+      diasDescontados: diasDescontados,
+      normalCapturada: normalCap !== null
+    };
+  }
+
+  function observaciones(r, repetido) {
+    var lista = r.ok ? r.avisos.slice() : r.errores.slice();
+    if (repetido) lista.push('Código de empleado repetido.');
+    return lista.join(' ');
+  }
+
+  function detectarSeparador(s) {
+    var partes = s.split(/\r\n|\n|\r/);
+    var linea = '';
+    for (var i = 0; i < partes.length; i++) {
+      if (partes[i].trim() !== '') { linea = partes[i]; break; }
+    }
+    var q = false, tieneTab = false, tienePyC = false;
+    for (var j = 0; j < linea.length; j++) {
+      var ch = linea.charAt(j);
+      if (ch === '"') q = !q;
+      else if (!q && ch === '\t') tieneTab = true;
+      else if (!q && ch === ';') tienePyC = true;
+    }
+    if (tieneTab) return '\t';
+    if (tienePyC) return ';';
+    return ',';
+  }
+
+  function parseCSV(s, sep) {
+    var filas = [], fila = [], campo = '', q = false;
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charAt(i);
+      if (q) {
+        if (c === '"') {
+          if (s.charAt(i + 1) === '"') { campo += '"'; i++; }
+          else q = false;
+        } else campo += c;
+      } else if (c === '"' && campo === '') {
+        q = true;
+      } else if (c === sep) {
+        fila.push(campo); campo = '';
+      } else if (c === '\r' || c === '\n') {
+        fila.push(campo); filas.push(fila); fila = []; campo = '';
+        if (c === '\r' && s.charAt(i + 1) === '\n') i++;
+      } else {
+        campo += c;
+      }
+    }
+    if (campo !== '' || fila.length) { fila.push(campo); filas.push(fila); }
+    return filas;
+  }
+
+  function alias(c) {
+    var k = normTexto(c).replace('(opcional)', '').trim();
+    return Object.prototype.hasOwnProperty.call(ALIAS, k) ? ALIAS[k] : null;
+  }
+
+  function importar(texto) {
+    var s = String(texto === null || texto === undefined ? '' : texto).replace(/^﻿/, '');
+    var sep = detectarSeparador(s);
+    var matriz = parseCSV(s, sep).filter(function (f) {
+      return f.some(function (c) { return str(c) !== ''; });
+    });
+    var mapa = ORDEN_POSICIONAL;
+    var inicio = 0;
+    if (matriz.length) {
+      var cab = matriz[0].map(alias);
+      if (cab.some(function (x) { return x !== null; })) {
+        mapa = cab;
+        inicio = 1;
+      }
+    }
+    var filas = [];
+    var descartadas = 0;
+    matriz.slice(inicio).forEach(function (f) {
+      var t = {};
+      CAMPOS.forEach(function (c) { t[c] = ''; });
+      mapa.forEach(function (campo, j) {
+        if (campo) t[campo] = str(f[j]);
+      });
+      t.codigo = limpiarCodigo(t.codigo);
+      if (esVacia(t)) return;
+      if (t.codigo.toUpperCase() === 'TOTALES') return;
+      ['ingreso', 'calculo', 'ultimo'].forEach(function (c) {
+        var p = parseFecha(t[c]);
+        if (p !== null) t[c] = p;
+      });
+      t.periodo = normTexto(t.periodo);
+      if (filas.length < MAX_FILAS) filas.push(t);
+      else descartadas++;
+    });
+    return { filas: filas, descartadas: descartadas };
+  }
+
+  function seguroCsv(v) {
+    var s = str(v);
+    return /^[=+\-@\t\r]/.test(s) ? "'" + s : s;
+  }
+
+  function csvCampo(v) {
+    var s = v === null || v === undefined ? '' : String(v);
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+
+  function codigoCsv(c) {
+    var x = String(c).replace(/"/g, '');
+    return x === '' ? '' : '="' + x + '"';
+  }
+
+  function fechaCsv(f) {
+    return f ? f.slice(8, 10) + '/' + f.slice(5, 7) + '/' + f.slice(0, 4) : '';
+  }
+
+  function rawFecha(v) {
+    var p = parseFecha(v);
+    return p === null ? seguroCsv(v) : fechaCsv(p);
+  }
+
+  function exportar(lista, g) {
+    var G = Object.assign({}, GENERAL_2026, g || {});
+    var validas = (lista || []).filter(function (t) { return !esVacia(t); });
+    var conteo = contarCodigos(validas);
+    var filas = [ENCABEZADO_EXPORTAR.slice()];
+    var cent = { bruto: 0, exento: 0, gravable: 0, isr: 0, neto: 0 };
+    var nValidas = 0, nError = 0;
+    validas.forEach(function (t) {
+      var r = calcular(t, G);
+      var cod = limpiarCodigo(t.codigo);
+      var rep = cod !== '' && conteo[cod] > 1;
+      var obs = seguroCsv(observaciones(r, rep));
+      var v;
+      if (r.ok) {
+        nValidas++;
+        cent.bruto += Math.round(r.bruto * 100);
+        cent.exento += Math.round(r.exento * 100);
+        cent.gravable += Math.round(r.gravable * 100);
+        cent.isr += Math.round(r.isr * 100);
+        cent.neto += Math.round(r.neto * 100);
+        v = {
+          'Fecha de ingreso': fechaCsv(r.ingreso), 'Fecha de cálculo': fechaCsv(r.calculo), 'Último día laborado': fechaCsv(r.ultimo),
+          'Sueldo': r.sueldo.toFixed(2), 'Periodo': r.periodo, 'Días de aguinaldo': String(r.diasAguinaldo), 'Remuneración normal': r.normal.toFixed(2),
+          'Días por fechas': r.diasPorFechas === null ? '' : String(r.diasPorFechas),
+          'Días capturados': r.diasCapturados === null ? '' : String(r.diasCapturados),
+          'Días descontados': r.diasDescontados === null ? '' : String(r.diasDescontados),
+          'Días finales': String(r.dias),
+          'Aguinaldo bruto': r.bruto.toFixed(2), 'Parte exenta': r.exento.toFixed(2), 'Monto gravable': r.gravable.toFixed(2),
+          'Tasa de retención (%)': (r.tasa * 100).toFixed(2), 'ISR a retener': r.isr.toFixed(2), 'Neto a pagar': r.neto.toFixed(2)
+        };
+      } else {
+        nError++;
+        v = {
+          'Fecha de ingreso': rawFecha(t.ingreso), 'Fecha de cálculo': rawFecha(t.calculo), 'Último día laborado': rawFecha(t.ultimo),
+          'Sueldo': seguroCsv(t.sueldo), 'Periodo': seguroCsv(t.periodo), 'Días de aguinaldo': seguroCsv(t.diasAguinaldo),
+          'Remuneración normal': seguroCsv(t.normal), 'Días capturados': seguroCsv(t.diasCapturados), 'Días descontados': seguroCsv(t.diasDescontar)
+        };
+      }
+      v['Código de empleado'] = codigoCsv(cod);
+      v['Observaciones'] = obs;
+      filas.push(ENCABEZADO_EXPORTAR.map(function (h) { return v[h] || ''; }));
+    });
+    var totales = {
+      'Código de empleado': 'TOTALES',
+      'Aguinaldo bruto': (cent.bruto / 100).toFixed(2),
+      'Parte exenta': (cent.exento / 100).toFixed(2),
+      'Monto gravable': (cent.gravable / 100).toFixed(2),
+      'ISR a retener': (cent.isr / 100).toFixed(2),
+      'Neto a pagar': (cent.neto / 100).toFixed(2),
+      'Observaciones': 'Filas incluidas: ' + nValidas + '. Filas con error excluidas: ' + nError + '.'
+    };
+    filas.push(ENCABEZADO_EXPORTAR.map(function (h) { return totales[h] || ''; }));
+    return '﻿' + filas.map(function (f) {
+      return f.map(csvCampo).join(',');
+    }).join('\r\n') + '\r\n';
+  }
+
+  var API = {
+    TARIFA_2026: TARIFA_2026,
+    GENERAL_2026: GENERAL_2026,
+    redondear2: redondear2,
+    tarifa: tarifa,
+    validarTarifa: validarTarifa,
+    isr174: isr174,
+    calcular: calcular,
+    parseNumero: parseNumero,
+    parseFecha: parseFecha,
+    importar: importar,
+    exportar: exportar,
+    esVacia: esVacia,
+    observaciones: observaciones,
+    contarCodigos: contarCodigos,
+    limpiarCodigo: limpiarCodigo,
+    normTexto: normTexto
+  };
+  return API;
+})();
+if (typeof module !== 'undefined') module.exports = Motor;
+</script>
+
+<script id="ui">
+(function () {
+  'use strict';
+
+  var M = Motor;
+  var PAGINA = 50;
+  var MAX = 500;
+
+  var ENTRADA = [
+    { c: 'codigo', t: 'Código de empleado' },
+    { c: 'nombre', t: 'Nombre' },
+    { c: 'ingreso', t: 'Fecha de ingreso', ph: 'aaaa-mm-dd' },
+    { c: 'calculo', t: 'Fecha de cálculo', ph: '2026-12-31' },
+    { c: 'ultimo', t: 'Último día laborado', ph: 'aaaa-mm-dd' },
+    { c: 'diasCapturados', t: 'Días capturados', num: true },
+    { c: 'diasDescontar', t: 'Días a descontar', num: true },
+    { c: 'sueldo', t: 'Sueldo', num: true },
+    { c: 'periodo', t: 'Periodo', sel: true },
+    { c: 'diasAguinaldo', t: 'Días de aguinaldo', num: true, ph: '15' },
+    { c: 'normal', t: 'Remuneración normal', num: true }
+  ];
+  var RESULTADO = [
+    { k: 'diasPorFechas', t: 'Días por fechas' },
+    { k: 'dias', t: 'Días finales' },
+    { k: 'bruto', t: 'Aguinaldo bruto' },
+    { k: 'exento', t: 'Parte exenta' },
+    { k: 'gravable', t: 'Monto gravable' },
+    { k: 'tasa', t: 'Tasa (%)' },
+    { k: 'isr', t: 'ISR a retener' },
+    { k: 'neto', t: 'Neto a pagar' }
+  ];
+  var NOMBRES_TARIFA = ['Límite inferior', '', 'Cuota fija', '% sobre excedente'];
+  var PLANTILLA = [
+    'Código de empleado,Fecha de ingreso,Fecha de cálculo,Último día laborado,Días capturados,Sueldo,Periodo,Días de aguinaldo,Remuneración normal,Nombre del trabajador (opcional),Días a descontar',
+    '"=""000125""",2026-03-01,,,,18000,mensual,15,,Ejemplo A,',
+    '"=""000126""",,,,,440.87,diario,15,,Ejemplo B,'
+  ];
+
+  var G = JSON.parse(JSON.stringify(M.GENERAL_2026));
+  var filas = [];
+  var pagina = 0;
+  var nf2 = new Intl.NumberFormat('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  var nf6 = new Intl.NumberFormat('es-MX', { minimumFractionDigits: 0, maximumFractionDigits: 6 });
+
+  function $(id) { return document.getElementById(id); }
+  function vaciar(el) { while (el.firstChild) el.removeChild(el.firstChild); }
+  function crear(tag, texto, clase) {
+    var el = document.createElement(tag);
+    if (texto !== undefined && texto !== null) el.textContent = String(texto);
+    if (clase) el.className = clase;
+    return el;
+  }
+  function fmt(n) { return nf2.format(n); }
+  function pct(t) { return nf2.format(t * 100) + ' %'; }
+  function msg(id, texto) { $(id).textContent = texto || ''; }
+  function listar(ul, items) {
+    vaciar(ul);
+    items.forEach(function (s) { ul.appendChild(crear('li', s)); });
+    ul.hidden = items.length === 0;
+  }
+
+  function pintarDesglose(ol, r) {
+    vaciar(ol);
+    if (r.bruto === null) return;
+    var pasos = [
+      (r.diasPorFechas === null
+        ? 'Días capturados (sustituyen a las fechas): ' + r.dias + '.'
+        : 'Días por fechas: ' + r.diasPorFechas + '. Días descontados: ' + r.diasDescontados + '.') +
+        ' Días finales: ' + r.dias + ' de 365. Proporción = ' + r.dias + ' ÷ 365 = ' + nf6.format(r.proporcion) + '.',
+      'Salario diario (periodo ' + r.periodo + '): ' + fmt(r.salarioDiario) + '.',
+      'Aguinaldo bruto = salario diario × días de aguinaldo (' + r.diasAguinaldo + ') × proporción = ' + fmt(r.bruto) + '.',
+      'Trabajador de salario mínimo: ' + (r.esSalarioMinimo ? 'sí' : 'no') + '.',
+      r.esSalarioMinimo
+        ? 'Parte exenta = menor entre el bruto y salario diario × mín(días de aguinaldo, 15) × proporción = ' + fmt(r.exento) + '.'
+        : 'Parte exenta = menor entre el bruto y 30 × ' + r.baseNombre + ' (30 × ' + fmt(r.baseExento) + ' = ' + fmt(30 * r.baseExento) + ') = ' + fmt(r.exento) + '.',
+      'Monto gravable = bruto − exento = ' + fmt(r.gravable) + '.',
+      'Remuneración normal' + (r.normalCapturada ? ' (capturada)' : r.periodo === 'mensual' ? ' (sueldo mensual)' : ' (estimada: salario diario × 30.4)') + ': ' + fmt(r.normal) + '.'
+    ];
+    if (r.gravable <= 0) {
+      pasos.push('Sin monto gravable: no hay retención (ISR = 0.00).');
+    } else {
+      pasos.push('Paso 1 = gravable ÷ 365 × 30.4 = ' + fmt(r.paso1) + '.');
+      pasos.push('Base II = normal + paso 1 = ' + fmt(r.baseII) + '.');
+      pasos.push('ISR sobre base II (tarifa) = ' + fmt(r.isrII) + '.');
+      pasos.push('ISR sobre la normal (tarifa) = ' + fmt(r.isrIII) + '.');
+      pasos.push('Diferencia = ' + fmt(r.diferencia) + '.');
+      pasos.push('Tasa = diferencia ÷ paso 1 = ' + pct(r.tasa) + '.');
+      pasos.push('ISR a retener = tasa × gravable = ' + fmt(r.isr) + '.');
+    }
+    pasos.push('Neto a pagar = bruto − ISR = ' + fmt(r.neto) + '.');
+    pasos.forEach(function (p) { ol.appendChild(crear('li', p)); });
+  }
+
+  /* ---------- Individual ---------- */
+  function datosIndividual() {
+    return {
+      codigo: $('i-codigo').value,
+      nombre: $('i-nombre').value,
+      ingreso: $('i-ingreso').value,
+      calculo: $('i-calculo').value,
+      ultimo: $('i-ultimo').value,
+      diasCapturados: $('i-capt').value,
+      diasDescontar: $('i-desc').value,
+      sueldo: $('i-sueldo').value,
+      periodo: $('i-periodo').value,
+      diasAguinaldo: $('i-diasag').value,
+      normal: $('i-normal').value
+    };
+  }
+
+  // Remuneración mensual estimada de quien cobra por día: cuota diaria × 30.4
+  function estimadoDiario(t) {
+    var cuota = M.parseNumero(t.sueldo);
+    if (M.normTexto(t.periodo) !== 'diario' || !(cuota > 0)) return null;
+    var capturada = M.parseNumero(t.normal);
+    return { cuota: cuota, mensual: cuota * 30.4, capturada: capturada >= 0 && capturada !== null ? capturada : null };
+  }
+
+  function recalcularIndividual() {
+    var t = datosIndividual();
+    var r = M.calcular(t, G);
+    var est = estimadoDiario(t);
+    $('i-estimado').hidden = !est;
+    $('i-estimado').textContent = !est ? '' : 'Remuneración ordinaria mensual estimada: ' + fmt(est.cuota) + ' × 30.4 = ' + fmt(est.mensual) +
+      (est.capturada === null ? '.' : '. Para el ISR se usa la capturada: ' + fmt(est.capturada) + '.');
+    var vacio = M.esVacia(t) || (M.limpiarCodigo(t.codigo) === '' && M.normTexto(t.sueldo) === '');
+    $('i-hint').hidden = !vacio;
+    var quien = [r.codigo, r.nombre].filter(Boolean).join(' · ');
+    $('i-res-titulo').textContent = quien ? 'Resultado: ' + quien : 'Resultado';
+    listar($('i-errores'), (!vacio && !r.ok) ? r.errores : []);
+    listar($('i-avisos'), (!vacio && r.ok) ? r.avisos : []);
+    ['bruto', 'exento', 'gravable', 'tasa', 'isr', 'neto'].forEach(function (k) {
+      var txt = '—';
+      if (!vacio && r[k === 'tasa' ? 'tasa' : k] !== null) txt = k === 'tasa' ? pct(r.tasa) : fmt(r[k]);
+      $('i-res-' + k).textContent = txt;
+    });
+    if (vacio) vaciar($('i-desglose')); else pintarDesglose($('i-desglose'), r);
+  }
+
+  /* ---------- Tarifa y datos generales ---------- */
+  function refrescarSuperiores() {
+    var celdas = document.querySelectorAll('#tarifa-cuerpo td[data-sup]');
+    Array.prototype.forEach.call(celdas, function (td) {
+      var i = Number(td.dataset.sup);
+      var sig = G.tarifa[i + 1];
+      var txt;
+      if (sig) txt = (typeof sig[0] === 'number' && isFinite(sig[0])) ? nf2.format(sig[0] - 0.01) : '—';
+      else txt = 'En adelante';
+      td.textContent = txt;
+    });
+  }
+
+  function celdaTarifa(i, k) {
+    var td = document.createElement('td');
+    var inp = document.createElement('input');
+    inp.type = 'text';
+    inp.inputMode = 'decimal';
+    inp.autocomplete = 'off';
+    var v = G.tarifa[i][k];
+    inp.value = (typeof v === 'number' && isFinite(v)) ? v.toFixed(2) : '';
+    inp.dataset.i = String(i);
+    inp.dataset.k = String(k);
+    inp.setAttribute('aria-label', 'Renglón ' + (i + 1) + ', ' + NOMBRES_TARIFA[k]);
+    td.appendChild(inp);
+    return td;
+  }
+
+  function construirTarifa() {
+    var tb = $('tarifa-cuerpo');
+    vaciar(tb);
+    G.tarifa.forEach(function (fila, i) {
+      var tr = document.createElement('tr');
+      tr.appendChild(crear('td', String(i + 1)));
+      tr.appendChild(celdaTarifa(i, 0));
+      var sup = crear('td', '');
+      sup.dataset.sup = String(i);
+      tr.appendChild(sup);
+      tr.appendChild(celdaTarifa(i, 2));
+      tr.appendChild(celdaTarifa(i, 3));
+      tb.appendChild(tr);
+    });
+    refrescarSuperiores();
+  }
+
+  function avisoSm() {
+    $('g-aviso-sm').hidden = G.base !== 'sm';
+    $('g-resumen').textContent = '· Zona: ' + (G.zona === 'general' ? 'General' : 'Frontera norte (ZLFN)') +
+      ' · Base de exentos: ' + (G.base === 'sm' ? 'Salario mínimo' : 'UMA');
+  }
+
+  function recalcularTodo() {
+    recalcularIndividual();
+    filas.forEach(recalcularFila);
+    pintarVisibles();
+    actualizarTotales();
+  }
+
+  /* ---------- Plantilla ---------- */
+  function nuevoT() {
+    return { codigo: '', nombre: '', ingreso: '', calculo: '', ultimo: '', diasCapturados: '', diasDescontar: '', sueldo: '', periodo: '', diasAguinaldo: '', normal: '' };
+  }
+
+  function recalcularFila(f) {
+    f.res = M.esVacia(f.t) ? null : M.calcular(f.t, G);
+  }
+
+  function conteo() {
+    return M.contarCodigos(filas.map(function (f) { return f.t; }));
+  }
+
+  function pintarFila(f, cnt) {
+    var tr = f.el;
+    if (!tr) return;
+    var r = f.res;
+    var vacia = !r;
+    tr.classList.toggle('fila-error', !vacia && !r.ok);
+    var cod = M.limpiarCodigo(f.t.codigo);
+    var rep = cod !== '' && cnt[cod] > 1;
+    RESULTADO.forEach(function (c) {
+      var td = tr.querySelector('[data-r="' + c.k + '"]');
+      var txt = '';
+      if (!vacia) {
+        if (r.bruto === null) txt = '—';
+        else if (c.k === 'dias') txt = String(r.dias);
+        else if (c.k === 'diasPorFechas') txt = r.diasPorFechas === null ? '—' : String(r.diasPorFechas);
+        else if (c.k === 'tasa') txt = fmt(r.tasa * 100);
+        else txt = fmt(r[c.k]);
+      }
+      td.textContent = txt;
+    });
+    var est = estimadoDiario(f.t);
+    tr.querySelector('[data-est]').textContent = !est ? '' : '× 30.4 = ' + fmt(est.mensual) + (est.capturada === null ? '' : ' (se usa la capturada)');
+    tr.querySelector('[data-verifique]').textContent = (!vacia && M.parseNumero(f.t.diasDescontar) > 0) ? 'Verifique si procede' : '';
+    tr.querySelector('[data-r="obs"]').textContent = vacia ? '' : M.observaciones(r, rep);
+  }
+
+  function pintarVisibles() {
+    var cnt = conteo();
+    filas.forEach(function (f) { if (f.el) pintarFila(f, cnt); });
+  }
+
+  function actualizarTotales() {
+    var n = 0, err = 0;
+    var c = { bruto: 0, exento: 0, gravable: 0, isr: 0, neto: 0 };
+    filas.forEach(function (f) {
+      if (!f.res) return;
+      if (!f.res.ok) { err++; return; }
+      n++;
+      Object.keys(c).forEach(function (k) { c[k] += Math.round(f.res[k] * 100); });
+    });
+    $('t-filas').textContent = String(n);
+    $('t-bruto').textContent = fmt(c.bruto / 100);
+    $('t-exento').textContent = fmt(c.exento / 100);
+    $('t-gravable').textContent = fmt(c.gravable / 100);
+    $('t-isr').textContent = fmt(c.isr / 100);
+    $('t-neto').textContent = fmt(c.neto / 100);
+    $('t-error').textContent = String(err);
+  }
+
+  function crearFila(i) {
+    var f = filas[i];
+    var tr = document.createElement('tr');
+    tr.dataset.idx = String(i);
+    ENTRADA.forEach(function (c) {
+      var td = crear('td', '', c.num ? 'num' : '');
+      var el;
+      if (c.sel) {
+        el = document.createElement('select');
+        [['', 'Mensual'], ['semanal', 'Semanal'], ['diario', 'Diario']].forEach(function (o) {
+          var op = crear('option', o[1]);
+          op.value = o[0];
+          el.appendChild(op);
+        });
+        if (['', 'mensual', 'semanal', 'diario'].indexOf(f.t.periodo) < 0) {
+          var malo = crear('option', 'No válido: ' + f.t.periodo);
+          malo.value = f.t.periodo;
+          el.appendChild(malo);
+        }
+        el.value = f.t.periodo === 'mensual' ? '' : f.t.periodo;
+      } else {
+        el = document.createElement('input');
+        el.type = 'text';
+        el.autocomplete = 'off';
+        el.value = f.t[c.c] || '';
+        if (c.num) el.inputMode = 'decimal';
+        if (c.ph) el.placeholder = c.ph;
+      }
+      el.dataset.campo = c.c;
+      el.setAttribute('aria-label', c.t + ', fila ' + (i + 1));
+      if (c.num) el.classList.add('num');
+      td.appendChild(el);
+      if (c.c === 'sueldo') {
+        var est = crear('span', '', 'est');
+        est.dataset.est = '1';
+        td.appendChild(est);
+      }
+      if (c.c === 'diasDescontar') {
+        var av = crear('span', '', 'verifique');
+        av.dataset.verifique = '1';
+        td.appendChild(av);
+      }
+      tr.appendChild(td);
+    });
+    RESULTADO.forEach(function (c) {
+      var td = crear('td', '', 'num');
+      td.dataset.r = c.k;
+      tr.appendChild(td);
+    });
+    var tdObs = crear('td', '', 'obs');
+    tdObs.dataset.r = 'obs';
+    tr.appendChild(tdObs);
+    var tdAc = crear('td', '', 'acciones');
+    var bv = crear('button', 'Ver', 'btn secundario');
+    bv.type = 'button';
+    bv.dataset.accion = 'ver';
+    bv.setAttribute('aria-label', 'Ver desglose, fila ' + (i + 1));
+    var bq = crear('button', 'Quitar', 'btn peligro');
+    bq.type = 'button';
+    bq.dataset.accion = 'quitar';
+    bq.setAttribute('aria-label', 'Quitar fila ' + (i + 1));
+    tdAc.appendChild(bv);
+    tdAc.appendChild(bq);
+    tr.appendChild(tdAc);
+    return tr;
+  }
+
+  function renderPagina() {
+    var total = filas.length;
+    var paginas = Math.max(1, Math.ceil(total / PAGINA));
+    if (pagina > paginas - 1) pagina = paginas - 1;
+    if (pagina < 0) pagina = 0;
+    var cuerpo = $('cuerpo');
+    vaciar(cuerpo);
+    filas.forEach(function (f) { f.el = null; });
+    var ini = pagina * PAGINA;
+    var fin = Math.min(total, ini + PAGINA);
+    var cnt = conteo();
+    for (var i = ini; i < fin; i++) {
+      filas[i].el = crearFila(i);
+      cuerpo.appendChild(filas[i].el);
+      pintarFila(filas[i], cnt);
+    }
+    $('pag-info').textContent = total === 0
+      ? 'Sin filas'
+      : 'Filas ' + (ini + 1) + '–' + fin + ' de ' + total + ' · Página ' + (pagina + 1) + ' de ' + paginas;
+    $('pag-ant').disabled = pagina <= 0;
+    $('pag-sig').disabled = pagina >= paginas - 1;
+  }
+
+  function mostrarVer(i) {
+    var f = filas[i];
+    if (!f) return;
+    var r = M.calcular(f.t, G);
+    var cod = M.limpiarCodigo(f.t.codigo) || 'sin código';
+    var nom = M.normTexto(f.t.nombre) ? String(f.t.nombre).trim() : '';
+    $('ver-titulo').textContent = 'Desglose: ' + cod + (nom ? ' · ' + nom : '');
+    listar($('ver-errores'), r.ok ? [] : r.errores);
+    listar($('ver-avisos'), r.ok ? r.avisos : []);
+    pintarDesglose($('ver-desglose'), r);
+    $('ver-caja').hidden = false;
+    $('ver-caja').scrollIntoView({ block: 'nearest' });
+  }
+
+  function quitar(i) {
+    filas.splice(i, 1);
+    if (pagina > 0 && pagina * PAGINA >= filas.length) pagina--;
+    $('ver-caja').hidden = true;
+    renderPagina();
+    actualizarTotales();
+  }
+
+  function agregarLote(res) {
+    var libres = Math.max(0, MAX - filas.length);
+    var tomar = res.filas.slice(0, libres);
+    tomar.forEach(function (t) {
+      var f = { t: t, res: null, el: null };
+      recalcularFila(f);
+      filas.push(f);
+    });
+    var descartadas = res.descartadas + (res.filas.length - tomar.length);
+    pagina = 0;
+    renderPagina();
+    actualizarTotales();
+    msg('pla-msg', 'Se agregaron ' + tomar.length + ' filas.' +
+      (descartadas > 0 ? ' Se descartaron ' + descartadas + ' filas por el límite de ' + MAX + ' filas.' : ''));
+  }
+
+  function descargar(nombre, texto) {
+    var blob = new Blob([texto], { type: 'text/csv;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = nombre;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  /* ---------- Eventos ---------- */
+  function pestana(cual) {
+    var ind = cual === 'ind';
+    $('tab-ind').setAttribute('aria-selected', String(ind));
+    $('tab-pla').setAttribute('aria-selected', String(!ind));
+    $('pan-ind').hidden = !ind;
+    $('pan-pla').hidden = ind;
+  }
+
+  function onEditar(ev) {
+    var el = ev.target;
+    var campo = el.dataset ? el.dataset.campo : undefined;
+    if (!campo) return;
+    var tr = el.closest('tr');
+    var f = filas[Number(tr.dataset.idx)];
+    if (!f) return;
+    f.t[campo] = el.value;
+    recalcularFila(f);
+    if (campo === 'codigo') pintarVisibles();
+    else pintarFila(f, conteo());
+    actualizarTotales();
+  }
+
+  function leerMonto(id) {
+    var v = M.parseNumero($(id).value);
+    return (typeof v === 'number' && isFinite(v) && v > 0) ? v : null;
+  }
+
+  function iniciar() {
+    $('g-base').value = G.base;
+    $('g-zona').value = G.zona;
+    $('g-uma').value = G.uma.toFixed(2);
+    $('g-smg').value = G.smGeneral.toFixed(2);
+    $('g-smz').value = G.smZlfn.toFixed(2);
+    avisoSm();
+    construirTarifa();
+    recalcularIndividual();
+    renderPagina();
+    actualizarTotales();
+  }
+
+  $('tab-ind').addEventListener('click', function () { pestana('ind'); });
+  $('tab-pla').addEventListener('click', function () { pestana('pla'); });
+
+  $('pan-ind').addEventListener('input', recalcularIndividual);
+  $('pan-ind').addEventListener('change', recalcularIndividual);
+
+  $('g-base').addEventListener('change', function () { G.base = $('g-base').value; avisoSm(); recalcularTodo(); });
+  $('g-zona').addEventListener('change', function () { G.zona = $('g-zona').value; avisoSm(); recalcularTodo(); });
+  [['g-uma', 'uma'], ['g-smg', 'smGeneral'], ['g-smz', 'smZlfn']].forEach(function (par) {
+    $(par[0]).addEventListener('input', function () {
+      var v = leerMonto(par[0]);
+      if (v === null) { msg('g-msg', 'Valor no válido: escriba un número mayor que cero.'); return; }
+      G[par[1]] = v;
+      msg('g-msg', '');
+      recalcularTodo();
+    });
+  });
+
+  $('tarifa-cuerpo').addEventListener('input', function (ev) {
+    var el = ev.target;
+    if (!el.dataset || el.dataset.i === undefined) return;
+    var i = Number(el.dataset.i), k = Number(el.dataset.k);
+    var v = M.parseNumero(el.value);
+    G.tarifa[i][k] = (v === null) ? null : v;
+    var ok = typeof G.tarifa[i][k] === 'number' && isFinite(G.tarifa[i][k]);
+    el.setAttribute('aria-invalid', ok ? 'false' : 'true');
+    refrescarSuperiores();
+    var err = M.validarTarifa(G.tarifa);
+    msg('g-msg', err ? 'Tarifa no válida: ' + err + ' No se calcula.' : '');
+    recalcularTodo();
+  });
+
+  $('btn-tarifa').addEventListener('click', function () {
+    G.tarifa = JSON.parse(JSON.stringify(M.TARIFA_2026));
+    construirTarifa();
+    msg('g-msg', 'Tarifa restaurada a los valores precargados de 2026.');
+    recalcularTodo();
+  });
+
+  $('btn-agregar').addEventListener('click', function () {
+    if (filas.length >= MAX) { msg('pla-msg', 'Se alcanzó el límite de ' + MAX + ' filas.'); return; }
+    filas.push({ t: nuevoT(), res: null, el: null });
+    pagina = Math.floor((filas.length - 1) / PAGINA);
+    renderPagina();
+    actualizarTotales();
+    msg('pla-msg', '');
+    var ult = filas[filas.length - 1].el;
+    if (ult) ult.querySelector('input').focus();
+  });
+
+  $('btn-pegar').addEventListener('click', function () { $('pegar-caja').hidden = false; $('pegar-texto').focus(); });
+  $('btn-pegar-cerrar').addEventListener('click', function () { $('pegar-caja').hidden = true; });
+  $('btn-pegar-aplicar').addEventListener('click', function () {
+    var texto = $('pegar-texto').value;
+    if (texto.trim() === '') { msg('pla-msg', 'No hay texto para agregar.'); return; }
+    agregarLote(M.importar(texto));
+    $('pegar-texto').value = '';
+    $('pegar-caja').hidden = true;
+  });
+
+  $('btn-importar').addEventListener('click', function () { $('archivo').click(); });
+  $('archivo').addEventListener('change', function (ev) {
+    var input = ev.target;
+    var file = input.files && input.files[0];
+    input.value = '';
+    if (!file) return;
+    var lector = new FileReader();
+    lector.onload = function () {
+      var buf = lector.result;
+      var texto;
+      try {
+        texto = new TextDecoder('utf-8', { fatal: true }).decode(buf);
+      } catch (e) {
+        texto = new TextDecoder('windows-1252').decode(buf);
+      }
+      agregarLote(M.importar(texto));
+    };
+    lector.onerror = function () { msg('pla-msg', 'No se pudo leer el archivo.'); };
+    lector.readAsArrayBuffer(file);
+  });
+
+  $('btn-plantilla').addEventListener('click', function () {
+    descargar('plantilla-aguinaldo-2026.csv', '﻿' + PLANTILLA.join('\r\n') + '\r\n');
+    msg('pla-msg', 'En Excel, escriba el código con apóstrofo inicial (\'000127) para conservar los ceros.');
+  });
+
+  $('btn-exportar').addEventListener('click', function () {
+    if (filas.length === 0) { msg('pla-msg', 'No hay filas para exportar.'); return; }
+    descargar('aguinaldo-2026.csv', M.exportar(filas.map(function (f) { return f.t; }), G));
+  });
+
+  $('btn-vaciar').addEventListener('click', function () {
+    if (filas.length && !window.confirm('¿Vaciar todas las filas de la plantilla?')) return;
+    filas = [];
+    pagina = 0;
+    $('ver-caja').hidden = true;
+    renderPagina();
+    actualizarTotales();
+    msg('pla-msg', 'Plantilla vaciada.');
+  });
+
+  $('pag-ant').addEventListener('click', function () { pagina--; renderPagina(); });
+  $('pag-sig').addEventListener('click', function () { pagina++; renderPagina(); });
+
+  $('cuerpo').addEventListener('input', onEditar);
+  $('cuerpo').addEventListener('change', onEditar);
+  $('cuerpo').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button[data-accion]');
+    if (!b) return;
+    var i = Number(b.closest('tr').dataset.idx);
+    if (b.dataset.accion === 'ver') mostrarVer(i);
+    else quitar(i);
+  });
+
+  /* Cabecera de la tabla */
+  (function () {
+    var tr = document.createElement('tr');
+    ENTRADA.forEach(function (c) { tr.appendChild(crear('th', c.t, c.num ? 'num' : '')); });
+    RESULTADO.forEach(function (c) { tr.appendChild(crear('th', c.t, 'num')); });
+    tr.appendChild(crear('th', 'Observaciones'));
+    tr.appendChild(crear('th', 'Acciones'));
+    $('cab').appendChild(tr);
+  })();
+
+  iniciar();
+})();
+</script>
+</body>
+</html>

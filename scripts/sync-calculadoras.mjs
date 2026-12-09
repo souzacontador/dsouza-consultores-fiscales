@@ -58,6 +58,17 @@ const CALCULADORAS = [
     local: { env: 'NOMINA_2026_DIST', fuente: 'souzacontador/dsouza-nomina-2026@c9a4e01' },
     ocultarBarraAlImprimir: true,
   },
+  // Aguinaldo: su fuente vive en este mismo repo (content/calculadoras/) y se
+  // republica en cada ejecución. Texto de la tarjeta dictado por el titular.
+  {
+    slug: 'aguinaldo-2026',
+    title: 'Calculadora de aguinaldo 2026 e ISR',
+    description:
+      'Calcule el aguinaldo completo o proporcional y estime la retención de ISR con el método opcional del artículo 174 del Reglamento de la Ley del ISR. El cálculo se realiza sin aplicar el subsidio para el empleo. Calcule un caso individual o cargue una plantilla de hasta 500 trabajadores y exporte los resultados en formato CSV.',
+    icon: 'calculator',
+    local: { archivo: 'content/calculadoras/aguinaldo-2026.html' },
+    ocultarBarraAlImprimir: true,
+  },
 ]
 
 const BACK = { href: `${SITE_URL}/calculadoras`, label: 'Volver a Calculadoras' }
@@ -133,13 +144,15 @@ for (const c of CALCULADORAS) {
   let html
 
   const envVar = c.local?.env
-  if (c.local && !process.env[envVar]) {
+  // Origen local: un archivo de este repo (`archivo`) o la ruta que da la variable de entorno.
+  const origen = c.local?.archivo ? join(root, c.local.archivo) : process.env[envVar]
+  if (c.local && !origen) {
     if (!existsSync(file)) throw new Error(`Falta ${file}; define ${envVar} con el build de ${c.slug}`)
     html = readFileSync(file, 'utf8') // ya procesado en una ejecución previa
   } else {
     if (c.local) {
-      html = readFileSync(process.env[envVar], 'utf8')
-      console.log(`  fuente: ${c.local.fuente}`)
+      html = readFileSync(origen, 'utf8')
+      console.log(`  fuente: ${c.local.fuente || c.local.archivo}`)
     } else {
       const res = await fetch(`${RAW}/${c.slug}/index.html`)
       if (!res.ok) throw new Error(`No se pudo descargar ${c.slug}: HTTP ${res.status}`)
