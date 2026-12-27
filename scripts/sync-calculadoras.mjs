@@ -86,6 +86,18 @@ const CALCULADORAS = [
     local: { env: 'CLAVES_SAT_HTML', fuente: 'proyecto CLAVESAT, catálogos del SAT del 18/12/2026' },
     ocultarBarraAlImprimir: true,
   },
+  // IVA al 7% RESICO 2027: su fuente vive en este mismo repo (content/calculadoras/).
+  // Revisar el aviso de vigencia del 8% si se publica una prórroga en el DOF.
+  {
+    slug: 'iva-7-resico-2027',
+    premium: true,
+    title: 'IVA al 7% RESICO 2027: ¿le conviene?',
+    description:
+      'Compare mes a mes el IVA del régimen normal, al 16% u 8%, contra la opción de pagar 7% en 2027. Para personas físicas y morales en RESICO.',
+    icon: 'calculator',
+    local: { archivo: 'content/calculadoras/iva-7-resico-2027.html' },
+    ocultarBarraAlImprimir: true,
+  },
 ]
 
 const SECCIONES = {

@@ -1,0 +1,4112 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Compare mes a mes el IVA del régimen normal, al 16% u 8%, contra la opción de pagar 7% en 2027. Para personas físicas y morales en RESICO.">
+<title>IVA al 7% RESICO 2027: ¿le conviene?</title>
+<style>
+[hidden] { display: none !important; }
+*, *::before, *::after { box-sizing: border-box; }
+:root {
+  --azul: #0A2540; --cian: #00B8D9; --teal: #00738A; --ambar: #F5A623;
+  --fondo: #F3F7FA; --gris: #4A5D72; --borde: #D5E0EA; --rojo: #B42318;
+  --blanco: #FFFFFF; --aviso-fondo: #FFF6E6; --error-fondo: #FDECEC;
+  --ahorro: #00664A; --costo: #B42318;
+}
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 12px; }
+body {
+  margin: 0; min-height: 100vh; display: flex; flex-direction: column;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 16px; line-height: 1.5; color: var(--azul); background: var(--fondo);
+  overflow-x: hidden;
+}
+html.instructor { font-size: 20px; }
+h1, h2, h3, h4 { line-height: 1.25; }
+h2 { font-size: 1.3rem; margin: 0 0 6px; }
+h3 { font-size: 1.08rem; margin: 18px 0 8px; }
+h4 { font-size: 0.98rem; margin: 12px 0 6px; }
+p { margin: 0 0 10px; }
+a { color: var(--teal); overflow-wrap: anywhere; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+.cabecera :focus-visible, .franja :focus-visible { outline-color: #FFFFFF; }
+.sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.saltar { position: absolute; left: 8px; top: -60px; background: #fff; color: var(--azul); padding: 10px 14px; z-index: 10; border-radius: 6px; }
+.saltar:focus { top: 8px; }
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dato { font-variant-numeric: tabular-nums; }
+.nota { color: var(--gris); font-size: 0.92rem; margin: 6px 0 0; }
+.mensaje { min-height: 1.3em; margin: 8px 0; font-weight: 600; }
+.leyenda { margin-top: 10px; font-size: 0.9rem; }
+
+/* ----- Encabezado ----- */
+.cabecera { background: var(--azul); color: #fff; border-bottom: 4px solid var(--cian); padding: 16px 16px 14px; }
+.cabecera__int { max-width: 1280px; margin: 0 auto; }
+.cabecera h1 { margin: 0 0 6px; font-size: 1.55rem; font-weight: 700; }
+.cabecera__proposito { margin: 0 0 12px; color: #E6EEF5; }
+.cabecera__fila { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: flex-end; justify-content: space-between; }
+.persona { border: 0; margin: 0; padding: 0; min-width: 0; }
+.persona legend { font-size: 0.9rem; color: #E6EEF5; padding: 0; margin-bottom: 4px; }
+.acciones-cab { display: flex; flex-wrap: wrap; gap: 8px; }
+.boton-cab {
+  min-height: 44px; padding: 8px 14px; border-radius: 8px; border: 1px solid #9FB3C8;
+  background: transparent; color: #fff; font-weight: 600; cursor: pointer;
+}
+.boton-cab:hover { background: rgba(255,255,255,0.1); }
+.boton-cab[aria-pressed="true"] { background: #fff; color: var(--azul); border-color: #fff; }
+.franja {
+  margin: 0; padding: 10px 16px; background: #FFF6E6; border-bottom: 1px solid #F3D9A6; color: var(--azul); font-size: 0.95rem;
+}
+.franja__corte { display: block; color: var(--gris); font-size: 0.88rem; }
+
+/* ----- Estructura ----- */
+.principal { width: 100%; max-width: 1280px; margin: 0 auto; padding: 14px 16px 24px; min-width: 0; }
+.aviso { background: var(--aviso-fondo); border-left: 4px solid var(--ambar); padding: 10px 12px; border-radius: 6px; margin: 0 0 12px; color: var(--azul); }
+.aviso--error { background: var(--error-fondo); border-left-color: var(--rojo); }
+.aviso-fijo { background: #E8F6F9; border-left: 4px solid var(--teal); padding: 10px 12px; border-radius: 6px; margin: 12px 0; }
+.pestanas { display: flex; gap: 4px; border-bottom: 2px solid var(--borde); margin-bottom: 14px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.pestanas button {
+  min-height: 44px; padding: 8px 16px; border: 0; background: transparent; color: var(--gris);
+  font-weight: 600; cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -2px; white-space: nowrap;
+}
+.pestanas button[aria-selected="true"] { color: var(--azul); border-bottom-color: var(--teal); font-weight: 700; }
+.panel { min-width: 0; }
+.panel > h2 { display: none; }
+.panel > h2:not(.sr) { display: block; }
+.panel > .sr { display: block; }
+.resultado, .informe, .acciones, .avisos-persona, .mes-resultado, .requisitos, .mes-datos {
+  background: #fff; border: 1px solid var(--borde); border-radius: 10px; padding: 14px 16px; margin: 0 0 14px; min-width: 0;
+}
+.resultado { border-top: 4px solid var(--teal); }
+.resultado__frase { font-size: 1.3rem; font-weight: 700; margin: 0 0 10px; line-height: 1.35; }
+.resultado__variante { font-size: 1.1rem; font-weight: 600; margin: 0 0 8px; }
+.resultado__equilibrio { margin: 10px 0 0; font-size: 0.98rem; }
+.totales-res { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; margin: 0 0 12px; }
+.totales-res > div { background: var(--fondo); border-radius: 8px; padding: 8px 10px; min-width: 0; }
+.totales-res dt { font-size: 0.88rem; color: var(--gris); }
+.totales-res dd { margin: 0; font-size: 1.15rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.marca-hipotetico { display: inline-block; margin: 0 0 8px; background: #E8F6F9; color: var(--azul); border: 1px solid var(--teal); border-radius: 999px; padding: 2px 10px; font-weight: 600; font-size: 0.9rem; }
+.resultado > h3:first-child, .acciones > h3:first-child, .informe > h3:first-child, .avisos-persona > h3:first-child, .requisitos > h3:first-child, .mes-resultado > h3:first-child { margin-top: 0; }
+
+/* Escenarios: tarjetas del mismo tamaño y peso */
+.escenarios { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 14px; margin: 0 0 12px; }
+.escenario { border: 1px solid var(--borde); border-radius: 10px; padding: 14px 16px; min-width: 0; background: #fff; }
+.escenario h4 { margin: 0 0 10px; font-size: 1rem; color: var(--gris); }
+.escenario__veredicto { margin: 0 0 4px; font-size: 1.4rem; font-weight: 700; line-height: 1.25; }
+.escenario--opcion .escenario__veredicto { color: var(--ahorro); }
+.escenario--normal .escenario__veredicto { color: var(--teal); }
+.escenario--depende .escenario__veredicto { color: #8A4B00; }
+.escenario__frase { font-size: 1.02rem; margin: 0 0 14px; }
+.cmp { margin: 0 0 12px; display: grid; gap: 10px; }
+.cmp__fila dt { font-size: 0.92rem; color: var(--gris); }
+.cmp__fila dd { margin: 0; }
+.cmp__valor { font-weight: 700; font-size: 1.12rem; font-variant-numeric: tabular-nums; }
+.cmp__pista { height: 12px; border-radius: 3px; background: var(--fondo); overflow: hidden; }
+.cmp__barra { display: block; height: 100%; }
+.cmp__barra.es-normal { background: var(--azul); }
+.cmp__barra.es-opcion { background: var(--teal); }
+.escenario__equilibrio { font-size: 0.95rem; margin: 0; }
+.escenario__supuestos summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--teal); font-weight: 600; }
+
+/* Descargas */
+.descargas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 10px; }
+.descarga { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 12px 16px; }
+.descarga span { font-weight: 400; font-size: 0.9rem; }
+.avisos-persona ul { margin: 0; }
+.lista-avisos { margin: 0 0 10px; padding: 8px 10px 8px 26px; background: var(--aviso-fondo); border-left: 4px solid var(--ambar); border-radius: 6px; }
+.lista-avisos li { margin: 4px 0; }
+.lista-errores { margin: 0 0 10px; padding: 8px 10px 8px 26px; background: var(--error-fondo); border-left: 4px solid var(--rojo); border-radius: 6px; }
+.lista-simple { padding-left: 22px; margin: 6px 0 10px; }
+.lista-simple li { margin: 4px 0; }
+.detalle { background: #fff; border: 1px solid var(--borde); border-radius: 10px; padding: 0 14px; margin: 0 0 14px; }
+.detalle > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 700; }
+.detalle[open] > summary { border-bottom: 1px solid var(--borde); margin-bottom: 10px; }
+.detalle > *:not(summary) { padding-bottom: 12px; }
+.seccion-cab { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.seccion-cab h3 { margin: 0; }
+.barra { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+.boton {
+  min-height: 44px; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--teal);
+  background: var(--teal); color: #fff; font-weight: 600; cursor: pointer;
+}
+.boton--sec { background: #fff; color: var(--teal); }
+.boton--peligro { background: #fff; color: var(--rojo); border-color: var(--rojo); }
+.boton--chico { min-height: 44px; padding: 6px 12px; font-size: 0.92rem; }
+.boton:disabled { opacity: 0.55; cursor: not-allowed; }
+.boton:hover:not(:disabled) { filter: brightness(0.95); }
+
+/* Segmentado (radios accesibles) */
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+legend { font-weight: 700; padding: 0; margin-bottom: 6px; }
+.segmentado { display: inline-flex; flex-wrap: wrap; gap: 6px; padding: 4px; background: var(--fondo); border: 1px solid var(--borde); border-radius: 10px; }
+.segmentado--vertical { display: flex; flex-direction: column; align-items: stretch; }
+.segmentado label { position: relative; display: inline-flex; }
+.segmentado input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+.segmentado span {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 8px 16px; border-radius: 8px;
+  border: 1px solid transparent; cursor: pointer; font-weight: 600; background: transparent; color: var(--azul);
+}
+.segmentado input:checked + span { background: var(--azul); color: #fff; }
+.segmentado input:focus-visible + span { outline: 3px solid var(--teal); outline-offset: 2px; }
+.segmentado span:hover { border-color: #B8C7D6; }
+.segmentado-grande { margin: 0 0 14px; }
+.persona .segmentado { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.3); }
+.persona .segmentado span { color: #fff; }
+.persona .segmentado input:checked + span { background: #fff; color: var(--azul); }
+.persona .segmentado input:focus-visible + span { outline-color: #fff; }
+
+/* Campos */
+.campo { display: flex; flex-direction: column; gap: 4px; min-width: 0; margin-bottom: 10px; }
+.campo label, .campo > label { font-weight: 600; font-size: 0.95rem; }
+.campo--corto { max-width: 360px; }
+.campo input, .campo select, .formulario-grid input, .formulario-grid select, #opt-mes, #pegar-texto {
+  min-height: 44px; width: 100%; min-width: 0; padding: 6px 10px; border: 1px solid #8FA3B8; border-radius: 8px; background: #fff; color: var(--azul);
+}
+.campo__error { color: var(--rojo); font-weight: 600; font-size: 0.9rem; }
+.formulario-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 4px 14px; align-items: start; }
+.formulario-grid .campo { margin-bottom: 8px; }
+.casilla { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; cursor: pointer; }
+.casilla input { width: 22px; height: 22px; margin: 0; flex: 0 0 auto; accent-color: var(--teal); }
+input[aria-invalid="true"], .celda-cuadro input[aria-invalid="true"] { border: 2px solid var(--rojo); background: var(--error-fondo); }
+.celda-error { display: block; color: var(--rojo); font-size: 0.85rem; font-weight: 600; margin-top: 2px; }
+.mes-datos .formulario-grid .campo[data-invalido="true"] input { border: 2px solid var(--rojo); }
+
+/* Cuadro mensual */
+.cuadro-wrap { overflow-x: auto; background: #fff; border: 1px solid var(--borde); border-radius: 10px; margin: 0 0 6px; -webkit-overflow-scrolling: touch; }
+.cuadro { width: 100%; min-width: 980px; border-collapse: separate; border-spacing: 0; font-size: 0.95rem; }
+.cuadro caption { text-align: left; }
+.cuadro th, .cuadro td { padding: 6px 8px; border-bottom: 1px solid var(--borde); vertical-align: middle; background: #fff; text-align: right; }
+.cuadro thead th { background: var(--fondo); color: var(--gris); font-size: 0.86rem; font-weight: 700; text-align: right; vertical-align: bottom; line-height: 1.25; }
+.cuadro th[scope="row"], .cuadro thead th:first-child { text-align: left; }
+.cuadro th[scope="row"] { position: sticky; left: 0; z-index: 1; background: #fff; }
+.cuadro thead th:first-child { position: sticky; left: 0; z-index: 2; background: var(--fondo); text-align: left; }
+.cuadro td input { min-width: 96px; width: 100%; text-align: right; padding: 6px 8px; font-variant-numeric: tabular-nums; }
+.cuadro td.celda-cuadro { min-width: 118px; }
+.cuadro thead th.num { white-space: normal; }
+.cuadro td.col-dif { white-space: normal; min-width: 92px; }
+.cuadro thead .sub { display: block; font-weight: 400; }
+.cuadro tfoot th, .cuadro tfoot td { background: var(--fondo); font-weight: 700; border-bottom: 0; }
+.cuadro td.resultado-ahorro { font-weight: 700; }
+.cuadro .mes-btn {
+  min-height: 44px; min-width: 100px; white-space: nowrap; padding: 6px 10px; border: 1px solid #8FA3B8; border-radius: 8px;
+  background: #fff; color: var(--azul); font-weight: 700; cursor: pointer; text-align: left;
+}
+.cuadro .mes-btn[aria-expanded="true"] { border-color: var(--teal); background: #E8F6F9; }
+.cuadro .mes-btn::after { content: " ▾"; color: var(--gris); }
+.cuadro .mes-btn[aria-expanded="true"]::after { content: " ▴"; }
+.cuadro td.marcada { color: var(--rojo); font-weight: 700; }
+.cuadro td.ahorra { color: var(--ahorro); font-weight: 700; }
+.cuadro td.cuesta { color: var(--costo); font-weight: 700; }
+.efecto-palabra { display: block; font-size: 0.82rem; font-weight: 700; }
+.cuadro tr.conc { display: none; }
+.cuadro tr.conc > td { text-align: left; background: #F7FAFC; padding: 10px 12px; }
+.cuadro tr.mes.abierta + tr.conc { display: table-row; }
+.conc-caja { max-width: 100%; }
+.conc-caja > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 700; }
+.conc-lista { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 6px 16px; margin: 0; }
+.conc-lista > div { background: #fff; border: 1px solid var(--borde); border-radius: 8px; padding: 6px 10px; }
+.conc-lista dt { font-weight: 700; font-size: 0.92rem; }
+.conc-lista dd { margin: 0; font-variant-numeric: tabular-nums; }
+.conc-lista .formula { display: block; color: var(--gris); font-size: 0.86rem; overflow-wrap: anywhere; }
+.conc-nota { font-size: 0.9rem; color: var(--gris); margin: 8px 0 0; }
+.conc-aviso { margin: 8px 0 0; color: #8A4B00; font-weight: 600; }
+.tabla-cifras, .tabla-wrap-simple, #mes-comparativo, #mes-todo, #opt-datos { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.tabla-cifras table, .tabla-wrap-simple table, .tabla-pegado { border-collapse: collapse; width: 100%; font-size: 0.93rem; }
+.tabla-cifras th, .tabla-cifras td, .tabla-wrap-simple th, .tabla-wrap-simple td, .tabla-pegado th, .tabla-pegado td {
+  padding: 6px 8px; border-bottom: 1px solid var(--borde); text-align: left; vertical-align: top;
+}
+.tabla-cifras td.num, .tabla-wrap-simple td.num, .tabla-pegado td.num, .tabla-pegado th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.tabla-cifras thead th, .tabla-wrap-simple thead th, .tabla-pegado thead th { background: var(--fondo); color: var(--gris); }
+.tabla-wrap-simple table, .tabla-pegado { min-width: 560px; }
+.tabla-comparativa { min-width: 640px; }
+.comparativo__tarjetas { display: none; }
+.totales-fila th { text-align: left; }
+.paso-fund details { margin: 4px 0; }
+.paso-fund summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--teal); font-weight: 600; }
+.paso-fund blockquote { margin: 6px 0; padding: 6px 10px; border-left: 3px solid var(--teal); background: var(--fondo); font-size: 0.93rem; }
+.meta { color: var(--gris); font-size: 0.9rem; }
+.chip { display: inline-block; font-size: 0.85rem; font-weight: 700; border-radius: 6px; padding: 2px 8px; margin: 2px 0; background: var(--fondo); color: var(--azul); border: 1px solid var(--borde); }
+.chip--ok { background: #E6F4EE; color: var(--ahorro); border-color: #B7DCCB; }
+.chip--aviso { background: var(--aviso-fondo); color: #6B3F00; border-color: #F3D9A6; }
+
+/* Condiciones */
+.condiciones { list-style: none; padding: 0; margin: 0 0 8px; }
+.condiciones li { border: 1px solid var(--borde); border-radius: 8px; padding: 8px 10px; margin: 0 0 8px; }
+.condiciones li.verif-supuesto, .condiciones li.verif-pendiente { background: #F7FAFC; }
+.condiciones label { display: flex; gap: 10px; align-items: flex-start; min-height: 44px; cursor: pointer; font-weight: 600; }
+.condiciones input { width: 22px; height: 22px; margin: 2px 0 0; flex: 0 0 auto; accent-color: var(--teal); }
+
+/* Qué cambió */
+.que-cambio { background: var(--fondo); border-radius: 8px; padding: 8px 12px; margin: 0 0 12px; }
+.que-cambio h4 { margin-top: 4px; }
+.que-cambio ul { margin: 0; padding-left: 20px; }
+
+/* Pegado: vista previa */
+.dialogo { border: 1px solid var(--borde); border-radius: 12px; padding: 0; width: min(94vw, 560px); color: var(--azul); background: #fff; }
+.dialogo--ancho { width: min(94vw, 760px); }
+.dialogo::backdrop { background: rgba(10, 37, 64, 0.5); }
+.dialogo__cuerpo { padding: 16px 18px; max-height: 88vh; overflow-y: auto; }
+.dialogo h2 { margin: 0; font-size: 1.2rem; }
+.dialogo h3 { margin: 14px 0 6px; }
+.dialogo .barra { justify-content: flex-end; }
+#pegar-texto { min-height: 120px; font-family: ui-monospace, Consolas, monospace; font-size: 0.9rem; resize: vertical; width: 100%; }
+#pegar-texto:focus-visible { outline: 3px solid var(--teal); }
+
+/* Pie */
+.pie { margin-top: auto; background: #fff; border-top: 1px solid var(--borde); padding: 16px; font-size: 0.9rem; color: var(--gris); }
+.pie > * { max-width: 1280px; margin: 0 auto 8px; }
+.pie h2 { display: none; }
+.pie p { margin-bottom: 8px; }
+.pie a { overflow-wrap: anywhere; }
+
+/* ----- Tableta y PC ----- */
+@media (min-width: 1100px) {
+  .cuadro { min-width: 0; }
+  .cuadro th, .cuadro td { padding: 6px 7px; }
+  .cuadro td input { min-width: 0; padding: 6px 6px; }
+  .cuadro thead th { font-size: 0.84rem; }
+}
+@media (min-width: 701px) and (max-width: 1099px) {
+  .cuadro-wrap { overflow-x: auto; }
+}
+
+/* ----- Celular: cada mes es una ficha plegable ----- */
+@media (max-width: 700px) {
+  .cabecera h1 { font-size: 1.3rem; }
+  .cuadro-wrap { overflow: visible; border: 0; background: transparent; }
+  .cuadro { min-width: 0; border-collapse: separate; }
+  .cuadro thead { display: none; }
+  .cuadro, .cuadro tbody, .cuadro tfoot, .cuadro tr, .cuadro th, .cuadro td { display: block; width: 100%; }
+  .cuadro th[scope="row"], .cuadro thead th:first-child { position: static; }
+  .cuadro tr.mes, .cuadro tr.totales-fila {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 10px;
+    background: #fff; border: 1px solid var(--borde); border-radius: 10px; padding: 10px; margin: 0 0 12px;
+  }
+  .cuadro tr.totales-fila { background: var(--fondo); }
+  .cuadro th, .cuadro td { background: transparent; border: 0; padding: 0; text-align: left; white-space: normal; overflow-wrap: anywhere; }
+  .cuadro th[scope="row"] { grid-column: 1 / -1; }
+  .cuadro th[scope="row"] .mes-btn { width: 100%; }
+  .cuadro td::before { content: attr(data-label); display: block; font-size: 0.85rem; font-weight: 600; color: var(--gris); }
+  .cuadro td input { min-width: 0; text-align: right; }
+  .cuadro td.celda-cuadro, .cuadro td.col-dif { min-width: 0; }
+  .cuadro tr.mes:not(.abierta) > td:not(.siempre) { display: none; }
+  .cuadro tr.mes > td.siempre { grid-column: 1 / -1; }
+  .cuadro tr.totales-fila > th { grid-column: 1 / -1; }
+  .cuadro tr.totales-fila > td::before { content: attr(data-label); }
+  .cuadro tr.conc { display: none; }
+  .cuadro tr.mes.abierta + tr.conc { display: block; margin: -6px 0 14px; }
+  .cuadro tr.conc > td { display: block; background: #F7FAFC; border-radius: 10px; padding: 10px; }
+  .cuadro tr.conc > td::before { display: none; }
+  .conc-lista { grid-template-columns: 1fr; }
+  .cuadro .mes-btn { font-size: 1.05rem; }
+  .cuadro td.ahorra, .cuadro td.cuesta { font-size: 1.05rem; }
+  .resultado__frase { font-size: 1.15rem; }
+  .comparativo__tabla { display: none; }
+  .comparativo__tarjetas { display: block; }
+  .tabla-comparativa { min-width: 0; }
+  .cuadro-pie-hidden { display: none; }
+  .tabla-wrap-simple table, .tabla-pegado { min-width: 0; }
+  .tabla-wrap-simple thead { display: none; }
+}
+.comparativo__tarjetas .tarjeta-opcion { border: 1px solid var(--borde); border-radius: 10px; padding: 10px 12px; margin: 0 0 10px; background: #fff; }
+.comparativo__tarjetas .tarjeta-opcion--mejor { border-color: var(--teal); }
+.tarjeta-opcion__titulo { font-weight: 700; margin: 0 0 6px; }
+.tarjeta-opcion dl { margin: 0; }
+.tarjeta-opcion__fila { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; border-bottom: 1px dotted var(--borde); }
+.tarjeta-opcion__fila dt { color: var(--gris); font-size: 0.9rem; }
+.tarjeta-opcion__fila dd { margin: 0; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+@media (min-width: 701px) {
+  .comparativo__tarjetas { display: none; }
+  .comparativo__tabla { display: block; overflow-x: auto; }
+}
+
+/* ----- Impresión: cuadro completo, horizontal, sin botones ----- */
+@media print {
+  @page { size: letter landscape; margin: 10mm; }
+  html, body { background: #fff; color: #000; font-size: 10pt; min-height: 0; }
+  .cabecera { background: #fff; color: #000; border: 0; padding: 0 0 6px; }
+  .cabecera h1 { font-size: 14pt; margin: 0; }
+  .saltar, .cabecera__proposito, .cabecera__fila, .acciones, .informe, .pestanas, .barra, .dialogo, .franja, .mensaje,
+  .detalle, .mes-datos, .casos, .segmentado-grande, .segmentado, .campo, .formulario-grid, .nota.leyenda, #panel-anio > .resultado .aviso-fijo ~ .nota,
+  #panel-mes > .segmentado-grande, #panel-mes > .campo, #panel-optar .formulario-grid, #panel-optar .barra, #panel-optar > .nota,
+  #panel-mes > .mes-datos, .mes-resultado .resultado__frase ~ .que-cambio, .cuadro-wrap .conc, .mes-btn::after,
+  #cuadro-pie, .tabla-wrap-simple thead { display: none !important; }
+  #panel-anio .avisos-persona .lista-avisos { display: block; }
+  .principal, .panel, .resultado, .acciones, .mes-resultado, .requisitos, .avisos-persona, .informe { padding: 0; border: 0; box-shadow: none; background: #fff; }
+  .panel { display: block !important; }
+  .panel[hidden] { display: none !important; }
+  .cuadro-wrap { overflow: visible !important; border: 0; }
+  .cuadro { min-width: 0 !important; width: 100%; font-size: 8.5pt; }
+  .cuadro thead { display: table-header-group !important; }
+  .cuadro tbody, .cuadro tfoot { display: table-row-group !important; }
+  .cuadro th, .cuadro td { display: table-cell !important; }
+  .cuadro tr { display: table-row !important; }
+  .cuadro tbody tr.conc, .cuadro [hidden] { display: none !important; }
+  .cuadro td::before { content: none !important; }
+  .cuadro th, .cuadro td { padding: 3px 4px; background: #fff !important; }
+  .cuadro th[scope="row"], .cuadro thead th:first-child { position: static !important; }
+  .cuadro td input { border: 0 !important; background: transparent !important; padding: 0; min-width: 0; color: #000; font-size: 8.5pt; }
+  .cuadro .mes-btn { border: 0; padding: 0; min-height: 0; background: transparent; }
+  .resultado__frase, .escenario__veredicto { font-size: 12pt; }
+  .escenario, .cuadro tr { break-inside: avoid; }
+  .cmp__barra, .cmp__pista { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .pie { border: 0; padding: 0; font-size: 8pt; }
+  details { display: block; }
+  details > summary { display: none; }
+  a { color: #000; text-decoration: none; }
+  .comparativo__tabla { display: block !important; }
+  .comparativo__tarjetas { display: none !important; }
+  .tabla-cifras, .tabla-wrap-simple { overflow: visible; }
+  .tabla-wrap-simple table { min-width: 0; }
+  .aviso, .lista-avisos, .lista-errores { border-left-width: 2px; }
+  h2, h3 { break-after: avoid; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+
+</style>
+</head>
+<body>
+<a class="saltar" href="#principal">Ir al contenido</a>
+
+<header class="cabecera">
+  <div class="cabecera__int">
+    <h1>IVA al 7% RESICO 2027: ¿le conviene?</h1>
+    <p class="cabecera__proposito">Compare el IVA de su régimen normal con la opción de pagar 7% de lo cobrado en 2027, mes a mes.</p>
+    <div class="cabecera__fila">
+      <fieldset class="persona">
+        <legend>Tipo de contribuyente</legend>
+        <div class="segmentado">
+          <label><input type="radio" name="persona" id="persona-pf" value="pf" checked><span>Persona física</span></label>
+          <label><input type="radio" name="persona" id="persona-pm" value="pm"><span>Persona moral</span></label>
+        </div>
+      </fieldset>
+      <div class="acciones-cab">
+        <button type="button" class="boton-cab" id="btn-ayuda" aria-haspopup="dialog" aria-controls="dlg-ayuda">Ayuda</button>
+        <button type="button" class="boton-cab" id="btn-instructor" aria-pressed="false">Modo instructor</button>
+        <button type="button" class="boton-cab" id="btn-imprimir">Imprimir</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<p class="franja" role="note">
+  <strong>Estatus:</strong> La opción está en la Ley de Ingresos 2027, art. 25, fr. XVIII (DOF 13-11-2026). Se aplica desde el 1 de enero de 2027.
+  <span class="franja__corte">Corte normativo: 26 de diciembre de 2026.</span>
+</p>
+
+<main id="principal" class="principal">
+  <noscript><p class="aviso aviso--error">Esta página necesita JavaScript para calcular. Active JavaScript en su navegador.</p></noscript>
+  <p class="aviso aviso--error" id="aviso-motor" hidden>No fue posible cargar el cálculo de esta página. Recargue la página o intente con otro navegador.</p>
+
+  <div class="pestanas" role="tablist" aria-label="Secciones de la calculadora">
+    <button type="button" role="tab" id="tab-anio" aria-selected="true" aria-controls="panel-anio" tabindex="0">Mi año</button>
+    <button type="button" role="tab" id="tab-mes" aria-selected="false" aria-controls="panel-mes" tabindex="-1">Un mes tipo</button>
+    <button type="button" role="tab" id="tab-optar" aria-selected="false" aria-controls="panel-optar" tabindex="-1">¿Puedo optar?</button>
+  </div>
+
+  <!-- ===================== MI AÑO ===================== -->
+  <section class="panel" id="panel-anio" role="tabpanel" aria-labelledby="tab-anio">
+    <h2 class="sr">Mi año</h2>
+
+    <fieldset class="segmentado-grande">
+      <legend>Tasa para el cuadro</legend>
+      <div class="segmentado">
+        <label><input type="radio" name="tasa" id="tasa-16" value="0.16" checked><span>16%</span></label>
+        <label><input type="radio" name="tasa" id="tasa-08" value="0.08"><span>8%</span></label>
+      </div>
+      <p class="nota">16% es la tasa general. 8% corresponde a la región fronteriza, con estímulo. Cambiar la tasa no borra lo capturado.</p>
+    </fieldset>
+
+    <section class="resultado" id="resultado" aria-labelledby="res-titulo">
+      <h3 id="res-titulo">Resultado con sus datos</h3>
+      <p class="sr" id="res-voz" role="status"></p>
+      <p class="resultado__frase" id="res-vacio"></p>
+      <p class="aviso" id="aviso-vigencia" hidden></p>
+      <div class="escenarios" id="escenarios" hidden></div>
+      <p class="aviso-fijo"><strong>Pagar 7% no es facturar 7%:</strong> siga trasladando la tasa que corresponda.</p>
+      <ul class="lista-avisos" id="avisos-datos" hidden></ul>
+      <p class="nota leyenda">Estimación con los datos capturados. No sustituye la revisión de su caso con su contador.</p>
+    </section>
+
+    <section class="acciones" aria-labelledby="acc-titulo">
+      <h3 id="acc-titulo">Datos del cuadro</h3>
+      <p class="marca-hipotetico" id="marca-hipotetico" hidden>Datos hipotéticos</p>
+      <div class="barra">
+        <button type="button" class="boton" id="btn-ejemplo">Cargar ejemplo</button>
+        <button type="button" class="boton boton--sec" id="btn-pegar">Pegar desde Excel</button>
+        <button type="button" class="boton boton--sec" id="btn-limpiar">Limpiar</button>
+      </div>
+      <p class="mensaje" id="cuadro-msg" role="status"></p>
+      <p class="nota">Capture importes sin IVA, en pesos. Una celda vacía cuenta como cero. Enter baja al mes siguiente. También puede pegar directamente un bloque copiado de Excel en cualquier celda.</p>
+    </section>
+
+    <div class="cuadro-wrap" id="cuadro-wrap" tabindex="0" role="region" aria-labelledby="cuadro-titulo">
+      <table class="cuadro" id="cuadro">
+        <caption id="cuadro-titulo" class="sr">Cuadro mensual de enero a diciembre con el IVA del régimen normal y de la opción</caption>
+        <thead>
+          <tr>
+            <th scope="col">Mes</th>
+            <th scope="col" class="num">Ingresos cobrados gravados, sin IVA</th>
+            <th scope="col" class="num">IVA acreditable</th>
+            <th scope="col" class="num">IVA retenido</th>
+            <th scope="col" class="num">IVA a cargo, régimen normal <span class="sub">ya sin lo retenido</span></th>
+            <th scope="col" class="num">IVA pagado (opcional)</th>
+            <th scope="col" class="num col-dif">Diferencia</th>
+            <th scope="col" class="num">IVA con la opción del 7% <span class="sub">antes de restar lo retenido</span></th>
+            <th scope="col" class="num">Ahorro o costo<span class="col-b"> (a)</span></th>
+            <th scope="col" class="num col-b">Ahorro o costo (b)</th>
+          </tr>
+        </thead>
+        <tbody id="cuerpo"></tbody>
+        <tfoot>
+          <tr class="totales-fila">
+            <th scope="row">Total del año</th>
+            <td class="num" data-label="Ingresos" id="tot-I">—</td>
+            <td class="num" data-label="IVA acreditable" id="tot-A">—</td>
+            <td class="num" data-label="IVA retenido" id="tot-R">—</td>
+            <td class="num" data-label="IVA a cargo" id="tot-cargo">—</td>
+            <td class="num" data-label="IVA pagado" id="tot-P">—</td>
+            <td class="num col-dif" data-label="Diferencia" id="tot-dif">—</td>
+            <td class="num" data-label="Opción 7%" id="tot-opcion">—</td>
+            <td class="num" data-label="Ahorro o costo (a)" id="tot-ahA">—</td>
+            <td class="num col-b" data-label="Ahorro o costo (b)" id="tot-ahB">—</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+    <p class="nota" id="cuadro-pie">El ahorro o costo compara el IVA total de cada camino: incluye lo que le retuvieron y el saldo a favor. Por eso no es la resta de las dos columnas; abra un mes para ver la conciliación. Se suman solo los meses capturados; no se proyectan los meses vacíos. Diferencia = IVA pagado menos IVA a cargo, solo en meses con IVA pagado capturado. La diferencia no aplica saldos a favor de meses anteriores: si hay una diferencia, esa puede ser la causa. Se marcan las diferencias mayores a $1.00.</p>
+
+    <section class="informe" id="informe" aria-labelledby="inf-titulo">
+      <h3 id="inf-titulo">Lleve su informe para decidir</h3>
+      <p class="nota">El nombre y el RFC son opcionales. Solo se escriben en los archivos que descargue; no se guardan ni se envían.</p>
+      <div class="formulario-grid">
+        <div class="campo">
+          <label for="inf-nombre">Nombre o razón social (opcional)</label>
+          <input type="text" id="inf-nombre" maxlength="120" autocomplete="off">
+        </div>
+        <div class="campo">
+          <label for="inf-rfc">RFC (opcional)</label>
+          <input type="text" id="inf-rfc" maxlength="13" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="inf-rfc-aviso">
+          <small class="campo__error" id="inf-rfc-aviso" role="status"></small>
+        </div>
+      </div>
+      <div class="descargas">
+        <button type="button" class="boton descarga" id="btn-docx"><strong>Informe en Word</strong><span>2 a 3 páginas, editable</span></button>
+        <button type="button" class="boton boton--sec descarga" id="btn-pdf"><strong>Resumen en PDF</strong><span>Una hoja, para compartir</span></button>
+        <button type="button" class="boton boton--sec descarga" id="btn-xlsx"><strong>Cuadro en Excel</strong><span>Con fórmulas, para revisar</span></button>
+      </div>
+      <p class="mensaje" id="informe-msg" role="status"></p>
+    </section>
+
+    <section class="avisos-persona" aria-labelledby="avp-titulo">
+      <h3 id="avp-titulo">Avisos para su tipo de contribuyente</h3>
+      <ul class="lista-avisos" id="avisos-pf">
+        <li>Si sus ingresos rebasan $5,000,000 en el año, sale del régimen a partir del mes siguiente (LISR 2027, art. 113-E). La opción cesa desde el mes en que deja el régimen (LIF 2027, art. 25, fr. XVIII).</li>
+        <li>No tiene obligación de llevar contabilidad por estos actos, según la fracción XVIII.</li>
+        <li>Puede aplicar la retención de dos terceras partes del IVA.</li>
+      </ul>
+      <ul class="lista-avisos" id="avisos-pm" hidden>
+        <li>Si sus ingresos rebasan $50,000,000 en el año, sale del régimen a partir del ejercicio siguiente (LISR, art. 206, párrafo segundo, que la reforma no cambia). Como la opción cesa al dejar el régimen (LIF 2027, art. 25, fr. XVIII), por ingresos no termina durante 2027.</li>
+        <li>No hay la liberación de contabilidad de la fracción XVIII que tienen las personas físicas.</li>
+        <li>La retención de dos terceras partes del reglamento se refiere a personas físicas; no la suponga para una persona moral sin confirmarlo.</li>
+        <li>El IVA que no se acredita puede no ser deducible para el ISR: la ley no lo precisa. Consulte a su contador antes de decidir.</li>
+      </ul>
+    </section>
+
+    <details class="detalle">
+      <summary>Cómo se calcula</summary>
+      <ul class="lista-simple">
+        <li>IVA a cargo, régimen normal = ingresos × la tasa elegida − acreditable − retenido, sin bajar de cero.</li>
+        <li>IVA con la opción = ingresos × 7%. Se resta lo retenido: la diferencia es el pago con la opción.</li>
+        <li>Ahorro = IVA total del régimen normal − IVA total con la opción. Negativo: cuesta más.</li>
+        <li>Punto de equilibrio: la opción deja de convenir cuando el IVA acreditable del año supera 9% de los ingresos al 16% (1% al 8%).</li>
+        <li>Si lo retenido supera el 7% en un mes, la ley no dice si ese excedente se recupera o se pierde: por eso se muestran dos resultados.</li>
+      </ul>
+      <p class="nota">Fundamento: LIF 2027, art. 25, fr. XVIII; LIVA, arts. 1, 1-A, 2-A, 5o.-D y 6; RLIVA, art. 3.</p>
+    </details>
+  </section>
+
+  <!-- ===================== UN MES TIPO ===================== -->
+  <section class="panel" id="panel-mes" role="tabpanel" aria-labelledby="tab-mes" hidden>
+    <h2>Un mes tipo</h2>
+    <p class="nota">Compare un mes con los datos de un caso y vea sus condiciones. Esta pestaña trabaja solo con la tasa general del 16%.</p>
+
+    <fieldset class="segmentado-grande">
+      <legend>Caso</legend>
+      <div class="segmentado segmentado--vertical">
+        <label><input type="radio" name="caso-mes" id="caso-41" value="0" checked><span>Sin retención: comerciante (caso 4.1)</span></label>
+        <label><input type="radio" name="caso-mes" id="caso-42" value="1"><span>Con retención: profesionista (caso 4.2)</span></label>
+      </div>
+    </fieldset>
+
+    <div class="campo">
+      <label for="sel-escenario">Escenario</label>
+      <select id="sel-escenario"></select>
+    </div>
+
+    <div class="mes-datos">
+      <div class="seccion-cab">
+        <h3>Sus datos</h3>
+        <button type="button" class="boton boton--sec boton--chico" id="btn-restablecer">Restablecer datos de referencia</button>
+      </div>
+      <p class="nota">Cambie cualquier dato: el resumen y la comparación se recalculan al instante.</p>
+      <div class="formulario-grid" id="form-mes"></div>
+      <p class="mensaje" id="mes-msg" role="status"></p>
+    </div>
+
+    <section class="mes-resultado" aria-labelledby="mes-res-titulo" aria-live="polite">
+      <h3 id="mes-res-titulo">Resumen</h3>
+      <p class="resultado__frase" id="mes-resumen">—</p>
+      <div class="que-cambio" id="mes-cambio" hidden>
+        <h4>Qué cambió respecto de los datos de referencia</h4>
+        <ul id="mes-cambio-lista"></ul>
+      </div>
+
+      <h3>Comparación</h3>
+      <p class="nota" id="mes-comparativo-titulo"></p>
+      <div id="mes-comparativo"></div>
+      <ul class="lista-simple" id="mes-conclusiones"></ul>
+
+      <h3>Antes de decidir, confirme las condiciones</h3>
+      <ul class="condiciones" id="mes-condiciones"></ul>
+      <p class="mensaje" id="mes-condiciones-estado" role="status"></p>
+
+      <h3>Cifras clave</h3>
+      <div class="tabla-cifras" id="mes-cifras"></div>
+      <details class="detalle" id="det-todo">
+        <summary id="sum-todo">Ver todo el detalle</summary>
+        <div class="tabla-cifras" id="mes-todo"></div>
+      </details>
+
+      <div id="mes-salvedades-caja" hidden>
+        <h3>Salvedades</h3>
+        <ul class="lista-simple" id="mes-salvedades"></ul>
+      </div>
+      <div id="mes-notas-caja" hidden>
+        <h3>Notas</h3>
+        <ul class="lista-simple" id="mes-notas"></ul>
+      </div>
+
+      <details class="detalle" id="det-pasos">
+        <summary>Paso a paso y fundamento</summary>
+        <div class="tabla-wrap-simple" id="mes-pasos"></div>
+      </details>
+
+      <details class="detalle" id="det-como">
+        <summary>Cómo leer este caso</summary>
+        <div id="mes-ayuda"></div>
+      </details>
+    </section>
+  </section>
+
+  <!-- ===================== ¿PUEDO OPTAR? ===================== -->
+  <section class="panel" id="panel-optar" role="tabpanel" aria-labelledby="tab-optar" hidden>
+    <h2>¿Puedo optar?</h2>
+    <p class="nota">Responda estas preguntas para saber si la opción aplica a su caso, antes de comparar importes.</p>
+
+    <div class="barra">
+      <div class="campo campo--corto">
+        <label for="sel-ejemplo">Ejemplo</label>
+        <select id="sel-ejemplo"></select>
+      </div>
+      <button type="button" class="boton boton--sec" id="btn-cargar-optar">Cargar ejemplo</button>
+    </div>
+
+    <div class="formulario-grid">
+      <div class="campo">
+        <label for="opt-regimen">Régimen fiscal</label>
+        <select id="opt-regimen"></select>
+      </div>
+      <div class="campo">
+        <label class="casilla"><input type="checkbox" id="opt-tasa0"> <span>¿Tiene actos a tasa 0%?</span></label>
+      </div>
+      <div class="campo">
+        <label class="casilla"><input type="checkbox" id="opt-exentos"> <span>¿Tiene actos exentos?</span></label>
+      </div>
+      <div class="campo">
+        <label class="casilla"><input type="checkbox" id="opt-retienen"> <span>¿Le retienen IVA sus clientes?</span></label>
+      </div>
+      <div class="campo">
+        <label class="casilla"><input type="checkbox" id="opt-saldos"> <span>¿Tiene saldos a favor de IVA previos?</span></label>
+      </div>
+      <div class="campo">
+        <label for="opt-mes">Mes en que rebasa el tope de importaciones (0 = no rebasa)</label>
+        <input type="text" id="opt-mes" inputmode="numeric" autocomplete="off" value="0" aria-describedby="opt-mes-error">
+        <small class="campo__error" id="opt-mes-error" role="alert"></small>
+      </div>
+    </div>
+    <p class="mensaje" id="opt-msg" role="status"></p>
+
+    <section class="resultado" aria-labelledby="opt-res-titulo" aria-live="polite">
+      <h3 id="opt-res-titulo">Resultado</h3>
+      <p class="resultado__frase" id="opt-ruta">Responda las preguntas para ver el resultado.</p>
+      <p id="opt-caso-enlace" hidden><button type="button" class="boton boton--sec" id="btn-ver-caso">Ver este caso en «Un mes tipo»</button></p>
+      <dl class="totales-res" id="opt-datos" hidden></dl>
+      <ul class="lista-avisos" id="opt-salvedades" hidden></ul>
+      <details class="detalle" id="det-opt-pasos">
+        <summary>Paso a paso y fundamento</summary>
+        <div class="tabla-wrap-simple" id="opt-pasos"></div>
+      </details>
+    </section>
+
+    <section class="requisitos" aria-labelledby="req-titulo">
+      <h3 id="req-titulo">Requisitos de la opción</h3>
+      <p class="nota">Todos son de la LIF 2027, art. 25, fr. XVIII, salvo que se indique otra cosa.</p>
+      <ul class="lista-simple">
+        <li>Presentar el aviso ante el SAT dentro de los 30 días siguientes al primer cobro del año. Se cuentan días hábiles (Código Fiscal de la Federación, art. 12).</li>
+        <li>La opción no puede variarse durante el año y aplica por meses de calendario completos.</li>
+        <li>Pago mensual definitivo, a más tardar el día 17 del mes siguiente (LIVA, art. 5o.-D).</li>
+        <li>Sin acreditamiento del IVA de compras ni del IVA pagado en importación.</li>
+        <li>Se sigue trasladando la tasa que corresponda.</li>
+        <li>La diferencia entre lo trasladado y lo pagado no es ingreso para el ISR.</li>
+        <li>Si se deja de tributar en RESICO, la opción cesa a partir del mes en que ocurra.</li>
+        <li>Las importaciones no deben exceder los topes de los arts. 113-E y 206 de la LISR; si los exceden, se deja la opción el mes inmediato siguiente.</li>
+      </ul>
+    </section>
+  </section>
+</main>
+
+<footer class="pie">
+  <h2 class="sr">Fuentes y vigencia</h2>
+  <p><strong>Fuentes oficiales:</strong>
+    <a href="https://dof.gob.mx/nota_detalle.php?codigo=5803757&amp;fecha=13/11/2026" target="_blank" rel="noopener noreferrer">Ley de Ingresos de la Federación 2027 (DOF 13-11-2026)</a> ·
+    <a href="https://dof.gob.mx/nota_detalle.php?codigo=5803758&amp;fecha=13/11/2026" target="_blank" rel="noopener noreferrer">Reforma de la Ley del ISR 2027 (DOF 13-11-2026)</a> ·
+    <a href="https://www.diputados.gob.mx/LeyesBiblio/pdf/LIVA.pdf" target="_blank" rel="noopener noreferrer">Ley del IVA</a> ·
+    <a href="https://www.diputados.gob.mx/LeyesBiblio/regley/Reg_LIVA_250914.pdf" target="_blank" rel="noopener noreferrer">Reglamento de la Ley del IVA</a> ·
+    <a href="https://dof.gob.mx/nota_detalle.php?codigo=5547485&amp;fecha=31/12/2018" target="_blank" rel="noopener noreferrer">Decreto de la región fronteriza norte (DOF 31-12-2018)</a> ·
+    <a href="https://www.dof.gob.mx/nota_detalle.php?codigo=5777697&amp;fecha=31/12/2025" target="_blank" rel="noopener noreferrer">Prórroga de los decretos fronterizos (DOF 31-12-2025)</a>
+  </p>
+  <p>Vigencia: corte normativo al 26 de diciembre de 2026. La ley publicada en el DOF el 13-11-2026 entra en vigor el 1 de enero de 2027. Lo que no está publicado no obliga. Las cifras son una estimación.</p>
+  <p><strong>Sus datos no salen de esta página ni se guardan:</strong> se pierden al cerrarla o recargarla. Esta página no usa servicios externos para calcular.</p>
+  <p>C.P. Daniel Souza Vázquez · DSouza Consultores Fiscales</p>
+</footer>
+
+<!-- ===================== DIÁLOGOS ===================== -->
+<dialog id="dlg-ayuda" class="dialogo dialogo--ancho" aria-labelledby="ayuda-titulo">
+  <div class="dialogo__cuerpo">
+    <div class="seccion-cab">
+      <h2 id="ayuda-titulo">Cómo usar esta página</h2>
+      <button type="button" class="boton boton--sec" id="btn-cerrar-ayuda">Cerrar</button>
+    </div>
+    <h3>Primeros pasos</h3>
+    <ol class="lista-simple">
+      <li><strong>Elija su tipo de contribuyente</strong> arriba: persona física o persona moral.</li>
+      <li><strong>En «Mi año»</strong> capture, mes por mes, sin IVA: ingresos cobrados, IVA acreditable, IVA retenido por sus clientes y, si quiere cotejar, el IVA que pagó. Puede pegar desde Excel o cargar el ejemplo.</li>
+      <li><strong>Lea el resultado</strong> arriba del cuadro. Si usa 8%, verá dos escenarios: si el 8% se prorroga y si le corresponde el 16%.</li>
+      <li><strong>En «Un mes tipo»</strong> compare un mes con casos de ejemplo, con sus condiciones y su fundamento.</li>
+      <li><strong>En «¿Puedo optar?»</strong> responda las preguntas de entrada y revise los requisitos.</li>
+    </ol>
+    <h3>Teclado</h3>
+    <ul class="lista-simple">
+      <li>Enter baja al mes siguiente en la misma columna.</li>
+      <li>En las pestañas, las flechas izquierda y derecha cambian de sección.</li>
+      <li>Un dato inválido se marca en rojo con su mensaje; el resultado se detiene hasta corregirlo.</li>
+    </ul>
+    <h3>Privacidad</h3>
+    <p>Los datos que captura no se envían a ningún servidor ni se guardan en el navegador: se pierden al cerrar o recargar la página. Para conservarlos, descargue el informe en Word, el resumen en PDF o el cuadro en Excel.</p>
+    <h3>Qué no hace</h3>
+    <p>No calcula el ISR, no presenta avisos ni declaraciones y no sustituye la revisión de su caso con su contador.</p>
+  </div>
+</dialog>
+
+<dialog id="dlg-pegar" class="dialogo dialogo--ancho" aria-labelledby="pegar-titulo">
+  <div class="dialogo__cuerpo">
+    <div class="seccion-cab">
+      <h2 id="pegar-titulo">Pegar desde Excel</h2>
+      <button type="button" class="boton boton--sec" id="btn-pegar-cerrar">Cancelar</button>
+    </div>
+    <p class="nota">Copie en Excel las columnas de mes e importes (con o sin encabezado) y péguelas aquí. Orden sin encabezado: ingresos, IVA acreditable, IVA retenido, IVA pagado. Los meses del bloque reemplazan a los que ya estén capturados; los demás no cambian.</p>
+    <label for="pegar-texto">Bloque copiado</label>
+    <textarea id="pegar-texto" rows="6" spellcheck="false" autocomplete="off"></textarea>
+    <h3>Vista previa</h3>
+    <div class="tabla-wrap-simple">
+      <table class="tabla-pegado">
+        <thead>
+          <tr><th scope="col">Mes</th><th scope="col" class="num">Ingresos</th><th scope="col" class="num">IVA acreditable</th><th scope="col" class="num">IVA retenido</th><th scope="col" class="num">IVA pagado</th></tr>
+        </thead>
+        <tbody id="pegar-cuerpo"></tbody>
+      </table>
+    </div>
+    <ul class="lista-errores" id="pegar-errores" hidden></ul>
+    <ul class="lista-avisos" id="pegar-avisos" hidden></ul>
+    <div class="barra">
+      <button type="button" class="boton" id="btn-aplicar" disabled>Aplicar</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="dlg-limpiar" class="dialogo" aria-labelledby="limpiar-titulo">
+  <div class="dialogo__cuerpo">
+    <h2 id="limpiar-titulo">¿Borrar el cuadro?</h2>
+    <p>Se borrarán los importes capturados en el cuadro. Esta acción no se puede deshacer.</p>
+    <div class="barra">
+      <button type="button" class="boton boton--sec" id="btn-limpiar-no">Cancelar</button>
+      <button type="button" class="boton boton--peligro" id="btn-limpiar-si">Borrar</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+const Datos = {
+"casos": [
+{
+"id": "4.1",
+"titulo": "Comerciante en RESICO: IVA a cargo frente a la opción del 7%",
+"motor": "iva7_comparativo",
+"dato_hipotetico": true,
+"periodo": "Montos mensuales; el efecto anual es × 12 (la opción rige en 2027)",
+"datos": {
+"ventas": 100000,
+"compras_gravadas": 20000,
+"retencion": "ninguna",
+"nivel_bajo_pct": 20,
+"nivel_alto_pct": 80
+},
+"etiquetas_campo": {
+"ventas": "Ventas del mes, sin IVA",
+"compras_gravadas": "Sus compras gravadas del mes, sin IVA",
+"nivel_bajo_pct": "Compras de referencia más bajas (% de las ventas)",
+"nivel_alto_pct": "Compras de referencia más altas (% de las ventas)",
+"retencion": "¿Le retienen IVA sus clientes?",
+"le_retienen": "¿Le retienen IVA sus clientes?",
+"regimen": "Régimen fiscal",
+"actos_tasa_cero": "¿Tiene actos a tasa 0%?",
+"actos_exentos": "¿Tiene actos exentos?",
+"saldos_a_favor_previos": "¿Tiene saldos a favor de IVA previos?",
+"mes_en_que_rebasa_tope": "Mes en que rebasa el tope de importaciones (0 = no rebasa)"
+},
+"condiciones": [
+{
+"id": "ventas_mensuales",
+"texto": "Los montos son mensuales, sin IVA, a tasa general, cobrados y pagados en el mes (dato hipotético).",
+"verificacion": "supuesto"
+},
+{
+"id": "sin_importaciones",
+"texto": "No hace importaciones gravadas.",
+"verificacion": "usuario"
+},
+{
+"id": "sin_tasa0_ni_exentos",
+"texto": "No tiene actos a tasa 0% ni actos exentos.",
+"verificacion": "usuario"
+},
+{
+"id": "sin_retencion_ni_saldos",
+"texto": "Sus clientes no le retienen IVA y no tiene saldos a favor de IVA.",
+"verificacion": "usuario"
+},
+{
+"id": "base_sin_iva",
+"texto": "La base de ventas y compras es sin IVA: interpretación razonable, no lo dice la ley.",
+"verificacion": "supuesto"
+},
+{
+"id": "cifra_no_es_ley",
+"texto": "El 56.25% es un cálculo con las tasas; no es una cifra de la ley.",
+"verificacion": "supuesto"
+},
+{
+"id": "lif_publicada",
+"texto": "Los porcentajes suponen que la tasa general no cambie.",
+"verificacion": "pendiente"
+}
+],
+"rangos": {
+"nivel_bajo_pct": {
+"min": 0,
+"max": 100,
+"mensaje": "Capture un porcentaje entre 0 y 100."
+},
+"nivel_alto_pct": {
+"min": 0,
+"max": 100,
+"mensaje": "Capture un porcentaje entre 0 y 100."
+},
+"mes_en_que_rebasa_tope": {
+"min": 0,
+"max": 12,
+"mensaje": "Capture un mes del 1 al 12, o 0 si no rebasa el tope."
+}
+},
+"opciones": {
+"retencion": [
+"ninguna",
+"dos_tercios"
+],
+"regimen": [
+"resico_pf",
+"resico_pm",
+"otro",
+""
+]
+},
+"etiquetas_opcion": {
+"ninguna": "No le retienen IVA",
+"dos_tercios": "Le retienen dos terceras partes del IVA",
+"resico_pf": "Persona física en RESICO",
+"resico_pm": "Persona moral en RESICO",
+"otro": "No tributa en RESICO",
+"": "No determinado (en RESICO, tipo sin precisar)"
+},
+"ayuda": [
+"Compare cuánto IVA paga en el régimen normal (lo trasladado menos lo que acredita por sus compras) con lo que paga con la opción: 7% de sus ventas, sin acreditar nada.",
+"La opción conviene si sus compras con IVA son menores al 56.25% de sus ventas: la opción deja 9 centavos por peso cobrado y cuesta 16 por peso comprado.",
+"Ese 56.25% no es una cifra de la ley: es un cálculo con las tasas del 16% y del 7%.",
+"La diferencia de $9,000 (el IVA de $16,000 que traslada menos el 7% de $7,000) no se acumula para el ISR y es igual en todos los niveles de compra; lo que cambia es el acreditamiento que se pierde."
+],
+"salvedades": [
+{
+"tipo": "estatus",
+"texto": "La LIF 2027 está publicada en el DOF el 13-nov-2026 y entra en vigor el 1-ene-2027; la opción rige solo en 2027."
+},
+{
+"tipo": "interpretacion_razonable",
+"texto": "Ventas y compras se capturan sin IVA (LIVA, art. 1o.)."
+},
+{
+"tipo": "interpretacion_razonable",
+"texto": "El cliente sigue trasladando «la tasa que corresponda» y acredita como siempre: interpretación razonable. No hay que cambiar precios ni facturas."
+},
+{
+"tipo": "riesgo_operativo",
+"texto": "Saldos a favor previos con la opción: valorar pedir la devolución antes de optar."
+}
+],
+"notas_fijas": [
+{
+"id": "B4.3",
+"texto": "Aviso al SAT: se presenta dentro de los 30 días siguientes al primer cobro del año, y no cuentan sábados, domingos, días de descanso del CFF ni vacaciones generales de las autoridades fiscales (CFF, art. 12). Ejemplo: con primer cobro el lunes 11 de enero de 2027, el día 30 es el martes 23 de febrero de 2027. Esa fecha puede recorrerse si hay vacaciones generales del SAT en ese periodo. La calculadora no calcula fechas."
+}
+],
+"variantes": [
+{
+"id": "4.1-56.25",
+"titulo": "Compras al 56.25% de las ventas: la opción es indiferente",
+"datos": {
+"ventas": 100000,
+"compras_gravadas": 56250,
+"retencion": "ninguna",
+"nivel_bajo_pct": 20,
+"nivel_alto_pct": 80
+},
+"clave": [
+"acreditable",
+"iva_cargo_normal",
+"pago_opcion",
+"efecto_mensual",
+"efecto_anual",
+"diferencia_no_acumulable"
+]
+},
+{
+"id": "4.1-80",
+"titulo": "Compras al 80% de las ventas: la opción cuesta más",
+"datos": {
+"ventas": 100000,
+"compras_gravadas": 80000,
+"retencion": "ninguna",
+"nivel_bajo_pct": 20,
+"nivel_alto_pct": 80
+},
+"clave": [
+"acreditable",
+"iva_cargo_normal",
+"pago_opcion",
+"efecto_mensual",
+"efecto_anual",
+"diferencia_no_acumulable"
+]
+},
+{
+"id": "B4.1",
+"titulo": "Ejercicio 1: persona moral en RESICO, cobra 250,000 y compra 150,000",
+"datos": {
+"ventas": 250000,
+"compras_gravadas": 150000,
+"retencion": "ninguna",
+"nivel_bajo_pct": 20,
+"nivel_alto_pct": 80
+},
+"clave": [
+"compras_pct_ventas",
+"acreditable",
+"iva_cargo_normal",
+"pago_opcion",
+"efecto_mensual"
+]
+},
+{
+"id": "M4.arbol",
+"titulo": "Filtro de entrada: comerciante en RESICO sin importaciones, tasa 0% ni retenciones",
+"tipo": "filtro",
+"motor": "iva7_arbol",
+"datos": {
+"regimen": null,
+"actos_tasa_cero": false,
+"actos_exentos": false,
+"le_retienen": false,
+"saldos_a_favor_previos": false,
+"mes_en_que_rebasa_tope": 0
+},
+"clave": [
+"ruta"
+]
+},
+{
+"id": "M4.arbol-tasa0",
+"titulo": "Filtro de entrada: actos a tasa 0% (riesgo operativo)",
+"tipo": "filtro",
+"motor": "iva7_arbol",
+"datos": {
+"regimen": null,
+"actos_tasa_cero": true,
+"actos_exentos": false,
+"le_retienen": false,
+"saldos_a_favor_previos": false,
+"mes_en_que_rebasa_tope": 0
+},
+"clave": [
+"ruta"
+]
+},
+{
+"id": "M4.arbol-no-resico",
+"titulo": "Filtro de entrada: contribuyente que no tributa en RESICO",
+"tipo": "filtro",
+"motor": "iva7_arbol",
+"datos": {
+"regimen": "otro",
+"actos_tasa_cero": false,
+"actos_exentos": false,
+"le_retienen": false,
+"saldos_a_favor_previos": false,
+"mes_en_que_rebasa_tope": 0
+},
+"clave": [
+"ruta"
+]
+},
+{
+"id": "M4.arbol-saldos",
+"titulo": "Filtro de entrada: saldos a favor previos (no cambia la ruta)",
+"tipo": "filtro",
+"motor": "iva7_arbol",
+"datos": {
+"regimen": null,
+"actos_tasa_cero": false,
+"actos_exentos": false,
+"saldos_a_favor_previos": true,
+"le_retienen": false,
+"mes_en_que_rebasa_tope": 0
+},
+"clave": [
+"ruta"
+]
+},
+{
+"id": "B4.4",
+"titulo": "Ejercicio 4: persona física en RESICO que rebasa el tope de importaciones en junio",
+"tipo": "filtro",
+"motor": "iva7_arbol",
+"datos": {
+"regimen": "resico_pf",
+"actos_tasa_cero": false,
+"actos_exentos": false,
+"le_retienen": false,
+"saldos_a_favor_previos": false,
+"mes_en_que_rebasa_tope": 6
+},
+"clave": [
+"mes_salida_opcion"
+]
+}
+],
+"clave": [
+"trasladado",
+"acreditable",
+"iva_cargo_normal",
+"pago_opcion",
+"efecto_mensual",
+"efecto_anual",
+"diferencia_no_acumulable",
+"equilibrio_pct",
+"compras_pct_ventas"
+]
+},
+{
+"id": "4.2",
+"titulo": "Profesionista con retención: IVA al 7% si el excedente retenido se recupera o se pierde",
+"motor": "iva7_comparativo",
+"dato_hipotetico": true,
+"periodo": "Montos mensuales (honorarios de un mes); la opción rige en 2027",
+"datos": {
+"ventas": 100000,
+"compras_gravadas": 10000,
+"retencion": "dos_tercios",
+"nivel_bajo_pct": 10,
+"nivel_alto_pct": 50
+},
+"etiquetas_campo": {
+"ventas": "Ventas del mes, sin IVA",
+"compras_gravadas": "Sus compras gravadas del mes, sin IVA",
+"nivel_bajo_pct": "Compras de referencia más bajas (% de las ventas)",
+"nivel_alto_pct": "Compras de referencia más altas (% de las ventas)",
+"retencion": "¿Le retienen IVA sus clientes?",
+"le_retienen": "¿Le retienen IVA sus clientes?",
+"escenario_excedente": "Escenario del excedente retenido para el pago de la opción"
+},
+"etiquetas_opcion": {
+"ninguna": "No le retienen IVA",
+"dos_tercios": "Le retienen dos terceras partes del IVA",
+"A": "Si el excedente se recupera",
+"B": "Si el excedente se pierde"
+},
+"condiciones": [
+{
+"id": "retencion_dos_tercios",
+"texto": "Sus clientes le retienen dos terceras partes del IVA trasladado.",
+"verificacion": "supuesto"
+},
+{
+"id": "excedente_no_precisa",
+"texto": "La ley no dice si el excedente retenido se recupera o se pierde: no se ofrece certeza.",
+"verificacion": "pendiente"
+},
+{
+"id": "lif_publicada",
+"texto": "Los porcentajes suponen que la tasa general no cambie.",
+"verificacion": "pendiente"
+}
+],
+"rangos": {
+"nivel_bajo_pct": {
+"min": 0,
+"max": 100,
+"mensaje": "Capture un porcentaje entre 0 y 100."
+},
+"nivel_alto_pct": {
+"min": 0,
+"max": 100,
+"mensaje": "Capture un porcentaje entre 0 y 100."
+}
+},
+"opciones": {
+"retencion": [
+"ninguna",
+"dos_tercios"
+],
+"escenario_excedente": [
+"A",
+"B"
+]
+},
+"ayuda": [
+"Si sus clientes le retienen dos terceras partes del IVA, lo retenido puede superar el 7% de la opción: lo retenido equivale a 10.67% de sus ventas.",
+"La ley permite restar lo retenido, pero no dice qué pasa con el excedente: si se recupera o si se pierde.",
+"Según sus compras hay tres zonas: por debajo de 33.33% de sus ventas, la opción conviene en ambos escenarios; entre 33.33% y 56.25%, solo si el excedente se recupera; desde 56.25%, en ningún escenario.",
+"El equilibrio sigue en 56.25% si el excedente se recupera y baja a 33.33% si se pierde.",
+"Decida con el cliente y documente ambos escenarios, sin ofrecer certeza."
+],
+"salvedades": [
+{
+"tipo": "estatus",
+"texto": "La LIF 2027 está publicada en el DOF el 13-nov-2026 y entra en vigor el 1-ene-2027; la opción rige solo en 2027."
+},
+{
+"tipo": "interpretacion_razonable",
+"texto": "Ventas y compras se capturan sin IVA (LIVA, art. 1o.)."
+},
+{
+"tipo": "ley_no_precisa",
+"texto": "La ley no dice si el excedente retenido se recupera o se pierde. Se muestran dos escenarios (si el excedente se recupera y si el excedente se pierde) sin resolver la duda; no se ofrece certeza. Decidir con el cliente y documentar ambos escenarios."
+}
+],
+"variantes": [
+{
+"id": "4.2-33.33",
+"titulo": "Compras al 33.33% de las ventas",
+"datos": {
+"ventas": 100000,
+"compras_gravadas": 33333.33,
+"retencion": "dos_tercios",
+"nivel_bajo_pct": 10,
+"nivel_alto_pct": 50
+},
+"clave": [
+"acreditable",
+"iva_cargo_normal",
+"directo_normal",
+"efecto_A",
+"efecto_B"
+]
+},
+{
+"id": "4.2-50",
+"titulo": "Compras al 50% de las ventas: la opción B cuesta más que el régimen normal",
+"datos": {
+"ventas": 100000,
+"compras_gravadas": 50000,
+"retencion": "dos_tercios",
+"nivel_bajo_pct": 10,
+"nivel_alto_pct": 50
+},
+"clave": [
+"acreditable",
+"iva_cargo_normal",
+"directo_normal",
+"efecto_A",
+"efecto_B"
+]
+},
+{
+"id": "4.2-escenario-B",
+"titulo": "Pago de la opción si el excedente se pierde",
+"datos": {
+"ventas": 100000,
+"compras_gravadas": 10000,
+"retencion": "dos_tercios",
+"escenario_excedente": "B",
+"nivel_bajo_pct": 10,
+"nivel_alto_pct": 50
+},
+"clave": [
+"pago_opcion"
+]
+},
+{
+"id": "B4.2",
+"titulo": "Ejercicio 2: consultor en RESICO PF, todo retenido, compra 8,000",
+"datos": {
+"ventas": 80000,
+"compras_gravadas": 8000,
+"retencion": "dos_tercios",
+"nivel_bajo_pct": 10,
+"nivel_alto_pct": 50
+},
+"clave": [
+"trasladado",
+"retenido",
+"acreditable",
+"iva_cargo_normal",
+"excedente_retenido",
+"opcion_A",
+"efecto_A",
+"opcion_B",
+"efecto_B",
+"compras_pct_ventas",
+"equilibrio_pct_B"
+]
+}
+],
+"clave": [
+"trasladado",
+"acreditable",
+"iva_cargo_normal",
+"retenido",
+"directo_normal",
+"opcion_A",
+"efecto_A",
+"opcion_B",
+"efecto_B",
+"opcion_menos_retenido",
+"equilibrio_pct_A",
+"equilibrio_pct_B"
+]
+}
+],
+"fundamentos": {
+"lif2027.25.XVIII.aviso_plazo_dias": {
+"articulo": "LIF 2027 art. 25, fracción XVIII, párrafo (aviso de opción)",
+"descripcion": "Plazo para presentar el aviso de opción ante el SAT, contado desde el primer cobro del año",
+"literal": "dentro de los 30 días siguientes a aquél en el que la persona contribuyente perciba el primer cobro",
+"estatus": "dof",
+"ley": "lif2027"
+},
+"lif2027.25.XVIII.base_efectivamente_cobrada": {
+"articulo": "LIF 2027 art. 25, fracción XVIII, párrafo primero (DOF 13-nov-2026)",
+"descripcion": "Base de la opción: contraprestaciones gravadas efectivamente cobradas por los actos del art. 1o., párrafo primero, de la LIVA, en el mes de que se trate",
+"literal": "efectivamente cobradas por los actos o actividades a que se refiere el artículo 1o., párrafo primero, de la Ley del Impuesto al Valor Agregado",
+"estatus": "dof",
+"ley": "lif2027"
+},
+"lif2027.25.XVIII.diferencia_no_ingreso": {
+"articulo": "LIF 2027 art. 25, fracción XVIII, párrafo (diferencia)",
+"descripcion": "La diferencia entre lo trasladado y lo pagado al 7% no se considera ingreso para efectos del ISR",
+"literal": "La diferencia de las cantidades que se trasladen por concepto del impuesto al valor agregado, respecto del total del impuesto que se pague a la tasa establecida en esta fracción, no se considerará ingreso para efectos del impuesto sobre la renta.",
+"estatus": "dof",
+"ley": "lif2027"
+},
+"lif2027.25.XVIII.importaciones_pago_definitivo": {
+"articulo": "LIF 2027 art. 25, fracción XVIII, párrafo (importaciones)",
+"descripcion": "El IVA de importación de bienes tangibles se paga conforme a los arts. 28 y 33 LIVA, a la tasa que corresponda, como pago definitivo y fuera de la tasa de la opción",
+"literal": "el pago del impuesto por la importación de bienes tangibles se realizará en términos de los artículos 28 y 33 de la Ley del Impuesto al Valor Agregado, conforme a la tasa que corresponda en términos de dicha Ley",
+"estatus": "dof",
+"ley": "lif2027"
+},
+"lif2027.25.XVIII.importaciones_salida_opcion": {
+"articulo": "LIF 2027 art. 25, fracción XVIII, párrafo (importaciones)",
+"descripcion": "Si las importaciones exceden el tope, la opción se deja de ejercer en el mes inmediato siguiente al exceso",
+"literal": "deberán dejar de ejercer la opción a que se refiere esta fracción en el mes inmediato siguiente al que se excedan dichas cantidades.",
+"estatus": "dof",
+"ley": "lif2027"
+},
+"lif2027.25.XVIII.importaciones_tope_referencia": {
+"articulo": "LIF 2027 art. 25, fracción XVIII, párrafo (importaciones)",
+"descripcion": "El monto de importaciones durante el ejercicio no debe exceder las cantidades de los arts. 113-E y 206 LISR para tributar en el RESICO",
+"literal": "el monto de las mismas no deberá exceder, durante el ejercicio fiscal, las cantidades a que se refieren los artículos 113-E y 206 de la Ley del Impuesto sobre la Renta",
+"estatus": "dof",
+"ley": "lif2027"
+},
+"lif2027.25.XVIII.meses_completos": {
+"articulo": "LIF 2027 art. 25, fracción XVIII, párrafo (meses completos)",
+"descripcion": "La opción puede aplicarse únicamente por meses de calendario completos",
+"literal": "Las personas contribuyentes que opten por aplicar lo establecido en esta fracción, podrán hacerlo únicamente por meses de calendario completos.",
+"estatus": "dof",
+"ley": "lif2027"
+},
+"lif2027.25.XVIII.no_variar_ejercicio": {
+"articulo": "LIF 2027 art. 25, fracción XVIII, párrafo (no variación)",
+"descripcion": "Una vez ejercida la opción no puede variarse durante el ejercicio; cesa si se deja de tributar en RESICO",
+"literal": "Una vez ejercida la opción a que se refiere esta fracción, ésta no podrá variarse durante el ejercicio.",
+"estatus": "dof",
+"ley": "lif2027"
+},
+"lif2027.25.XVIII.pagos_definitivos": {
+"articulo": "LIF 2027 art. 25, fracción XVIII, párrafo segundo",
+"descripcion": "El pago mensual de la opción es definitivo y se entera en los términos del art. 5o.-D LIVA",
+"literal": "Los pagos mensuales tendrán el carácter de definitivos.",
+"estatus": "dof",
+"ley": "lif2027"
+},
+"lif2027.25.XVIII.retenciones": {
+"articulo": "LIF 2027 art. 25, fracción XVIII, párrafo (pago mensual)",
+"descripcion": "Las retenciones de IVA sufridas en el mes solo disminuyen el impuesto de la opción",
+"literal": "En su caso, las personas contribuyentes únicamente disminuirán del impuesto que corresponda al total de sus actividades, el impuesto que se les hubiere retenido en el mes de que se trate.",
+"estatus": "dof",
+"ley": "lif2027"
+},
+"lif2027.25.XVIII.sin_acreditamiento": {
+"articulo": "LIF 2027 art. 25, fracción XVIII, párrafo quinto (acreditamiento)",
+"descripcion": "Quienes ejerzan la opción no tienen derecho a acreditar el IVA que les trasladaron o el pagado en la importación",
+"literal": "Quienes ejerzan la opción mencionada no tendrán derecho a efectuar acreditamiento alguno por el impuesto que les hubieran trasladado, o en su caso, el propio pagado en la importación.",
+"estatus": "dof",
+"ley": "lif2027"
+},
+"lif2027.25.XVIII.sujetos": {
+"articulo": "LIF 2027 art. 25, fracción XVIII, párrafo primero (DOF 13-nov-2026)",
+"descripcion": "Sujetos que pueden optar por el pago del IVA al 7%: contribuyentes del RESICO de personas físicas (Título IV, Cap. II, Sección IV LISR) y de personas morales (Título VII, Cap. XII LISR) que trasladaron IVA",
+"literal": "Las personas contribuyentes que tributen en términos del Título IV, Capítulo II, Sección IV o Título VII, Capítulo XII de la Ley del Impuesto sobre la Renta",
+"estatus": "dof",
+"ley": "lif2027"
+},
+"lif2027.25.XVIII.tasa_opcion": {
+"articulo": "LIF 2027 art. 25, fracción XVIII, párrafo primero",
+"descripcion": "Tasa de la opción de pago del IVA, aplicada al monto total de las contraprestaciones gravadas efectivamente cobradas",
+"literal": "aplicando la tasa del 7 por ciento al monto total de las contraprestaciones gravadas con el impuesto al valor agregado",
+"estatus": "dof",
+"ley": "lif2027"
+},
+"lisr.113E.tope_pf": {
+"articulo": "LISR art. 113-E, párrafo primero (DOF 13-nov-2026)",
+"descripcion": "Tope de ingresos del ejercicio anterior para optar por el RESICO de personas físicas",
+"literal": "no hubieran excedido de la cantidad de cinco millones de pesos",
+"estatus": "dof",
+"ley": "lisr"
+},
+"lisr.206.tope_pm": {
+"articulo": "LISR art. 206, párrafo primero (DOF 13-nov-2026)",
+"descripcion": "Tope de ingresos del ejercicio anterior para el RESICO de personas morales",
+"literal": "no excedan de la cantidad de cincuenta millones de pesos",
+"estatus": "dof",
+"ley": "lisr"
+},
+"liva_vigente.1o.base_sin_iva": {
+"articulo": "LIVA art. 1o., párrafo (cálculo del impuesto)",
+"descripcion": "El IVA no forma parte de los valores sobre los que se calcula el impuesto",
+"literal": "El impuesto al valor agregado en ningún caso se considerará que forma parte de dichos valores.",
+"estatus": "vigente",
+"ley": "liva_vigente"
+},
+"liva_vigente.1o.tasa_general": {
+"articulo": "LIVA art. 1o., párrafo (cálculo del impuesto)",
+"descripcion": "Tasa general del IVA",
+"literal": "El impuesto se calculará aplicando a los valores que señala esta Ley, la tasa del 16%.",
+"estatus": "vigente",
+"ley": "liva_vigente"
+},
+"liva_vigente.1oA.II.a.retencion_pm_servicios_pf": {
+"articulo": "LIVA art. 1o.-A, fracción II, inciso a)",
+"descripcion": "Personas morales que reciben servicios personales independientes de personas físicas están obligadas a retener el IVA",
+"literal": "Reciban servicios personales independientes, o usen o gocen temporalmente bienes, prestados u otorgados por personas físicas",
+"estatus": "vigente",
+"ley": "liva_vigente"
+},
+"liva_vigente.1oA.retencion_menor_reglamento": {
+"articulo": "LIVA art. 1o.-A, último párrafo",
+"descripcion": "El Reglamento puede autorizar una retención menor al total del impuesto causado",
+"literal": "El Ejecutivo Federal, en el reglamento de esta ley, podrá autorizar una retención menor al total del impuesto causado",
+"estatus": "vigente",
+"ley": "liva_vigente"
+},
+"liva_vigente.2oA.ultimo_parrafo_tasa0": {
+"articulo": "LIVA art. 2o.-A, último párrafo",
+"descripcion": "Los actos a tasa 0% producen los mismos efectos legales que los gravados",
+"literal": "Los actos o actividades a los que se les aplica la tasa del 0%, producirán los mismos efectos legales que aquellos por los que se deba pagar el impuesto conforme a esta Ley.",
+"estatus": "vigente",
+"ley": "liva_vigente"
+},
+"rliva_vigente.3.I.operaciones": {
+"articulo": "RLIVA art. 3, fracción I, incisos a), b) y c)",
+"descripcion": "Operaciones de personas físicas sujetas a la retención de dos terceras partes",
+"literal": "a) Prestación de servicios personales independientes;",
+"estatus": "vigente",
+"ley": "rliva_vigente"
+},
+"rliva_vigente.3.I.retencion_dos_tercios": {
+"articulo": "RLIVA art. 3, fracción I",
+"descripcion": "Retención de dos terceras partes del IVA trasladado y efectivamente pagado, por operaciones que las personas físicas prestan a personas morales",
+"literal": "La retención se hará por las dos terceras partes del impuesto que se les traslade y que haya sido efectivamente pagado",
+"estatus": "vigente",
+"ley": "rliva_vigente"
+}
+},
+"leyes": {
+"lif2027": {
+"ley": "LIF 2027",
+"estatus": "dof",
+"referencia": "DOF 13-nov-2026, edición matutina (código 5803757); entra en vigor el 1-ene-2027, salvo el art. 25, fracción XIX (1-jul-2027)",
+"url": "https://dof.gob.mx/nota_detalle.php?codigo=5803757&fecha=13/11/2026"
+},
+"lisr": {
+"ley": "LISR, reforma 2027",
+"estatus": "dof",
+"referencia": "DOF 13-nov-2026, edición matutina (código 5803758); entra en vigor el 1-ene-2027 (transitorio Único)",
+"url": "https://dof.gob.mx/nota_detalle.php?codigo=5803758&fecha=13/11/2026"
+},
+"liva_vigente": {
+"ley": "LIVA vigente",
+"estatus": "vigente",
+"referencia": "Texto vigente, última reforma DOF 12-11-2021",
+"url": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LIVA.pdf"
+},
+"rliva_vigente": {
+"ley": "Reglamento de la LIVA",
+"estatus": "vigente",
+"referencia": "Texto vigente, última reforma DOF 25-09-2014",
+"url": "https://www.diputados.gob.mx/LeyesBiblio/regley/Reg_LIVA_250914.pdf"
+}
+}
+};
+if (typeof module !== "undefined") module.exports = Datos;
+</script>
+<script>
+const Motor = (function () {
+'use strict';
+const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+const PARAM = {
+general: 0.16,
+frontera: 0.08,
+opcion: 0.07,
+retencion: 2 / 3,
+topePF: 5000000,
+topePM: 50000000,
+corte: '2026-12-26',
+finEstimulo: '2026-12-31',
+};
+const LIMITE_IMPORTE = 999999999999.99;
+/* ---------- Redondeo y formato ---------- */
+function redondear(x) {
+const s = Number(x) * 100;
+const n = Math.sign(s) * Math.round(Math.abs(s) + 1e-9);
+return n === 0 ? 0 : n / 100;
+}
+function miles(v) {
+const partes = Math.abs(redondear(v)).toFixed(2).split('.');
+return partes[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '.' + partes[1];
+}
+function dinero(x) {
+const r = redondear(x);
+if (r === 0) return '$0.00';
+return (r < 0 ? '-' : '') + '$' + miles(r);
+}
+function efectoEnPalabras(efecto, periodo) {
+const sufijo = periodo ? ' ' + periodo : '';
+const r = redondear(efecto);
+if (r > 0) return 'Ahorra $' + miles(r) + sufijo;
+if (r < 0) return 'Cuesta $' + miles(r) + ' más' + sufijo;
+return 'Sin diferencia ($0.00)' + sufijo;
+}
+const frase = (efecto, periodo) => efectoEnPalabras(efecto, periodo).toLowerCase();
+/* ---------- Importes y meses ---------- */
+const NORM = (t) =>
+String(t === undefined || t === null ? '' : t)
+.normalize('NFD')
+.replace(/[\u0300-\u036f]/g, '')
+.replace(/\./g, '')
+.replace(/\s+/g, ' ')
+.trim()
+.toLowerCase();
+const MES_ABREV = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+function indiceMes(texto) {
+const n = NORM(texto);
+if (!n) return -1;
+let i = MESES.findIndex((m) => NORM(m) === n);
+if (i < 0) i = MES_ABREV.indexOf(n);
+if (i < 0 && n === 'sept') i = 8;
+return i;
+}
+function parseImporte(texto, opciones) {
+const pegado = !!(opciones && opciones.pegado);
+const vacio = { valor: null, error: null, redondeado: false };
+const error = (mensaje) => ({ valor: null, error: mensaje, redondeado: false });
+if (texto === null || texto === undefined) return vacio;
+const original = String(texto).trim();
+let s = original.replace(/[\s\u00A0\u202F]/g, '').replace(/\$/g, '');
+if (s === '' || s === '-') return vacio;
+if (s.charAt(0) === '-') return error('«' + original + '» es negativo: los importes no pueden ser negativos.');
+if (/^\d{1,4}[\/.-]\d{1,2}[\/.-]\d{1,4}$/.test(s)) return error('«' + original + '» parece una fecha: escriba solo el importe en pesos.');
+if (!/^[0-9.,]+$/.test(s)) return error('«' + original + '» no es un importe: escriba solo números.');
+if (s.indexOf(',') !== -1) {
+if (!/^\d{1,3}(,\d{3})+(\.\d*)?$/.test(s)) return error('«' + original + '»: las comas de miles están mal puestas (ejemplo: 1,234,567.89).');
+s = s.replace(/,/g, '');
+}
+if (!/^\d*\.?\d*$/.test(s) || !/\d/.test(s)) return error('«' + original + '» no es un importe válido.');
+let valor = Number(s);
+let redondeado = false;
+const decimales = s.indexOf('.') === -1 ? 0 : s.length - s.indexOf('.') - 1;
+if (decimales > 2) {
+if (!pegado) return error('«' + original + '» tiene más de dos decimales: use centavos.');
+valor = redondear(valor);
+redondeado = true;
+}
+if (valor > LIMITE_IMPORTE) return error('«' + original + '» supera el máximo de 999,999,999,999.99.');
+return { valor, error: null, redondeado };
+}
+/* ---------- Cuadro mensual (PRD 6.3) y alterno al 16% (PRD 6.4) ---------- */
+function numOrNull(v) {
+return v === null || v === undefined || v === '' ? null : Number(v);
+}
+function filasVacias() {
+const f = [];
+for (let i = 0; i < 12; i++) f.push({ I: null, A: null, R: null, P: null });
+return f;
+}
+function cuadro(filas, tasa) {
+const t = tasa === undefined ? PARAM.general : tasa;
+const op = PARAM.opcion;
+const cero = (v) => (v === null ? 0 : v);
+const meses = [];
+for (let i = 0; i < 12; i++) {
+const f = filas[i] || {};
+const I = numOrNull(f.I);
+const A = numOrNull(f.A);
+const R = numOrNull(f.R);
+const P = numOrNull(f.P);
+const i0 = cero(I);
+const a0 = cero(A);
+const r0 = cero(R);
+const causado = redondear(i0 * t);
+const totalNormal = redondear(causado - a0);
+const aCargo = redondear(Math.max(0, causado - a0 - r0));
+const saldoFavor = redondear(Math.max(0, a0 + r0 - causado));
+const diferencia = P === null ? null : redondear(P - aCargo);
+const opcion = redondear(i0 * op);
+const pagoOpcion = redondear(Math.max(0, opcion - r0));
+const excedente = redondear(Math.max(0, r0 - opcion));
+const totalA = opcion;
+const totalB = redondear(Math.max(opcion, r0));
+meses.push({
+mes: MESES[i],
+capturado: [I, A, R, P].some((v) => v !== null),
+I, A, R, P,
+causado,
+totalNormal,
+aCargo,
+saldoFavor,
+diferencia,
+marcada: diferencia !== null && Math.abs(diferencia) > 1,
+opcion,
+pagoOpcion,
+excedente,
+totalA,
+totalB,
+ahorroA: redondear(totalNormal - totalA),
+ahorroB: redondear(totalNormal - totalB),
+retenidoMayor: r0 > causado,
+});
+}
+const suma = (clave) => redondear(meses.reduce((s, m) => s + cero(m[clave]), 0));
+const hayPagado = meses.some((m) => m.P !== null);
+const totales = {
+I: suma('I'),
+A: suma('A'),
+R: suma('R'),
+P: suma('P'),
+causado: suma('causado'),
+totalNormal: suma('totalNormal'),
+aCargo: suma('aCargo'),
+saldoFavor: suma('saldoFavor'),
+diferencia: hayPagado ? suma('diferencia') : null,
+opcion: suma('opcion'),
+pagoOpcion: suma('pagoOpcion'),
+excedente: suma('excedente'),
+totalA: suma('totalA'),
+totalB: suma('totalB'),
+ahorroA: suma('ahorroA'),
+ahorroB: suma('ahorroB'),
+};
+const acreditableMaximo = redondear(totales.I * (t - op));
+return {
+tasa: t,
+meses,
+totales,
+hayDatos: meses.some((m) => m.capturado),
+hayPagado,
+hayExcedente: meses.some((m) => m.excedente > 0),
+mesesCapturados: meses.filter((m) => m.capturado).length,
+equilibrio: {
+acreditableMaximo,
+pct: Math.round((t - op) * 100),
+holgura: redondear(acreditableMaximo - totales.A),
+},
+};
+}
+function alterno16(filas) {
+const copia = [];
+for (let i = 0; i < 12; i++) {
+const f = filas[i] || {};
+const R = numOrNull(f.R);
+copia.push({ I: numOrNull(f.I), A: numOrNull(f.A), R: R === null ? null : redondear(R * 2), P: null });
+}
+return cuadro(copia, PARAM.general);
+}
+function ejemplo(tasa) {
+const retenido = tasa === PARAM.general ? 10666.67 : 5333.33;
+const f = [
+{ I: 100000, A: 1000, R: 0, P: null },
+{ I: 200000, A: 5000, R: 0, P: null },
+{ I: 50000, A: 6000, R: 0, P: null },
+{ I: 100000, A: 1000, R: retenido, P: null },
+];
+for (let i = 4; i < 12; i++) f.push({ I: null, A: null, R: null, P: null });
+return f;
+}
+/* ---------- Lectura de celdas pegadas desde Excel ---------- */
+const NOMBRE_COL = { I: 'Ingresos', A: 'IVA acreditable', R: 'IVA retenido', P: 'IVA pagado' };
+function mapearEncabezado(celdas) {
+const mapa = { mes: -1, I: -1, A: -1, R: -1, P: -1 };
+const ignoradas = [];
+let reconocidas = 0;
+celdas.forEach((c, j) => {
+const n = NORM(c);
+if (!n) return;
+if (/\bisr\b/.test(n)) {
+ignoradas.push(c);
+return;
+}
+if (/^(periodo|mes)\b/.test(n)) mapa.mes = j;
+else if (/ingres/.test(n)) mapa.I = j;
+else if (/acredit/.test(n)) mapa.A = j;
+else if (/retenid/.test(n)) mapa.R = j;
+else if (/pagad/.test(n)) mapa.P = j;
+else {
+ignoradas.push(c);
+return;
+}
+reconocidas++;
+});
+return reconocidas ? { mapa, ignoradas } : null;
+}
+function fallo(errores, avisos) {
+return { ok: false, filas: filasVacias(), mesesLeidos: [], errores, avisos };
+}
+function leerPegado(texto) {
+const errores = [];
+const avisos = [];
+const filas = filasVacias();
+const mesesLeidos = [];
+const lineas = (texto === null || texto === undefined ? '' : String(texto))
+.split(/\r?\n/)
+.map((l) => l.split('\t').map((c) => c.trim()))
+.filter((f) => f.some((c) => c !== ''));
+if (!lineas.length) return fallo(['No hay datos que leer. Copie las celdas desde Excel y péguelas aquí.'], avisos);
+let encabezado = null;
+let inicio = 0;
+for (let i = 0; i < lineas.length; i++) {
+const e = mapearEncabezado(lineas[i]);
+if (e) {
+encabezado = e;
+inicio = i;
+break;
+}
+}
+if (encabezado) {
+for (let i = 0; i < inicio; i++) avisos.push('Se ignoró la fila ' + (i + 1) + ' «' + lineas[i].filter(Boolean).join(' ') + '» (antes del encabezado).');
+encabezado.ignoradas.forEach((c) => avisos.push('Se ignoró la columna «' + c + '»: no es IVA.'));
+}
+const mapa = encabezado ? encabezado.mapa : null;
+const conMes = encabezado
+? mapa.mes >= 0
+: lineas.some((f) => indiceMes(f.find((c) => c !== '')) >= 0);
+const vistos = new Set();
+let consecutivo = 0;
+let maxColumnas = 0;
+const registrar = (mes, crudos, numero) => {
+if (mes > 11) {
+errores.push('Hay más de 12 filas de datos (fila ' + numero + '). Pegue como máximo un renglón por mes.');
+return;
+}
+if (vistos.has(mes)) {
+errores.push('El mes de ' + MESES[mes] + ' aparece más de una vez (fila ' + numero + ').');
+return;
+}
+vistos.add(mes);
+const fila = { I: null, A: null, R: null, P: null };
+['I', 'A', 'R', 'P'].forEach((k) => {
+const r = parseImporte(crudos[k], { pegado: true });
+if (r.error) errores.push(MESES[mes] + ', columna ' + NOMBRE_COL[k] + ': ' + r.error);
+else {
+fila[k] = r.valor;
+if (r.redondeado) avisos.push(MESES[mes] + ', ' + NOMBRE_COL[k] + ': se redondeó a centavos.');
+}
+});
+filas[mes] = fila;
+mesesLeidos.push(mes);
+};
+for (let i = encabezado ? inicio + 1 : 0; i < lineas.length; i++) {
+const fila = lineas[i];
+const numero = i + 1;
+const primera = fila.find((c) => c !== '') || '';
+if (NORM(primera).indexOf('total') === 0) {
+avisos.push('Se ignoró la fila ' + numero + ' (Totales).');
+continue;
+}
+if (encabezado) {
+const celda = (j) => (j >= 0 && j < fila.length ? fila[j] : '');
+const crudos = { I: celda(mapa.I), A: celda(mapa.A), R: celda(mapa.R), P: celda(mapa.P) };
+const hayImporte = ['I', 'A', 'R', 'P'].some((k) => crudos[k] !== '');
+let mes;
+if (conMes) {
+const txt = celda(mapa.mes);
+if (txt === '') {
+if (hayImporte) errores.push('La fila ' + numero + ' tiene importes pero no dice el mes.');
+else avisos.push('Se ignoró la fila ' + numero + ' (sin mes ni importes).');
+continue;
+}
+mes = indiceMes(txt);
+if (mes < 0) {
+if (!hayImporte) avisos.push('Se ignoró la fila ' + numero + ' («' + txt + '» no es un mes).');
+else errores.push('No reconozco el mes «' + txt + '» en la fila ' + numero + '. Use el nombre del mes o su abreviatura (enero o ene).');
+continue;
+}
+} else {
+if (!hayImporte) {
+avisos.push('Se ignoró la fila ' + numero + ' (sin importes).');
+continue;
+}
+mes = consecutivo++;
+}
+registrar(mes, crudos, numero);
+} else {
+const celdas = fila.slice();
+while (celdas.length && celdas[celdas.length - 1] === '') celdas.pop();
+const noVacias = celdas.filter((c) => c !== '');
+if (noVacias.length === 1 && indiceMes(noVacias[0]) < 0 && /[a-zA-Zá-úñÁ-ÚÑ]/.test(noVacias[0])) {
+avisos.push('Se ignoró la fila ' + numero + ' («' + noVacias[0] + '»).');
+continue;
+}
+let mes;
+let valores;
+if (conMes) {
+const j = celdas.findIndex((c) => c !== '');
+mes = indiceMes(celdas[j]);
+if (mes < 0) {
+errores.push('No reconozco el mes «' + celdas[j] + '» en la fila ' + numero + '.');
+continue;
+}
+valores = celdas.slice(j + 1);
+} else {
+mes = consecutivo++;
+valores = celdas;
+}
+maxColumnas = Math.max(maxColumnas, valores.length);
+const crudos = { I: valores[0] || '', A: valores[1] || '', R: valores[2] || '', P: valores[3] || '' };
+registrar(mes, crudos, numero);
+}
+}
+if (!encabezado && maxColumnas >= 5) {
+errores.push('Pegó 5 o más columnas de importes sin encabezado. Copie también la fila de encabezado (Periodo, Ingresos, IVA acreditable, IVA retenido, IVA pagado).');
+}
+if (errores.length) return fallo(errores, avisos);
+if (!mesesLeidos.length) return fallo(['No encontré filas con meses o importes para leer.'], avisos);
+if (!encabezado) avisos.push('Sin encabezado: las columnas se leyeron en el orden Ingresos, IVA acreditable, IVA retenido, IVA pagado.');
+mesesLeidos.sort((a, b) => a - b);
+return { ok: true, filas, mesesLeidos, errores: [], avisos };
+}
+/* ---------- Casos originales: port de iva7.ts ---------- */
+const sal = (x) => Object.assign({}, x);
+const ESTATUS = {
+tipo: 'estatus',
+texto: 'La LIF 2027 está publicada en el DOF el 13-nov-2026 y entra en vigor el 1-ene-2027: la opción todavía no obliga. Solo aplica en 2027.',
+};
+const BASE_SIN_IVA = {
+tipo: 'interpretacion_razonable',
+texto: 'Ventas y compras se capturan sin IVA: interpretación razonable de la LIVA (art. 1o.), que no considera al IVA parte de esos valores.',
+};
+const EXCEDENTE = {
+tipo: 'ley_no_precisa',
+texto: 'La ley no dice si el excedente retenido se recupera o se pierde. Se muestran dos escenarios (si el excedente se recupera y si el excedente se pierde) sin resolver la duda; no se ofrece certeza.',
+};
+const RETENCION_MENOR = {
+tipo: 'interpretacion_razonable',
+texto: 'Con retención menor al 7%, lo retenido se resta por completo y no hay excedente.',
+};
+const zonaDe = (pct, umbralB, umbralA) =>
+pct < umbralB ? 'Conviene en ambos escenarios' : pct < umbralA ? 'Solo si el excedente se recupera' : 'No conviene en ningún escenario';
+function exigirVentas(ventas) {
+if (!(ventas > 0)) throw new Error('Capture las ventas del mes: sin ventas no hay compras como porcentaje de ellas.');
+}
+function calcularComparativo(d) {
+exigirVentas(d.ventas);
+const t = PARAM.general;
+const e = PARAM.opcion;
+const ret = PARAM.retencion;
+const cien = 100;
+const pasos = [];
+const salidas = {};
+const etiquetas = {};
+const salvedades = [sal(ESTATUS), sal(BASE_SIN_IVA)];
+const trasladado = redondear(d.ventas * t);
+const acreditable = redondear(d.compras_gravadas * t);
+const cargoNormal = redondear(trasladado - acreditable);
+const comprasPct = redondear((d.compras_gravadas / d.ventas) * cien);
+const equilibrioA = redondear(((t - e) / t) * cien);
+const fundTasa = ['liva_vigente.1o.tasa_general', 'lif2027.25.XVIII.tasa_opcion'];
+pasos.push({ concepto: 'IVA trasladado', formula: d.ventas + ' × 16%', valor: trasladado, fundamento: ['liva_vigente.1o.tasa_general'] });
+pasos.push({ concepto: 'IVA acreditable, régimen normal', formula: d.compras_gravadas + ' × 16%', valor: acreditable, fundamento: ['liva_vigente.1o.tasa_general'] });
+pasos.push({ concepto: 'IVA a cargo, régimen normal (total al fisco)', formula: trasladado + ' − ' + acreditable, valor: cargoNormal, fundamento: fundTasa });
+pasos.push({ concepto: 'Compras como % de las ventas', formula: d.compras_gravadas + ' / ' + d.ventas, valor: comprasPct, fundamento: [] });
+salidas.trasladado = trasladado;
+salidas.acreditable = acreditable;
+salidas.iva_cargo_normal = cargoNormal;
+salidas.compras_pct_ventas = comprasPct;
+const comprasDe = (pct) => redondear((d.ventas * pct) / cien);
+const cargoCon = (compras) => redondear(trasladado - redondear(compras * t));
+if (d.retencion === 'ninguna') {
+const pagoOpcion = redondear(d.ventas * e);
+const efectoMensual = redondear(cargoNormal - pagoOpcion);
+const efectoAnual = redondear(efectoMensual * 12);
+const diferencia = redondear(trasladado - pagoOpcion);
+const tasaOpcion = Number((e * cien).toFixed(2));
+pasos.push({ concepto: 'Pago con la opción (sin acreditamiento)', formula: d.ventas + ' × ' + tasaOpcion + '%', valor: pagoOpcion, fundamento: ['lif2027.25.XVIII.tasa_opcion', 'lif2027.25.XVIII.sin_acreditamiento'] });
+pasos.push({ concepto: 'Efecto mensual de la opción (positivo = ahorra)', formula: cargoNormal + ' − ' + pagoOpcion, valor: efectoMensual, fundamento: fundTasa });
+pasos.push({ concepto: 'Efecto anual (× 12)', formula: efectoMensual + ' × 12', valor: efectoAnual, fundamento: [] });
+pasos.push({ concepto: 'Diferencia no acumulable para ISR', formula: trasladado + ' − ' + pagoOpcion, valor: diferencia, fundamento: ['lif2027.25.XVIII.diferencia_no_ingreso'] });
+salidas.pago_opcion = pagoOpcion;
+salidas.efecto_mensual = efectoMensual;
+salidas.efecto_anual = efectoAnual;
+salidas.efecto_mensual_texto = efectoEnPalabras(efectoMensual, 'al mes');
+salidas.efecto_anual_texto = efectoEnPalabras(efectoAnual, 'al año');
+salidas.diferencia_no_acumulable = diferencia;
+salidas.equilibrio_pct = equilibrioA;
+pasos.push({ concepto: 'Punto de equilibrio de compras (c*)', formula: '(' + t + ' − ' + e + ') / ' + t, valor: equilibrioA, fundamento: fundTasa });
+etiquetas.trasladado = 'IVA que cobra a sus clientes';
+etiquetas.acreditable = 'IVA de sus compras que puede acreditar';
+etiquetas.iva_cargo_normal = 'IVA a pagar, régimen normal';
+etiquetas.compras_pct_ventas = 'Compras como % de las ventas';
+etiquetas.pago_opcion = 'IVA a pagar con la opción del ' + tasaOpcion + '%';
+etiquetas.efecto_mensual = 'Ahorro mensual con la opción (si es negativo, cuesta más)';
+etiquetas.efecto_anual = 'Ahorro anual con la opción (si es negativo, cuesta más)';
+etiquetas.diferencia_no_acumulable = 'Diferencia que no se acumula para el ISR';
+etiquetas.efecto_mensual_texto = 'Efecto mensual, en palabras';
+etiquetas.efecto_anual_texto = 'Efecto anual, en palabras';
+etiquetas.equilibrio_pct = 'Compras de equilibrio, como % de las ventas';
+const fila = (etiqueta, compras) => {
+const cargo = cargoCon(compras);
+const mensual = redondear(cargo - pagoOpcion);
+return {
+etiqueta,
+valores: [cargo, pagoOpcion, efectoEnPalabras(mensual, 'al mes'), efectoEnPalabras(redondear(mensual * 12), 'al año')],
+};
+};
+const filas = [
+fila('Sus datos: ' + comprasPct + '% de las ventas', d.compras_gravadas),
+...(d.nivel_bajo_pct === undefined ? [] : [fila(d.nivel_bajo_pct + '% de las ventas', comprasDe(d.nivel_bajo_pct))]),
+fila(equilibrioA + '% de las ventas (equilibrio)', comprasDe(equilibrioA)),
+...(d.nivel_alto_pct === undefined ? [] : [fila(d.nivel_alto_pct + '% de las ventas', comprasDe(d.nivel_alto_pct))]),
+];
+const comparativo = {
+titulo: 'Régimen normal frente a la opción del 7%',
+columnas: ['Compras (% de las ventas)', 'IVA a cargo, régimen normal', 'Pago con la opción', 'Efecto mensual de la opción', 'Efecto anual (× 12)'],
+filas,
+conclusiones: [
+efectoMensual === 0
+? 'Con sus datos (compras de ' + comprasPct + '% de las ventas), la opción no cambia lo que paga.'
+: 'Con sus datos (compras de ' + comprasPct + '% de las ventas), la opción ' + frase(efectoMensual, 'al mes') + ' (' + frase(efectoAnual, 'al año') + ').',
+comprasPct < equilibrioA
+? 'Sus compras (' + comprasPct + '% de las ventas) están por debajo del punto de equilibrio de ' + equilibrioA + '%: la opción conviene.'
+: comprasPct === equilibrioA
+? 'Sus compras (' + comprasPct + '% de las ventas) son iguales al punto de equilibrio de ' + equilibrioA + '%: la opción no cambia lo que paga.'
+: 'Sus compras (' + comprasPct + '% de las ventas) superan el punto de equilibrio de ' + equilibrioA + '%: la opción no conviene.',
+'La opción conviene si las compras son menores al ' + equilibrioA + '% de las ventas, mientras no cambien las tasas.',
+'La diferencia de $' + miles(diferencia) + ' es igual en todos los niveles de compra; lo que cambia es el acreditamiento perdido.',
+],
+};
+return { pasos, salidas, salvedades, etiquetas, comparativo };
+}
+const retenido = redondear(trasladado * ret);
+const directo = redondear(cargoNormal - retenido);
+const opcionA = redondear(d.ventas * e);
+const opcionB = redondear(Math.max(opcionA, retenido));
+const excedenteFirmado = redondear(opcionA - retenido);
+const excedenteMonto = redondear(retenido - opcionA);
+const efectoA = redondear(cargoNormal - opcionA);
+const efectoB = redondear(cargoNormal - opcionB);
+const equilibrioB = redondear((1 - ret) * cien);
+const fundRet = ['rliva_vigente.3.I.retencion_dos_tercios', 'lif2027.25.XVIII.retenciones'];
+const tasaOpcion = Number((e * cien).toFixed(2));
+pasos.push({ concepto: 'IVA retenido por clientes', formula: trasladado + ' × 2/3', valor: retenido, fundamento: fundRet });
+pasos.push({ concepto: 'De ello, pago directo (negativo = saldo a favor)', formula: cargoNormal + ' − ' + retenido, valor: directo, fundamento: fundRet });
+pasos.push({ concepto: 'Opción, si el excedente se recupera', formula: d.ventas + ' × ' + tasaOpcion + '%', valor: opcionA, fundamento: ['lif2027.25.XVIII.tasa_opcion'] });
+pasos.push({ concepto: 'Opción, si el excedente se pierde', formula: 'máximo entre ' + opcionA + ' y ' + retenido, valor: opcionB, fundamento: fundRet.concat(['lif2027.25.XVIII.tasa_opcion']) });
+pasos.push({ concepto: 'Opción menos lo retenido (negativo = lo retenido excede al 7%)', formula: opcionA + ' − ' + retenido, valor: excedenteFirmado, fundamento: fundRet });
+pasos.push({ concepto: 'Lo retenido que excede al 7%', formula: retenido + ' − ' + opcionA, valor: excedenteMonto, fundamento: fundRet });
+pasos.push({ concepto: 'Efecto si el excedente se recupera (positivo = ahorra)', formula: cargoNormal + ' − ' + opcionA, valor: efectoA, fundamento: fundTasa });
+pasos.push({ concepto: 'Efecto si el excedente se pierde (positivo = ahorra)', formula: cargoNormal + ' − ' + opcionB, valor: efectoB, fundamento: fundTasa });
+pasos.push({ concepto: 'Punto de equilibrio, si el excedente se recupera', formula: '(' + t + ' − ' + e + ') / ' + t, valor: equilibrioA, fundamento: fundTasa });
+pasos.push({ concepto: 'Punto de equilibrio, si el excedente se pierde', formula: '1 − 2/3', valor: equilibrioB, fundamento: ['rliva_vigente.3.I.retencion_dos_tercios'] });
+salidas.retenido = retenido;
+salidas.directo_normal = directo;
+salidas.opcion_A = opcionA;
+salidas.efecto_A = efectoA;
+salidas.opcion_B = opcionB;
+salidas.efecto_B = efectoB;
+salidas.excedente_retenido = excedenteMonto;
+salidas.opcion_menos_retenido = excedenteFirmado;
+salidas.equilibrio_pct_A = equilibrioA;
+salidas.equilibrio_pct_B = equilibrioB;
+if (d.escenario_excedente) {
+salidas.escenario_excedente = d.escenario_excedente;
+salidas.pago_opcion = d.escenario_excedente === 'A' ? opcionA : opcionB;
+}
+const comprasZona = redondear((d.compras_gravadas / d.ventas) * cien);
+salidas.zona_decision = zonaDe(comprasZona, equilibrioB, equilibrioA);
+etiquetas.opcion_A = 'Pago con la opción si el excedente se recupera';
+etiquetas.opcion_B = 'Pago con la opción si el excedente se pierde';
+etiquetas.efecto_A = 'Ahorro con la opción si el excedente se recupera (si es negativo, cuesta más)';
+etiquetas.efecto_B = 'Ahorro con la opción si el excedente se pierde (si es negativo, cuesta más)';
+etiquetas.excedente_retenido = 'Lo retenido que excede al 7%';
+etiquetas.opcion_menos_retenido = 'Pago con la opción menos lo retenido (si es negativo, lo retenido supera al 7%)';
+etiquetas.equilibrio_pct_A = 'Compras de equilibrio, como % de las ventas, si el excedente se recupera';
+etiquetas.equilibrio_pct_B = 'Compras de equilibrio, como % de las ventas, si el excedente se pierde';
+etiquetas.zona_decision = 'Zona de decisión con sus compras';
+etiquetas.trasladado = 'IVA que cobra a sus clientes';
+etiquetas.acreditable = 'IVA de sus compras que puede acreditar';
+etiquetas.iva_cargo_normal = 'IVA total al fisco, régimen normal';
+etiquetas.compras_pct_ventas = 'Compras como % de las ventas';
+etiquetas.retenido = 'IVA que sus clientes le retienen';
+etiquetas.directo_normal = 'IVA que paga directo, régimen normal (si es negativo, tiene saldo a favor)';
+etiquetas.pago_opcion = d.escenario_excedente === 'B' ? 'Pago con la opción si el excedente se pierde' : 'Pago con la opción si el excedente se recupera';
+const fila = (etiqueta, compras) => {
+const pct = redondear((compras / d.ventas) * cien);
+const cargo = cargoCon(compras);
+return {
+etiqueta,
+valores: [
+cargo,
+opcionA,
+opcionB,
+efectoEnPalabras(redondear(cargo - opcionA), ''),
+efectoEnPalabras(redondear(cargo - opcionB), ''),
+zonaDe(pct, equilibrioB, equilibrioA),
+],
+};
+};
+const filas = [
+fila('Sus datos: ' + comprasPct + '% de las ventas', d.compras_gravadas),
+...(d.nivel_bajo_pct === undefined ? [] : [fila(d.nivel_bajo_pct + '% de las ventas', comprasDe(d.nivel_bajo_pct))]),
+...(d.nivel_alto_pct === undefined ? [] : [fila(d.nivel_alto_pct + '% de las ventas', comprasDe(d.nivel_alto_pct))]),
+];
+const lineaZona =
+comprasPct < equilibrioB
+? 'Con sus datos (compras de ' + comprasPct + '% de las ventas), la opción conviene en ambos escenarios.'
+: comprasPct < equilibrioA
+? 'Con sus datos (compras de ' + comprasPct + '% de las ventas), la opción solo conviene si el excedente se recupera. Entre ' + equilibrioB + '% y ' + equilibrioA + '%, depende de si el excedente se recupera: documente ambos escenarios y decida con el cliente, sin ofrecer certeza.'
+: 'Con sus datos (compras de ' + comprasPct + '% de las ventas), la opción no conviene en ningún escenario.';
+const comparativo = {
+titulo: 'Régimen normal frente a la opción del 7%, con lo retenido',
+columnas: [
+'Compras (% de las ventas)',
+'IVA total al fisco, régimen normal',
+'Opción si el excedente se recupera',
+'Opción si el excedente se pierde',
+'Efecto si el excedente se recupera',
+'Efecto si el excedente se pierde',
+'Zona de decisión',
+],
+filas,
+conclusiones: [
+lineaZona,
+'Si el excedente se recupera, la opción ' + (efectoA === 0 ? 'no cambia lo que paga' : frase(efectoA, '')) + '; si el excedente se pierde, la opción ' + (efectoB === 0 ? 'no cambia lo que paga' : frase(efectoB, '')) + '.',
+excedenteMonto > 0
+? 'Lo retenido excede al 7% en $' + miles(excedenteMonto) + '. La ley no dice si ese excedente se recupera o se pierde: no lo trate como resultado seguro.'
+: 'Lo retenido no llega al 7% de las ventas: los dos escenarios pagan lo mismo.',
+'Las tres zonas, según sus compras: menos de ' + equilibrioB + '% de las ventas, conviene en ambos escenarios; de ' + equilibrioB + '% a menos de ' + equilibrioA + '%, solo si el excedente se recupera (documéntelo con el cliente, sin ofrecer certeza); ' + equilibrioA + '% o más, en ningún escenario.',
+],
+condiciones: { sin_retencion_ni_saldos: { aplica: false } },
+};
+if (excedenteMonto < 0) salvedades.push(sal(RETENCION_MENOR));
+salvedades.push(sal(EXCEDENTE));
+return { pasos, salidas, salvedades, etiquetas, comparativo };
+}
+/* ---------- Árbol de decisión: port de calcularArbol ---------- */
+const MESES_MIN = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const RUTA_TEXTO = {
+no_aplica: 'No aplica: solo quien tribute en RESICO, persona física o sociedad, podrá elegir la opción en 2027.',
+regimen_normal_recomendado: 'Régimen normal, hasta que la RMF aclare la opción (riesgo operativo por actos a tasa 0%).',
+'4.1': 'Caso 4.1: no le retienen IVA. Compare el régimen normal con la opción del 7% sobre sus ventas.',
+'4.2': 'Caso 4.2: le retienen IVA. Revise el excedente retenido antes de decidir.',
+};
+function calcularArbol(entrada) {
+const d = Object.assign({}, entrada, { regimen: entrada.regimen || null });
+const pasos = [];
+const salidas = {};
+const salvedades = [sal(ESTATUS)];
+const etiquetas = {
+ruta: 'Ruta de cálculo (clave)',
+ruta_texto: 'Ruta de cálculo',
+mes_salida_opcion: 'Mes en que deja la opción',
+mes_rebasa_tope: 'Mes en que rebasa el tope',
+tope_aplicable: 'Tope aplicable',
+};
+const ruta = (codigo) => {
+salidas.ruta = codigo;
+salidas.ruta_texto = RUTA_TEXTO[codigo];
+};
+const enResico = d.regimen !== 'otro';
+pasos.push({ concepto: '¿Tributa en RESICO?', formula: enResico ? 'Sí' : 'No', valor: enResico, fundamento: ['lif2027.25.XVIII.sujetos'] });
+if (!enResico) {
+ruta('no_aplica');
+return { pasos, salidas, salvedades, etiquetas };
+}
+pasos.push({ concepto: '¿Tiene actos a tasa 0%?', formula: d.actos_tasa_cero ? 'Sí' : 'No', valor: d.actos_tasa_cero, fundamento: ['liva_vigente.2oA.ultimo_parrafo_tasa0'] });
+if (d.actos_tasa_cero) {
+ruta('regimen_normal_recomendado');
+salvedades.push({
+tipo: 'riesgo_operativo',
+texto: 'Los actos a tasa 0% producen los mismos efectos legales que los gravados: la opción pagaría el 7% sobre ventas sin IVA trasladado y perdería el acreditamiento. Recomendación: régimen normal hasta la RMF (riesgo operativo).',
+});
+return { pasos, salidas, salvedades, etiquetas };
+}
+pasos.push({ concepto: '¿Tiene actos exentos?', formula: d.actos_exentos ? 'Sí: la opción no quita ni da' : 'No', valor: d.actos_exentos, fundamento: [] });
+pasos.push({ concepto: '¿Tiene saldos a favor previos?', formula: d.saldos_a_favor_previos ? 'Sí' : 'No', valor: d.saldos_a_favor_previos, fundamento: ['lif2027.25.XVIII.sin_acreditamiento'] });
+if (d.saldos_a_favor_previos) {
+salvedades.push({
+tipo: 'riesgo_operativo',
+texto: 'Con la opción, acreditar saldos a favor previos choca con la prohibición de «acreditamiento alguno». Valore pedir la devolución antes de optar.',
+});
+}
+if (d.mes_en_que_rebasa_tope) {
+const mes = d.mes_en_que_rebasa_tope;
+if (!Number.isInteger(mes) || mes < 1 || mes > 12) throw new Error('Mes fuera de rango: ' + mes);
+pasos.push({ concepto: 'Importaciones rebasan el tope del ejercicio en', formula: MESES_MIN[mes - 1], valor: mes, fundamento: ['lif2027.25.XVIII.importaciones_tope_referencia'] });
+salidas.mes_rebasa_tope = MESES_MIN[mes - 1];
+salvedades.push({
+tipo: 'interpretacion_razonable',
+texto: 'La ley dice que la opción «no podrá variarse durante el ejercicio»: que no pueda retomarla en el mismo año es interpretación razonable, no lo dice expresamente.',
+});
+if (d.regimen === null) {
+salidas.tope_aplicable = 'no se puede determinar el tope sin el régimen';
+} else {
+const tope = d.regimen === 'resico_pf' ? PARAM.topePF : PARAM.topePM;
+const salida = mes < 12 ? MESES_MIN[mes] : 'no sale en 2027';
+salidas.tope_aplicable = tope;
+salidas.mes_salida_opcion = salida;
+pasos.push({
+concepto: 'Mes en que deja la opción',
+formula: 'Mes inmediato siguiente',
+valor: salida,
+fundamento: ['lif2027.25.XVIII.importaciones_salida_opcion', d.regimen === 'resico_pf' ? 'lisr.113E.tope_pf' : 'lisr.206.tope_pm'],
+});
+salvedades.push({
+tipo: 'estatus',
+texto: 'El tope es el de la reforma publicada en el DOF el 13-nov-2026 (en vigor el 1-ene-2027); el texto vigente de la LISR fija un tope menor.',
+});
+}
+}
+const codigo = d.le_retienen ? '4.2' : '4.1';
+pasos.push({ concepto: 'Ruta de cálculo', formula: d.le_retienen ? 'Le retienen IVA' : 'No le retienen IVA', valor: codigo, fundamento: ['rliva_vigente.3.I.retencion_dos_tercios'] });
+ruta(codigo);
+return { pasos, salidas, salvedades, etiquetas };
+}
+function calcular(nombreMotor, datos) {
+if (nombreMotor === 'iva7_comparativo') return calcularComparativo(datos);
+if (nombreMotor === 'iva7_arbol') return calcularArbol(datos);
+throw new Error('Motor desconocido: ' + nombreMotor);
+}
+/* ---------- Excel (.xlsx): ZIP sin compresión con las partes XML mínimas (mismo código que el generador de aguinaldo) ---------- */
+function unir(trozos) {
+const largo = trozos.reduce((n, x) => n + x.length, 0);
+const salida = new Uint8Array(largo);
+let pos = 0;
+trozos.forEach((x) => {
+salida.set(x, pos);
+pos += x.length;
+});
+return salida;
+}
+function crc32(datos) {
+const tablaCrc = [];
+let n, k, c;
+for (n = 0; n < 256; n++) {
+c = n;
+for (k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1;
+tablaCrc[n] = c >>> 0;
+}
+c = 0xFFFFFFFF;
+for (n = 0; n < datos.length; n++) c = tablaCrc[(c ^ datos[n]) & 255] ^ (c >>> 8);
+return (c ^ 0xFFFFFFFF) >>> 0;
+}
+function zip(partes) {
+const codificador = new TextEncoder();
+const locales = [];
+const central = [];
+let pos = 0;
+const u16 = (v) => [v & 255, (v >>> 8) & 255];
+const u32 = (v) => [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255];
+partes.forEach((p) => {
+const nombre = codificador.encode(p[0]);
+const datos = codificador.encode(p[1]);
+const comun = [].concat(u16(20), u16(0), u16(0), u16(0), u16(0x21), u32(crc32(datos)), u32(datos.length), u32(datos.length), u16(nombre.length), u16(0));
+const cabecera = new Uint8Array([].concat(u32(0x04034b50), comun));
+locales.push(cabecera, nombre, datos);
+central.push(new Uint8Array([].concat(u32(0x02014b50), u16(20), comun, u16(0), u16(0), u16(0), u32(0), u32(pos))), nombre);
+pos += cabecera.length + nombre.length + datos.length;
+});
+const tamCentral = central.reduce((n, x) => n + x.length, 0);
+const fin = new Uint8Array([].concat(u32(0x06054b50), u16(0), u16(0), u16(partes.length), u16(partes.length), u32(tamCentral), u32(pos), u16(0)));
+return unir(locales.concat(central, [fin]));
+}
+function xml(s) {
+return String(s)
+.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '')
+.replace(/&/g, '&amp;')
+.replace(/</g, '&lt;')
+.replace(/>/g, '&gt;')
+.replace(/"/g, '&quot;');
+}
+const AVISO_8 = 'El estímulo del 8% concluye el 31 de diciembre de 2026. Al 26 de diciembre de 2026 no se localizó una prórroga en el Diario Oficial de la Federación. Antes de decidir, confirme si se publicó.';
+const NOTAS_PF_PM = {
+pf: [],
+pm: [
+'Persona moral: la liberación de contabilidad de la fracción XVIII no aplica a las personas morales.',
+'IVA no acreditable en ISR: la ley no precisa si es deducible para la persona moral.',
+],
+};
+function xlsx(filas, tasa, opciones) {
+const t = tasa === undefined ? PARAM.general : tasa;
+const persona = opciones && opciones.persona === 'pm' ? 'pm' : 'pf';
+const ejemploDatos = !!(opciones && opciones.ejemplo);
+const c = cuadro(filas, t);
+const T = c.totales;
+const ns = 'http://schemas.openxmlformats.org/';
+const cab = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+const rel = ns + 'officeDocument/2006/relationships';
+const tipo = 'application/vnd.openxmlformats-officedocument.spreadsheetml.';
+const txt = (r, s, estilo) => '<c r="' + r + '" s="' + estilo + '" t="inlineStr"><is><t xml:space="preserve">' + xml(s) + '</t></is></c>';
+const cnum = (r, v, estilo) => (v === null || v === undefined ? '' : '<c r="' + r + '" s="' + estilo + '"><v>' + v + '</v></c>');
+const fx = (r, f, v, estilo) =>
+typeof v === 'string'
+? '<c r="' + r + '" s="' + estilo + '" t="str"><f>' + xml(f) + '</f><v>' + xml(v) + '</v></c>'
+: '<c r="' + r + '" s="' + estilo + '"><f>' + xml(f) + '</f><v>' + v + '</v></c>';
+const fila = (n, celdas, ht) => '<row r="' + n + '"' + (ht ? ' ht="' + ht + '" customHeight="1"' : '') + '>' + celdas.join('') + '</row>';
+const serialCorte = Date.UTC(2026, 11, 26) / 864e5 + 25569;
+const filasXml = [];
+filasXml.push(fila(1, [txt('A1', 'IVA al 7% en RESICO 2027: cuadro mensual' + (ejemploDatos ? ' (datos hipotéticos)' : ''), 6)]));
+const idCeldas = (n, etiqueta, valor) => (valor ? [txt('D' + n, etiqueta, 6), txt('E' + n, valor, 2)] : []);
+filasXml.push(fila(2, [txt('A2', 'Persona', 6), txt('B2', persona === 'pm' ? 'Persona moral' : 'Persona física', 2)].concat(idCeldas(2, 'Nombre', opciones && opciones.nombre))));
+filasXml.push(fila(3, [txt('A3', 'Tasa del IVA del cuadro', 6), cnum('B3', t, 7)].concat(idCeldas(3, 'RFC', opciones && opciones.rfc))));
+filasXml.push(fila(4, [txt('A4', 'Tasa de la opción', 6), cnum('B4', PARAM.opcion, 7)].concat(idCeldas(4, 'Fecha', opciones && opciones.fecha))));
+filasXml.push(fila(5, [txt('A5', 'Fecha de corte', 6), cnum('B5', serialCorte, 4), txt('D5', 'Marca', 6), txt('E5', 'DSouza Consultores Fiscales', 2)]));
+const encabezados = ['Mes', 'Ingresos', 'IVA acreditable', 'IVA retenido', 'IVA a cargo régimen normal', 'IVA pagado', 'Diferencia', 'IVA con la opción 7%', 'Ahorro/costo (a)', 'Ahorro/costo (b)', 'Saldo a favor', 'Excedente retenido'];
+filasXml.push(fila(7, encabezados.map((h, i) => txt(String.fromCharCode(65 + i) + '7', h, 1)), 32));
+for (let i = 0; i < 12; i++) {
+const n = 8 + i;
+const m = c.meses[i];
+const causado = 'ROUND(B' + n + '*$B$3,2)';
+filasXml.push(
+fila(n, [
+txt('A' + n, MESES[i], 2),
+cnum('B' + n, m.I, 3),
+cnum('C' + n, m.A, 3),
+cnum('D' + n, m.R, 3),
+fx('E' + n, 'ROUND(MAX(0,' + causado + '-C' + n + '-D' + n + '),2)', m.aCargo, 3),
+cnum('F' + n, m.P, 3),
+m.P === null
+? fx('G' + n, 'IF(F' + n + '="","",ROUND(F' + n + '-E' + n + ',2))', '', 3)
+: fx('G' + n, 'ROUND(F' + n + '-E' + n + ',2)', m.diferencia, 3),
+fx('H' + n, 'ROUND(B' + n + '*$B$4,2)', m.opcion, 3),
+fx('I' + n, 'ROUND(' + causado + '-C' + n + '-H' + n + ',2)', m.ahorroA, 3),
+fx('J' + n, 'ROUND(' + causado + '-C' + n + '-MAX(H' + n + ',D' + n + '),2)', m.ahorroB, 3),
+fx('K' + n, 'ROUND(MAX(0,C' + n + '+D' + n + '-' + causado + '),2)', m.saldoFavor, 3),
+fx('L' + n, 'ROUND(MAX(0,D' + n + '-H' + n + '),2)', m.excedente, 3),
+])
+);
+}
+const tot = (col, v) => fx(col + '20', 'SUM(' + col + '8:' + col + '19)', v === null || v === undefined ? 0 : v, 5);
+filasXml.push(
+fila(20, [
+txt('A20', 'TOTALES', 6),
+tot('B', T.I),
+tot('C', T.A),
+tot('D', T.R),
+tot('E', T.aCargo),
+tot('F', T.P),
+tot('G', T.diferencia),
+tot('H', T.opcion),
+tot('I', T.ahorroA),
+tot('J', T.ahorroB),
+tot('K', T.saldoFavor),
+tot('L', T.excedente),
+])
+);
+let fr = 22;
+const renglon = (texto, estilo) => {
+filasXml.push(fila(fr, [txt('A' + fr, texto, estilo)]));
+fr++;
+};
+const bloques = t === PARAM.frontera
+? [['Si el estímulo del 8% se prorroga a 2027', c], ['Si en 2027 le corresponde el 16%', alterno16(filas)]]
+: [['Con IVA al 16%', c]];
+const veredictoXlsx = (a, b) => (a > 0 && b > 0 ? 'Conviene la opción del 7%' : a < 0 && b < 0 ? 'Conviene seguir en el régimen normal' : a === 0 && b === 0 ? 'Da lo mismo' : 'Depende del excedente retenido');
+filasXml.push(fila(fr, [
+txt('A' + fr, 'Resultado: ahorro (positivo) o costo (negativo) de la opción', 6),
+txt('I' + fr, '(a) se recupera', 1), txt('J' + fr, '(b) se pierde', 1), txt('K' + fr, 'Conclusión', 1), txt('L' + fr, '', 1),
+]));
+fr++;
+const RET16 = 'ROUND(D8:D19*0.16/$B$3,2)';
+const NOR16 = 'ROUND(B8:B19*0.16,2)-C8:C19';
+const formulas = [
+['I20', 'J20'],
+['SUMPRODUCT(' + NOR16 + '-H8:H19)', 'SUMPRODUCT(' + NOR16 + '-(H8:H19+' + RET16 + '+ABS(H8:H19-' + RET16 + '))/2)'],
+];
+bloques.forEach((bq, k) => {
+const TT = bq[1].totales;
+const etiqueta = k === 0 ? fx('A' + fr, 'IF(ROUND($B$3,4)=' + t + ',"' + bq[0] + '","Con la tasa de la celda B3")', bq[0], 6) : txt('A' + fr, bq[0], 6);
+const cI = 'I' + fr;
+const cJ = 'J' + fr;
+filasXml.push(fila(fr, [
+etiqueta,
+fx(cI, 'ROUND(' + formulas[k][0] + ',2)', TT.ahorroA, 5),
+fx(cJ, 'ROUND(' + formulas[k][1] + ',2)', TT.ahorroB, 5),
+fx('K' + fr, 'IF(AND(' + cI + '>0,' + cJ + '>0),"Conviene la opción del 7%",IF(AND(' + cI + '<0,' + cJ + '<0),"Conviene seguir en el régimen normal",IF(AND(' + cI + '=0,' + cJ + '=0),"Da lo mismo","Depende del excedente retenido")))', veredictoXlsx(TT.ahorroA, TT.ahorroB), 6),
+]));
+fr++;
+});
+if (t === PARAM.frontera) renglon(AVISO_8, 6);
+renglon('(a) y (b): si los clientes retienen más del 7%, la ley no dice si ese excedente se recupera o se pierde.', 2);
+renglon('Suma solo los meses capturados; no se proyecta a 12.', 2);
+renglon('Supone que 2027 será similar a los datos capturados.', 2);
+if (t === PARAM.frontera) {
+renglon('Supuesto del resultado al 16%: lo retenido se duplica en proporción al IVA trasladado y el acreditable no cambia. Si sus proveedores también facturan al 8%, su IVA subiría y el ahorro sería menor.', 2);
+}
+const anchos = [26, 16, 16, 16, 18, 16, 16, 18, 18, 18, 16, 16];
+const hoja1 =
+cab +
+'<worksheet xmlns="' + ns + 'spreadsheetml/2006/main">' +
+'<sheetViews><sheetView workbookViewId="0"><pane ySplit="7" topLeftCell="A8" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>' +
+'<sheetFormatPr defaultRowHeight="15"/>' +
+'<cols>' + anchos.map((w, i) => '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>').join('') + '</cols>' +
+'<sheetData>' + filasXml.join('') + '</sheetData>' +
+'<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/>' +
+'</worksheet>';
+const notas = [
+'Notas',
+'La LIF 2027 se publicó en el DOF el 13-11-2026 y está en vigor a partir del 01-01-2027. La opción solo aplica en 2027.',
+'Ventas y compras se capturan sin IVA: interpretación razonable de la LIVA (art. 1o.), que no considera al IVA parte de esos valores.',
+'El cuadro compara mes a mes y no aplica saldos a favor de meses anteriores: si lo pagado no cuadra, revise esa causa.',
+'La ley no dice si el excedente retenido se recupera o se pierde. Por eso se muestran dos escenarios, (a) y (b), sin resolver la duda; no se ofrece certeza.',
+'Con la opción, acreditar saldos a favor previos choca con la prohibición de «acreditamiento alguno». Valore pedir la devolución antes de optar.',
+].concat(NOTAS_PF_PM[persona]);
+if (t === PARAM.frontera) notas.push('El estímulo de la región fronteriza (tasa del 8%) tiene vigencia hasta el 31-12-2026.');
+notas.push('Fundamento');
+notas.push('Ley de Ingresos de la Federación para 2027, art. 25, fracción XVIII (DOF 13-11-2026, en vigor a partir del 01-01-2027).');
+notas.push('Ley del Impuesto al Valor Agregado, art. 1o. (tasa general; última reforma DOF 12-11-2021).');
+notas.push('Reglamento de la Ley del Impuesto al Valor Agregado, art. 3, fracción I (retención de dos terceras partes; última reforma DOF 25-09-2014).');
+notas.push('Ley del Impuesto sobre la Renta, arts. 113-E y 206 (topes de ingresos; reforma DOF 13-11-2026, en vigor a partir del 01-01-2027).');
+if (t === PARAM.frontera) notas.push('Decretos de estímulos fiscales de la región fronteriza norte (DOF 31-12-2018) y sur (DOF 30-12-2020), vigentes hasta el 31-12-2026 (DOF 31-12-2025).');
+const filasNotas = notas.map((l, k) => fila(k + 1, [txt('A' + (k + 1), l, k === 0 || l === 'Fundamento' ? 6 : 8)]));
+const hoja2 =
+cab +
+'<worksheet xmlns="' + ns + 'spreadsheetml/2006/main">' +
+'<sheetViews><sheetView workbookViewId="0"/></sheetViews>' +
+'<sheetFormatPr defaultRowHeight="15"/>' +
+'<cols><col min="1" max="1" width="110" customWidth="1"/></cols>' +
+'<sheetData>' + filasNotas.join('') + '</sheetData>' +
+'<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/>' +
+'</worksheet>';
+const estilos =
+cab +
+'<styleSheet xmlns="' + ns + 'spreadsheetml/2006/main">' +
+'<numFmts count="1"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/></numFmts>' +
+'<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts>' +
+'<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>' +
+'<fill><patternFill patternType="solid"><fgColor rgb="FFE2E9F0"/><bgColor indexed="64"/></patternFill></fill></fills>' +
+'<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>' +
+'<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+'<cellXfs count="9">' +
+'<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
+'<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="center"/></xf>' +
+'<xf numFmtId="49" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>' +
+'<xf numFmtId="4" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>' +
+'<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>' +
+'<xf numFmtId="4" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/>' +
+'<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>' +
+'<xf numFmtId="10" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>' +
+'<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf>' +
+'</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+const libro =
+cab +
+'<workbook xmlns="' + ns + 'spreadsheetml/2006/main" xmlns:r="' + rel + '">' +
+'<sheets><sheet name="IVA 7% RESICO" sheetId="1" r:id="rId1"/><sheet name="Notas" sheetId="2" r:id="rId2"/></sheets>' +
+'<calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>';
+return zip([
+['[Content_Types].xml', cab + '<Types xmlns="' + ns + 'package/2006/content-types">' +
+'<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+'<Default Extension="xml" ContentType="application/xml"/>' +
+'<Override PartName="/xl/workbook.xml" ContentType="' + tipo + 'sheet.main+xml"/>' +
+'<Override PartName="/xl/worksheets/sheet1.xml" ContentType="' + tipo + 'worksheet+xml"/>' +
+'<Override PartName="/xl/worksheets/sheet2.xml" ContentType="' + tipo + 'worksheet+xml"/>' +
+'<Override PartName="/xl/styles.xml" ContentType="' + tipo + 'styles+xml"/></Types>'],
+['_rels/.rels', cab + '<Relationships xmlns="' + ns + 'package/2006/relationships">' +
+'<Relationship Id="rId1" Type="' + rel + '/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+['xl/workbook.xml', libro],
+['xl/_rels/workbook.xml.rels', cab + '<Relationships xmlns="' + ns + 'package/2006/relationships">' +
+'<Relationship Id="rId1" Type="' + rel + '/worksheet" Target="worksheets/sheet1.xml"/>' +
+'<Relationship Id="rId2" Type="' + rel + '/worksheet" Target="worksheets/sheet2.xml"/>' +
+'<Relationship Id="rId3" Type="' + rel + '/styles" Target="styles.xml"/></Relationships>'],
+['xl/styles.xml', estilos],
+['xl/worksheets/sheet1.xml', hoja1],
+['xl/worksheets/sheet2.xml', hoja2],
+]);
+}
+function nombreArchivo(tasa) {
+return 'iva-7-resico-2027_' + Math.round((tasa === undefined ? PARAM.general : tasa) * 100) + '.xlsx';
+}
+return {
+MESES,
+PARAM,
+AVISO_8,
+redondear,
+dinero,
+efectoEnPalabras,
+parseImporte,
+cuadro,
+alterno16,
+ejemplo,
+leerPegado,
+comparativo: calcularComparativo,
+arbol: calcularArbol,
+calcular,
+xlsx,
+nombreArchivo,
+zip,
+xml,
+unir,
+crc32,
+miles,
+};
+})();
+if (typeof module !== 'undefined') module.exports = Motor;
+</script>
+<script>
+const Informe = (function () {
+'use strict';
+const MARCA = 'DSouza Consultores Fiscales';
+const AUTOR = 'C.P. Daniel Souza Vázquez';
+const TITULO = 'IVA al 7% o régimen normal: RESICO 2027';
+const AVISO_VIGENCIA = Motor.AVISO_8;
+const LEYENDA = [
+'Estimación con los datos capturados. No sustituye la revisión de su caso con su contador.',
+'Pagar 7% no es facturar 7%: siga trasladando la tasa que corresponda.',
+];
+const COLOR = { azul: '0A2540', teal: '00738A', costo: 'B42318', ahorro: '1B7A43', gris: '5B6670', fondo: 'EEF5F7', linea: 'BFC9CF' };
+/* ---------- Formato ---------- */
+const dinero = (x) => Motor.dinero(x);
+const absDinero = (x) => Motor.dinero(Math.abs(Motor.redondear(x)));
+const num = (x) => {
+const r = Motor.redondear(x);
+if (r === 0) return '0.00';
+return (r < 0 ? '-' : '') + absDinero(r).slice(1);
+};
+const vacioSiNulo = (x) => (x === null || x === undefined ? '' : num(x));
+function fechaCorte() {
+const [y, m, d] = Motor.PARAM.corte.split('-');
+return d + '/' + m + '/' + y;
+}
+function textoMeses(n) {
+return 'Cubre ' + n + (n === 1 ? ' mes capturado' : ' meses capturados') + '; no se proyecta a 12.';
+}
+function veredictoDe(a, b, excedente) {
+if (excedente) {
+if (a > 0 && b > 0) return 'opcion';
+if (a < 0 && b < 0) return 'normal';
+if (a === 0 && b === 0) return 'igual';
+return 'depende';
+}
+if (a > 0) return 'opcion';
+if (a < 0) return 'normal';
+return 'igual';
+}
+const VEREDICTO_TEXTO = {
+opcion: 'Conviene la opción del 7%',
+normal: 'Conviene seguir en el régimen normal',
+igual: 'Da lo mismo',
+depende: 'Depende del excedente retenido',
+};
+const efectoTexto = (v) => (v > 0 ? 'ahorra ' + absDinero(v) : v < 0 ? 'cuesta ' + absDinero(v) + ' más' : 'da lo mismo');
+function fraseDe(v, a, b, excedente) {
+if (v === 'opcion') {
+return excedente
+? 'Con estos datos conviene la opción del 7%: el IVA total baja ' + absDinero(b) + ' si el excedente retenido se pierde y ' + absDinero(a) + ' si se recupera.'
+: 'Con estos datos conviene la opción del 7%: el IVA total baja ' + absDinero(a) + '.';
+}
+if (v === 'normal') {
+return excedente
+? 'Con estos datos conviene seguir en el régimen normal: la opción cuesta ' + absDinero(b) + ' más si el excedente retenido se pierde y ' + absDinero(a) + ' más si se recupera.'
+: 'Con estos datos conviene seguir en el régimen normal: la opción cuesta ' + absDinero(a) + ' más.';
+}
+if (v === 'igual') return 'Con estos datos da lo mismo: el IVA total es igual.';
+return 'Con estos datos depende de si el excedente retenido se recupera. Si se recupera, la opción ' + efectoTexto(a) + '. Si se pierde, la opción ' + efectoTexto(b) + '. No se elige una de las dos.';
+}
+function equilibrioDe(c) {
+const eq = c.equilibrio;
+const T = c.totales;
+const maximo = eq.acreditableMaximo;
+const holgura = eq.holgura;
+const linea1 = 'La opción no cuesta más mientras su IVA acreditable no pase de ' + absDinero(maximo) + ', que es el ' + eq.pct + '% de sus ingresos capturados.';
+const linea2 = holgura >= 0
+? 'Su IVA acreditable capturado (' + absDinero(T.A) + ') queda ' + absDinero(holgura) + ' por debajo de ese máximo.'
+: 'Su IVA acreditable capturado (' + absDinero(T.A) + ') supera ese máximo en ' + absDinero(holgura) + '.';
+if (!c.hayExcedente) return { maximo, pct: eq.pct, holgura, texto: linea1 + ' ' + linea2 };
+const maximoB = Motor.redondear(T.causado - T.totalB);
+const dif = Motor.redondear(maximoB - T.A);
+const texto = 'Si el excedente retenido se recupera, la opción no cuesta más mientras su IVA acreditable no pase de ' + absDinero(maximo) + ' (' + eq.pct + '% de sus ingresos capturados). ' + (maximoB >= 0 ? 'Si se pierde, el máximo baja a ' + absDinero(maximoB) : 'Si se pierde, la opción cuesta más aunque no tenga IVA acreditable') + '. Su IVA acreditable capturado es de ' + absDinero(T.A) + '.';
+return { maximo, pct: eq.pct, holgura, maximoB, holguraB: dif, texto };
+}
+/* ---------- Modelo ---------- */
+function escenario(clave, titulo, c, tasa, alterno) {
+const T = c.totales;
+const excedente = c.hayExcedente;
+const veredicto = veredictoDe(T.ahorroA, T.ahorroB, excedente);
+const supuestos = [textoMeses(c.mesesCapturados), 'Supone que 2027 será similar a los datos capturados.'];
+if (alterno) {
+supuestos.push('El IVA causado se recalcula al 16%.');
+supuestos.push('El retenido se multiplica por 2: supone que se retiene en proporción al IVA trasladado. No aplica a la retención de autotransporte, que es 4% del valor.');
+supuestos.push('El IVA acreditable se deja igual. Si sus proveedores también facturan al 8%, su IVA subiría y el ahorro sería menor.');
+}
+return {
+clave,
+titulo,
+tasa,
+normal: T.totalNormal,
+opcionA: T.totalA,
+opcionB: T.totalB,
+ahorroA: T.ahorroA,
+ahorroB: T.ahorroB,
+excedente: excedente === true,
+veredicto,
+veredictoTexto: VEREDICTO_TEXTO[veredicto],
+frase: fraseDe(veredicto, T.ahorroA, T.ahorroB, excedente === true),
+equilibrio: equilibrioDe(c),
+supuestos,
+};
+}
+function riesgosDe(persona, tasa, excedente) {
+const r = [
+'Si en un mes le retienen más del 7% de lo cobrado, la ley no dice si ese excedente se recupera o se pierde.' + (excedente ? ' Por eso se muestran dos resultados, (a) y (b).' : ''),
+];
+if (tasa === Motor.PARAM.frontera) {
+r.push('La ley no precisa si la opción aplica cuando se traslada el 8%. Antes de optar, confírmelo con su contador.');
+}
+r.push('Las ventas y compras se toman sin IVA. Es una interpretación razonable de la ley, no una regla expresa.');
+r.push('Si tiene saldos a favor de IVA de meses anteriores, valore pedir su devolución antes de optar: con la opción no hay derecho a acreditamiento alguno.');
+r.push('Si tiene actos a tasa 0%, la opción puede llevarle a pagar el 7% sobre ventas sin IVA trasladado.');
+if (persona === 'pm') {
+r.push('Para una persona moral no hay la liberación de contabilidad de la fracción XVIII.');
+r.push('La retención de dos terceras partes del reglamento se refiere a personas físicas.');
+r.push('El IVA que no puede acreditar: la ley no precisa si es deducible para el ISR. No se calcula aquí.');
+} else {
+r.push('Por estos actos no tendrá obligación de llevar contabilidad (fracción XVIII, solo personas físicas).');
+}
+return r;
+}
+const REQUISITOS = [
+'Aviso ante el SAT dentro de los 30 días siguientes al primer cobro del año. Se cuentan días hábiles (Código Fiscal de la Federación, art. 12).',
+'La opción no puede variarse en el ejercicio y aplica por meses de calendario completos.',
+'Pago mensual definitivo, a más tardar el día 17 del mes siguiente (Ley del IVA, art. 5o.-D).',
+'Sin acreditamiento del IVA de compras ni del pagado en importación.',
+'Se sigue trasladando la tasa que corresponda.',
+'La diferencia entre lo trasladado y lo pagado no es ingreso para el ISR.',
+'Si se deja de tributar en RESICO, la opción cesa a partir del mes en que ocurra.',
+'Las importaciones no deben exceder los topes de los arts. 113-E y 206 de la Ley del ISR; si los exceden, se deja la opción el mes inmediato siguiente.',
+];
+function fundamentoDe(persona, tasa) {
+const f = [
+'Ley de Ingresos de la Federación para 2027, art. 25, fracción XVIII (DOF 13-11-2026, en vigor a partir del 01-01-2027).',
+'Ley del Impuesto al Valor Agregado, arts. 1o. y 5o.-D (última reforma DOF 12-11-2021).',
+'Reglamento de la Ley del Impuesto al Valor Agregado, art. 3, fracción I (última reforma DOF 25-09-2014).',
+'Ley del Impuesto sobre la Renta, arts. 113-E y 206 (reforma DOF 13-11-2026, en vigor a partir del 01-01-2027).',
+'Código Fiscal de la Federación, art. 12 (última reforma DOF 09-04-2026).',
+];
+if (persona === 'pm') f.push('Ley del Impuesto sobre la Renta, arts. 28, fracción XV, y 208 (última reforma DOF 01-04-2024).');
+if (tasa === Motor.PARAM.frontera) {
+f.push('Decretos de estímulos fiscales de la región fronteriza norte (DOF 31-12-2018) y sur (DOF 30-12-2020), vigentes hasta el 31-12-2026 (DOF 31-12-2025).');
+}
+return f;
+}
+function modelo(entrada) {
+const e = entrada || {};
+const persona = e.persona === 'pm' ? 'pm' : 'pf';
+const tasa = e.tasa === undefined ? Motor.PARAM.general : e.tasa;
+const esOcho = tasa === Motor.PARAM.frontera;
+const c = Motor.cuadro(e.filas, tasa);
+const T = c.totales;
+const corte = fechaCorte();
+const escenarios = esOcho
+? [
+escenario('8', 'Si el estímulo del 8% se prorroga a 2027', c, tasa, false),
+escenario('16', 'Si en 2027 le corresponde el 16%', Motor.alterno16(e.filas), Motor.PARAM.general, true),
+]
+: [escenario('16', 'Con IVA al 16%', c, tasa, false)];
+const avisos = [];
+const tope = persona === 'pm' ? Motor.PARAM.topePM : Motor.PARAM.topePF;
+if (T.I > tope) {
+avisos.push(persona === 'pm'
+? 'Los ingresos capturados suman ' + absDinero(T.I) + ', más de $50,000,000. Si en el año rebasa ese tope, sale del régimen a partir del ejercicio siguiente. Como la opción cesa al dejar el régimen, por ingresos no termina durante 2027.'
+: 'Los ingresos capturados suman ' + absDinero(T.I) + ', más de $5,000,000. Si en el año rebasa ese tope, sale del régimen a partir del mes siguiente, y la opción deja de aplicar desde el mes en que deja el régimen.');
+}
+const meses = c.meses.filter((m) => m.retenidoMayor).map((m) => m.mes);
+if (meses.length) avisos.push('En ' + (meses.length > 4 ? meses.length + ' meses' : meses.join(', ').toLowerCase()) + ' el IVA retenido supera al IVA causado. Revise esos importes.');
+const cuadro = {
+columnas: ['Mes', 'Ingresos', 'IVA acreditable', 'IVA retenido', 'IVA régimen normal', 'Opción 7%'].concat(c.hayExcedente ? ['Ahorro (a)', 'Ahorro (b)'] : ['Ahorro']),
+renglones: c.meses.map((m) => (m.capturado
+? [m.mes, num(m.I), num(m.A), num(m.R), num(m.totalNormal), num(m.opcion), num(m.ahorroA)].concat(c.hayExcedente ? [num(m.ahorroB)] : [])
+: [m.mes].concat(new Array(c.hayExcedente ? 7 : 6).fill('—')))),
+totales: ['Total', num(T.I), num(T.A), num(T.R), num(T.totalNormal), num(T.opcion), num(T.ahorroA)].concat(c.hayExcedente ? [num(T.ahorroB)] : []),
+};
+const dos = escenarios.some((s) => s.excedente);
+const comparacion = {
+columnas: dos ? ['Escenario', 'Régimen normal', 'Opción (a)', 'Opción (b)', 'Ahorro (a)', 'Ahorro (b)'] : ['Escenario', 'Régimen normal', 'Opción 7%', 'Ahorro'],
+filas: escenarios.map((s) => (dos
+? [s.titulo, num(s.normal), num(s.opcionA), num(s.opcionB), num(s.ahorroA), num(s.ahorroB)]
+: [s.titulo, num(s.normal), num(s.opcionA), num(s.ahorroA)])),
+};
+return {
+titulo: TITULO,
+marca: MARCA,
+autor: AUTOR,
+nombre: e.nombre || '',
+rfc: e.rfc || '',
+persona: persona === 'pm' ? 'Persona moral' : 'Persona física',
+fecha: e.fecha || corte,
+corte,
+tasa,
+meses: c.mesesCapturados,
+ejemplo: e.ejemplo === true,
+escenarios,
+avisoVigencia: esOcho ? AVISO_VIGENCIA : null,
+cuadro,
+comparacion,
+avisos,
+riesgos: riesgosDe(persona, tasa, escenarios.some((s) => s.excedente)),
+requisitos: REQUISITOS.slice(),
+fundamento: fundamentoDe(persona, tasa),
+leyenda: LEYENDA.slice(),
+};
+}
+function renglonesTotales(s) {
+const r = ['IVA total, régimen normal: ' + dinero(s.normal) + (s.normal < 0 ? ' (saldo a favor)' : '')];
+if (s.excedente) {
+r.push('IVA total con la opción (a), si el excedente se recupera: ' + dinero(s.opcionA));
+r.push('IVA total con la opción (b), si el excedente se pierde: ' + dinero(s.opcionB));
+} else r.push('IVA total con la opción del 7%: ' + dinero(s.opcionA));
+return r;
+}
+/* ---------- Word (.docx) ---------- */
+const esc = (s) => Motor.xml(s);
+function run(texto, o) {
+o = o || {};
+let pr = '';
+if (o.b) pr += '<w:b/>';
+if (o.i) pr += '<w:i/>';
+if (o.color) pr += '<w:color w:val="' + o.color + '"/>';
+if (o.sz) pr += '<w:sz w:val="' + Math.round(o.sz * 2) + '"/>';
+return '<w:r>' + (pr ? '<w:rPr>' + pr + '</w:rPr>' : '') + '<w:t xml:space="preserve">' + esc(texto) + '</w:t></w:r>';
+}
+function par(contenido, o) {
+o = o || {};
+const runs = typeof contenido === 'string' ? run(contenido, o) : contenido.join('');
+let pp = '';
+if (o.style) pp += '<w:pStyle w:val="' + o.style + '"/>';
+if (o.keepNext) pp += '<w:keepNext/>';
+if (o.bullet) pp += '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>';
+pp += '<w:spacing w:before="' + (o.antes || 0) + '" w:after="' + (o.despues === undefined ? 80 : o.despues) + '"/>';
+if (o.jc) pp += '<w:jc w:val="' + o.jc + '"/>';
+return '<w:p>' + (pp ? '<w:pPr>' + pp + '</w:pPr>' : '') + runs + '</w:p>';
+}
+const bordes = (color, grosor) => {
+const b = '<w:%s w:val="single" w:sz="' + grosor + '" w:space="0" w:color="' + color + '"/>';
+return ['top', 'left', 'bottom', 'right'].map((s) => b.replace('%s', s)).join('');
+};
+function celda(parrafos, ancho, o) {
+o = o || {};
+let pr = '<w:tcW w:w="' + ancho + '" w:type="dxa"/>';
+if (o.caja) pr += '<w:tcBorders>' + bordes(o.caja, 12) + '</w:tcBorders>';
+if (o.fill) pr += '<w:shd w:val="clear" w:color="auto" w:fill="' + o.fill + '"/>';
+pr += '<w:tcMar><w:left w:w="' + (o.caja ? 140 : 60) + '" w:type="dxa"/><w:right w:w="' + (o.caja ? 140 : 60) + '" w:type="dxa"/></w:tcMar>';
+return '<w:tc><w:tcPr>' + pr + '</w:tcPr>' + parrafos + '</w:tc>';
+}
+function tabla(anchos, filas) {
+const total = anchos.reduce((a, b) => a + b, 0);
+const grid = anchos.map((w) => '<w:gridCol w:w="' + w + '"/>').join('');
+const borde = '<w:tblBorders>' + ['top', 'left', 'bottom', 'right', 'insideH', 'insideV']
+.map((s) => '<w:' + s + ' w:val="single" w:sz="4" w:space="0" w:color="' + COLOR.linea + '"/>').join('') + '</w:tblBorders>';
+return '<w:tbl><w:tblPr><w:tblW w:w="' + total + '" w:type="dxa"/>' + borde + '<w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>' + grid + '</w:tblGrid>' + filas.join('') + '</w:tbl>';
+}
+function filaTabla(celdas, encabezado) {
+return '<w:tr><w:trPr><w:cantSplit/>' + (encabezado ? '<w:tblHeader/>' : '') + '</w:trPr>' + celdas.join('') + '</w:tr>';
+}
+function docxDocumento(m) {
+const ancho = 9972;
+const cuerpo = [];
+cuerpo.push(par(m.titulo, { style: 'Title' }));
+const ident = [m.persona + ' · Fecha: ' + m.fecha + ' · Meses capturados: ' + m.meses + ' · Tasa del cuadro: ' + Math.round(m.tasa * 100) + '%'];
+cuerpo.push(par(ident[0], { color: COLOR.gris, sz: 9, despues: 40 }));
+if (m.nombre) cuerpo.push(par('Contribuyente: ' + m.nombre, { color: COLOR.gris, sz: 9, despues: 40 }));
+if (m.rfc) cuerpo.push(par('RFC: ' + m.rfc, { color: COLOR.gris, sz: 9, despues: 40 }));
+if (m.ejemplo) cuerpo.push(par('Datos hipotéticos: no corresponden a un contribuyente real.', { i: true, color: COLOR.gris, sz: 9, despues: 40 }));
+cuerpo.push(par('Conclusión', { style: 'Heading1' }));
+const anchoCaja = m.escenarios.length === 2 ? 4886 : ancho;
+const cajas = m.escenarios.map((s) => {
+const colorV = s.veredicto === 'opcion' ? COLOR.ahorro : s.veredicto === 'normal' ? COLOR.azul : COLOR.teal;
+const partes = [
+par(s.titulo, { b: true, color: COLOR.azul, sz: 11, antes: 80, despues: 60 }),
+par(s.veredictoTexto, { b: true, color: colorV, sz: 13, despues: 80 }),
+par(s.frase, { sz: 10, despues: 80 }),
+].concat(renglonesTotales(s).map((t) => par(t, { sz: 9, despues: 20 }))).join('');
+return celda(partes, anchoCaja, { caja: COLOR.teal, fill: COLOR.fondo });
+});
+if (m.escenarios.length === 2) {
+cuerpo.push(tabla([4886, 200, 4886], [filaTabla([cajas[0], celda(par(''), 200), cajas[1]], false)]));
+} else {
+cuerpo.push(tabla([ancho], [filaTabla([cajas[0]], false)]));
+}
+if (m.avisoVigencia) cuerpo.push(par(m.avisoVigencia, { b: true, color: COLOR.costo, sz: 10, antes: 120 }));
+cuerpo.push(par('Comparación', { style: 'Heading1' }));
+const anchosComp = m.comparacion.columnas.length === 6 ? [2572, 1480, 1480, 1480, 1480, 1480] : [3972, 2000, 2000, 2000];
+const cabComp = filaTabla(m.comparacion.columnas.map((h, k) => celda(par(h, { b: true, color: 'FFFFFF', sz: 8.5, jc: k ? 'right' : 'left', despues: 0 }), anchosComp[k], { fill: COLOR.azul })), true);
+const filasComp = m.comparacion.filas.map((f) => filaTabla(f.map((v, k) => celda(par(v, { sz: 9, jc: k ? 'right' : 'left', despues: 0 }), anchosComp[k])), false));
+cuerpo.push(tabla(anchosComp, [cabComp].concat(filasComp)));
+cuerpo.push(par('Montos en pesos. Ahorro positivo: la opción paga menos; negativo: paga más.', { i: true, color: COLOR.gris, sz: 8.5, antes: 60 }));
+cuerpo.push(par('Punto de equilibrio', { style: 'Heading1' }));
+m.escenarios.forEach((s) => {
+cuerpo.push(par(s.titulo, { b: true, color: COLOR.azul, sz: 10, despues: 20 }));
+cuerpo.push(par(s.equilibrio.texto, { sz: 10 }));
+});
+cuerpo.push(par('Cuadro mensual', { style: 'Heading1' }));
+const anchosC = m.cuadro.columnas.length === 8 ? [1152, 1260, 1260, 1260, 1260, 1260, 1260, 1260] : [1152, 1470, 1470, 1470, 1470, 1470, 1470];
+const cabC = filaTabla(m.cuadro.columnas.map((h, k) => celda(par(h, { b: true, color: 'FFFFFF', sz: 8, jc: k ? 'right' : 'left', despues: 0, keepNext: true }), anchosC[k], { fill: COLOR.azul })), true);
+const filasC = m.cuadro.renglones.map((f) => filaTabla(f.map((v, k) => celda(par(v, { sz: 8, jc: k ? 'right' : 'left', despues: 0, keepNext: true }), anchosC[k])), false));
+const totC = filaTabla(m.cuadro.totales.map((v, k) => celda(par(v, { b: true, sz: 8, jc: k ? 'right' : 'left', despues: 0 }), anchosC[k], { fill: COLOR.fondo })), false);
+cuerpo.push(tabla(anchosC, [cabC].concat(filasC, [totC])));
+cuerpo.push(par('Montos en pesos, sin signo de peso. Saldo a favor en el régimen normal: cifra negativa.', { i: true, color: COLOR.gris, sz: 8.5, antes: 60 }));
+cuerpo.push(par('Lo que debe considerar', { style: 'Heading1' }));
+m.avisos.concat(m.riesgos).forEach((t) => cuerpo.push(par(t, { bullet: true, style: 'ListBullet', sz: 10 })));
+cuerpo.push(par('Requisitos si opta', { style: 'Heading1' }));
+m.requisitos.forEach((t) => cuerpo.push(par(t, { bullet: true, style: 'ListBullet', sz: 10 })));
+cuerpo.push(par('Fundamento', { style: 'Heading1' }));
+m.fundamento.forEach((t) => cuerpo.push(par(t, { bullet: true, style: 'ListBullet', sz: 9, despues: 40 })));
+cuerpo.push(par(m.leyenda[1], { i: true, color: COLOR.gris, sz: 9, antes: 120 }));
+const sect = '<w:sectPr><w:headerReference w:type="default" r:id="rIdEnc"/><w:footerReference w:type="default" r:id="rIdPie"/>'
++ '<w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr>';
+return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
++ '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
++ '<w:body>' + cuerpo.join('') + sect + '</w:body></w:document>';
+}
+const DOCX_NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
+const CAB = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+function docxEstilos() {
+return CAB + '<w:styles ' + DOCX_NS + '>'
++ '<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:eastAsia="Calibri" w:cs="Calibri"/><w:sz w:val="20"/><w:szCs w:val="20"/><w:lang w:val="es-MX"/></w:rPr></w:rPrDefault>'
++ '<w:pPrDefault><w:pPr><w:spacing w:after="80" w:line="264" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>'
++ '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>'
++ '<w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:spacing w:after="120"/></w:pPr><w:rPr><w:b/><w:color w:val="' + COLOR.azul + '"/><w:sz w:val="36"/></w:rPr></w:style>'
++ '<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="240" w:after="80"/><w:pBdr><w:bottom w:val="single" w:sz="6" w:space="2" w:color="' + COLOR.teal + '"/></w:pBdr><w:outlineLvl w:val="0"/></w:pPr><w:rPr><w:b/><w:color w:val="' + COLOR.teal + '"/><w:sz w:val="26"/></w:rPr></w:style>'
++ '<w:style w:type="paragraph" w:styleId="ListBullet"><w:name w:val="List Bullet"/><w:basedOn w:val="Normal"/><w:pPr><w:numPr><w:numId w:val="1"/></w:numPr><w:spacing w:after="60"/><w:ind w:left="360" w:hanging="360"/></w:pPr></w:style>'
++ '</w:styles>';
+}
+function docxNumeracion() {
+return CAB + '<w:numbering ' + DOCX_NS + '><w:abstractNum w:abstractNumId="0"><w:multiLevelType w:val="singleLevel"/>'
++ '<w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="bullet"/><w:lvlText w:val="•"/><w:lvlJc w:val="left"/>'
++ '<w:pPr><w:ind w:left="360" w:hanging="360"/></w:pPr><w:rPr><w:color w:val="' + COLOR.teal + '"/></w:rPr></w:lvl></w:abstractNum>'
++ '<w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num></w:numbering>';
+}
+function docxEncabezado() {
+return CAB + '<w:hdr ' + DOCX_NS + '>' + par([run(MARCA, { b: true, color: COLOR.teal, sz: 9 }), run('  ·  ' + TITULO, { color: COLOR.azul, sz: 9 })], { despues: 0 }) + '</w:hdr>';
+}
+function docxPie() {
+const rp = '<w:rPr><w:color w:val="' + COLOR.gris + '"/><w:sz w:val="16"/></w:rPr>';
+const campo = (instr) => '<w:r>' + rp + '<w:fldChar w:fldCharType="begin"/></w:r><w:r>' + rp + '<w:instrText xml:space="preserve"> ' + instr + ' </w:instrText></w:r><w:r>' + rp + '<w:fldChar w:fldCharType="separate"/></w:r><w:r>' + rp + '<w:t>1</w:t></w:r><w:r>' + rp + '<w:fldChar w:fldCharType="end"/></w:r>';
+const pagina = '<w:p><w:pPr><w:spacing w:after="0"/><w:jc w:val="right"/></w:pPr>'
++ run('Página ', { sz: 8, color: COLOR.gris }) + campo('PAGE') + run(' de ', { sz: 8, color: COLOR.gris }) + campo('NUMPAGES') + '</w:p>';
+return CAB + '<w:ftr ' + DOCX_NS + '>' + par(LEYENDA[0], { sz: 8, color: COLOR.gris, despues: 0 }) + pagina + '</w:ftr>';
+}
+function docxPropiedades(m) {
+const ahora = new Date().toISOString().slice(0, 19) + 'Z';
+return CAB + '<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">'
++ '<dc:title>' + esc(m.titulo) + '</dc:title><dc:creator>' + esc(m.autor) + '</dc:creator><cp:lastModifiedBy>' + esc(m.autor) + '</cp:lastModifiedBy>'
++ '<dcterms:created xsi:type="dcterms:W3CDTF">' + ahora + '</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">' + ahora + '</dcterms:modified></cp:coreProperties>';
+}
+function docx(entrada) {
+const m = modelo(entrada);
+const tipoPaquete = 'application/vnd.openxmlformats-officedocument.wordprocessingml.';
+const rel = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/';
+const partes = [
+['[Content_Types].xml', CAB + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
++ '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>'
++ '<Override PartName="/word/document.xml" ContentType="' + tipoPaquete + 'document.main+xml"/>'
++ '<Override PartName="/word/styles.xml" ContentType="' + tipoPaquete + 'styles+xml"/>'
++ '<Override PartName="/word/numbering.xml" ContentType="' + tipoPaquete + 'numbering+xml"/>'
++ '<Override PartName="/word/header1.xml" ContentType="' + tipoPaquete + 'header+xml"/>'
++ '<Override PartName="/word/footer1.xml" ContentType="' + tipoPaquete + 'footer+xml"/>'
++ '<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>'],
+['_rels/.rels', CAB + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
++ '<Relationship Id="rId1" Type="' + rel + 'officeDocument" Target="word/document.xml"/>'
++ '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>'],
+['docProps/core.xml', docxPropiedades(m)],
+['word/document.xml', docxDocumento(m)],
+['word/styles.xml', docxEstilos()],
+['word/numbering.xml', docxNumeracion()],
+['word/header1.xml', docxEncabezado()],
+['word/footer1.xml', docxPie()],
+['word/_rels/document.xml.rels', CAB + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
++ '<Relationship Id="rIdEst" Type="' + rel + 'styles" Target="styles.xml"/>'
++ '<Relationship Id="rIdNum" Type="' + rel + 'numbering" Target="numbering.xml"/>'
++ '<Relationship Id="rIdEnc" Type="' + rel + 'header" Target="header1.xml"/>'
++ '<Relationship Id="rIdPie" Type="' + rel + 'footer" Target="footer1.xml"/></Relationships>'],
+];
+return Motor.zip(partes);
+}
+/* ---------- PDF de una hoja ---------- */
+const HELVETICA = [278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278,
+556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 278, 278, 584, 584, 584, 556, 1015,
+667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611,
+278, 278, 278, 469, 556, 333,
+556, 556, 500, 556, 556, 278, 556, 556, 222, 222, 500, 222, 833, 556, 556, 556, 556, 333, 500, 278, 556, 500, 722, 500, 500, 500,
+334, 260, 334, 584];
+const WINANSI = { '−': '-', '—': '\u0097', '–': '\u0096', '‘': '\u0091', '’': '\u0092', '“': '\u0093', '”': '\u0094', '•': '\u0095', '…': '\u0085' };
+function aWinAnsi(s) {
+return String(s).normalize('NFC').replace(/[^ -~ -ÿ]/g, (c) => {
+if (WINANSI[c]) return WINANSI[c];
+return /\s/.test(c) ? ' ' : '?';
+});
+}
+function anchoTexto(s, tam, negrita) {
+const base = String(s).normalize('NFD').replace(/[̀-ͯ]/g, '');
+let suma = 0;
+for (let i = 0; i < base.length; i++) suma += HELVETICA[base.charCodeAt(i) - 32] || 584;
+return suma * tam / 1000 * (negrita ? 1.07 : 1);
+}
+function partir(texto, tam, maximo, negrita) {
+const lineas = [];
+let actual = '';
+String(texto).split(/\s+/).filter((p) => p !== '').forEach((palabra) => {
+let resto = palabra;
+while (anchoTexto(resto, tam, negrita) > maximo && resto.length > 1) {
+let k = resto.length;
+while (k > 1 && anchoTexto(resto.slice(0, k), tam, negrita) > maximo) k--;
+if (actual) { lineas.push(actual); actual = ''; }
+lineas.push(resto.slice(0, k));
+resto = resto.slice(k);
+}
+const prueba = actual ? actual + ' ' + resto : resto;
+if (actual && anchoTexto(prueba, tam, negrita) > maximo) { lineas.push(actual); actual = resto; }
+else actual = prueba;
+});
+if (actual) lineas.push(actual);
+return lineas;
+}
+const PAG = { ancho: 612, alto: 792, margen: 36, fin: 742 };
+const rgb = (hex) => [0, 2, 4].map((k) => (parseInt(hex.substr(k, 2), 16) / 255).toFixed(3)).join(' ');
+function lienzo() {
+const ops = [];
+const L = {
+ops,
+y: 0,
+txt(x, y, s, o) {
+o = o || {};
+const tam = o.tam || 9;
+let px = x;
+if (o.derecha) px = x - anchoTexto(s, tam, o.negrita);
+const limpio = aWinAnsi(s).replace(/[\\()]/g, '\\$&');
+ops.push((o.color ? rgb(o.color) + ' rg ' : '0 g ') + 'BT /F' + (o.negrita ? 2 : 1) + ' ' + tam + ' Tf ' + px.toFixed(2) + ' ' + (PAG.alto - y - tam).toFixed(2) + ' Td (' + limpio + ') Tj ET');
+},
+parrafo(x, y, ancho, s, o) {
+o = o || {};
+const tam = o.tam || 9;
+const lin = partir(s, tam, ancho, o.negrita);
+lin.forEach((t, k) => L.txt(o.derecha ? x + ancho : x, y + k * tam * 1.3, t, { tam, negrita: o.negrita, color: o.color, derecha: o.derecha }));
+return lin.length * tam * 1.3;
+},
+rect(x, y, ancho, alto, relleno, borde) {
+if (relleno) ops.push(rgb(relleno) + ' rg ' + x.toFixed(2) + ' ' + (PAG.alto - y - alto).toFixed(2) + ' ' + ancho.toFixed(2) + ' ' + alto.toFixed(2) + ' re f');
+if (borde) ops.push(rgb(borde) + ' RG 0.8 w ' + x.toFixed(2) + ' ' + (PAG.alto - y - alto).toFixed(2) + ' ' + ancho.toFixed(2) + ' ' + alto.toFixed(2) + ' re S');
+ops.push('0 g');
+},
+};
+return L;
+}
+function alturaParrafo(ancho, s, tam, negrita) {
+return partir(s, tam, ancho, negrita).length * tam * 1.3;
+}
+function dibujarHoja(m, compacto) {
+const L = lienzo();
+const W = PAG.ancho - 2 * PAG.margen;
+const X = PAG.margen;
+L.rect(0, 0, PAG.ancho, 62, COLOR.azul);
+L.txt(X, 14, MARCA, { tam: 13, negrita: true, color: 'FFFFFF' });
+L.txt(X, 36, TITULO + ' · Resumen para decidir', { tam: 9, color: 'FFFFFF' });
+let y = 74;
+const partesId = [m.persona, 'Fecha: ' + m.fecha, 'Meses capturados: ' + m.meses, 'Tasa del cuadro: ' + Math.round(m.tasa * 100) + '%'];
+if (m.nombre) partesId.unshift('Contribuyente: ' + m.nombre);
+if (m.rfc) partesId.splice(1, 0, 'RFC: ' + m.rfc);
+if (m.ejemplo) partesId.push('Datos hipotéticos');
+y += L.parrafo(X, y, W, partesId.join(' · '), { tam: 8.5, color: COLOR.gris }) + 8;
+L.txt(X, y, 'Conclusión', { tam: 11, negrita: true, color: COLOR.teal });
+y += 16;
+const n = m.escenarios.length;
+const gap = 12;
+const bw = n === 2 ? (W - gap) / 2 : W;
+const contenidoAlto = m.escenarios.map((s) => {
+const pad = 8;
+let h = pad;
+h += alturaParrafo(bw - 16, s.titulo, 9, true) + 3;
+h += alturaParrafo(bw - 16, s.veredictoTexto, 12, true) + 4;
+h += alturaParrafo(bw - 16, s.frase, 9) + 4;
+renglonesTotales(s).forEach((t) => { h += alturaParrafo(bw - 16, t, 8.5); });
+return h + pad;
+});
+const altoCaja = Math.max(...contenidoAlto);
+m.escenarios.forEach((s, k) => {
+const x = X + k * (bw + gap);
+L.rect(x, y, bw, altoCaja, COLOR.fondo, COLOR.teal);
+let yy = y + 8;
+yy += L.parrafo(x + 8, yy, bw - 16, s.titulo, { tam: 9, negrita: true, color: COLOR.azul }) + 3;
+const colorV = s.veredicto === 'opcion' ? COLOR.ahorro : s.veredicto === 'normal' ? COLOR.azul : COLOR.teal;
+yy += L.parrafo(x + 8, yy, bw - 16, s.veredictoTexto, { tam: 12, negrita: true, color: colorV }) + 4;
+yy += L.parrafo(x + 8, yy, bw - 16, s.frase, { tam: 9 }) + 4;
+renglonesTotales(s).forEach((t) => { yy += L.parrafo(x + 8, yy, bw - 16, t, { tam: 8.5 }); });
+});
+y += altoCaja + 6;
+if (m.avisoVigencia) y += L.parrafo(X, y, W, m.avisoVigencia, { tam: 8.5, negrita: true, color: COLOR.costo }) + 4;
+y += 6;
+L.txt(X, y, 'IVA total: régimen normal frente a la opción', { tam: 11, negrita: true, color: COLOR.teal });
+y += 16;
+const etiqueta = 150;
+const barraMax = W - etiqueta - 90;
+m.escenarios.forEach((s) => {
+L.txt(X, y, s.titulo, { tam: 8.5, negrita: true, color: COLOR.azul });
+y += 12;
+const filas = [['Régimen normal', s.normal, COLOR.azul]];
+filas.push([s.excedente ? 'Opción (a): si se recupera' : 'Opción 7%', s.opcionA, s.opcionA <= s.normal ? COLOR.ahorro : COLOR.costo]);
+if (s.excedente) filas.push(['Opción (b): si se pierde', s.opcionB, s.opcionB <= s.normal ? COLOR.ahorro : COLOR.costo]);
+const escala = Math.max(...filas.map((f) => f[1]), 1);
+filas.forEach((f) => {
+L.txt(X, y + 2, f[0], { tam: 8 });
+const largo = f[1] > 0 ? Math.max(2, (f[1] / escala) * barraMax) : 0; // un saldo a favor no lleva barra
+if (largo) L.rect(X + etiqueta, y, largo, 9, f[2]);
+const texto = dinero(f[1]) + (f[0] === 'Régimen normal' && f[1] < 0 ? ' (saldo a favor)' : '');
+L.txt(X + etiqueta + largo + 4, y + 1, texto, { tam: 8 });
+y += 13;
+});
+y += 4;
+});
+L.txt(X, y, 'Cifras en pesos. Verde: la opción paga menos. Rojo: la opción paga más. Azul: régimen normal.', { tam: 8, color: COLOR.gris });
+y += 14;
+L.txt(X, y, 'Punto de equilibrio', { tam: 11, negrita: true, color: COLOR.teal });
+y += 16;
+m.escenarios.forEach((s) => {
+y += L.parrafo(X, y, W, s.titulo, { tam: 8.5, negrita: true, color: COLOR.azul }) + 1;
+y += L.parrafo(X, y, W, s.equilibrio.texto, { tam: 8.5 }) + 3;
+});
+y += 4;
+L.txt(X, y, 'Lo que debe considerar', { tam: 11, negrita: true, color: COLOR.teal });
+y += 16;
+const riesgos = m.avisos.concat(m.riesgos).slice(0, compacto >= 2 ? 3 : compacto ? 4 : 6);
+riesgos.forEach((t) => {
+L.txt(X, y, '•', { tam: 8.5, color: COLOR.teal });
+y += L.parrafo(X + 10, y, W - 10, t, { tam: 8.5 }) + 2;
+});
+y += 4;
+L.txt(X, y, 'Requisitos principales si opta', { tam: 11, negrita: true, color: COLOR.teal });
+y += 16;
+m.requisitos.slice(0, compacto >= 2 ? 2 : compacto ? 3 : 4).forEach((t) => {
+L.txt(X, y, '•', { tam: 8.5, color: COLOR.teal });
+y += L.parrafo(X + 10, y, W - 10, t, { tam: 8.5 }) + 2;
+});
+y += 4;
+y += L.parrafo(X, y, W, 'Fundamento: ' + m.fundamento.join(' '), { tam: 8, color: COLOR.gris }) + 4;
+m.leyenda.forEach((t) => {
+y += L.parrafo(X, y, W, t, { tam: 8, negrita: false, color: COLOR.gris }) + 2;
+});
+return { L, y };
+}
+function pdfBytes(entrada) {
+const m = modelo(entrada);
+let res = dibujarHoja(m, 0);
+for (let nivel = 1; PAG.fin / res.y < 0.9 && nivel <= 2; nivel++) res = dibujarHoja(m, nivel);
+const L = res.L;
+const z = Math.min(1, PAG.fin / res.y);
+if (z < 1) {
+const franja = rgb(COLOR.azul) + ' rg 0 ' + (PAG.alto - 62 * z).toFixed(2) + ' ' + PAG.ancho + ' ' + (62 * z).toFixed(2) + ' re f';
+L.ops.unshift(franja, 'q ' + z.toFixed(4) + ' 0 0 ' + z.toFixed(4) + ' ' + (PAG.ancho * (1 - z) / 2).toFixed(2) + ' ' + (PAG.alto * (1 - z)).toFixed(2) + ' cm');
+L.ops.push('Q');
+}
+const pie = 'Página 1 de 1';
+L.txt(PAG.ancho - PAG.margen - anchoTexto(pie, 8), PAG.alto - 24 - 8, pie, { tam: 8, color: COLOR.gris });
+const contenido = L.ops.join('\n');
+const objetos = [
+'<< /Type /Catalog /Pages 2 0 R >>',
+'<< /Type /Pages /Count 1 /Kids [5 0 R] >>',
+'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
+'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>',
+'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 6 0 R >>',
+'<< /Length ' + contenido.length + ' >>\nstream\n' + contenido + '\nendstream',
+];
+let salida = '%PDF-1.4\n%âãÏÓ\n';
+const pos = objetos.map((o, i) => {
+const ini = salida.length;
+salida += (i + 1) + ' 0 obj\n' + o + '\nendobj\n';
+return ini;
+});
+const xref = salida.length;
+salida += 'xref\n0 ' + (objetos.length + 1) + '\n0000000000 65535 f \n' + pos.map((p) => ('0000000000' + p).slice(-10) + ' 00000 n \n').join('');
+salida += 'trailer\n<< /Size ' + (objetos.length + 1) + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n';
+return latin1(salida);
+}
+function latin1(s) {
+const b = new Uint8Array(s.length);
+for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i) & 255;
+return b;
+}
+function nombreArchivo(tasa, ext) {
+const t = Math.round((tasa === undefined ? Motor.PARAM.general : tasa) * 100);
+return (ext === 'pdf' ? 'resumen-' : 'informe-') + 'iva-7-resico-2027_' + t + '.' + ext;
+}
+return {
+MARCA, AUTOR, TITULO, LEYENDA,
+avisoVigencia: AVISO_VIGENCIA,
+modelo,
+docx,
+pdf: pdfBytes,
+nombreArchivo,
+};
+})();
+if (typeof module !== 'undefined') module.exports = Informe;
+</script>
+<script>
+(function () {
+'use strict';
+var avisoMotor = document.getElementById('aviso-motor');
+if (typeof Motor === 'undefined' || typeof Datos === 'undefined' || typeof Informe === 'undefined') {
+if (avisoMotor) avisoMotor.hidden = false;
+return;
+}
+function $(id) { return document.getElementById(id); }
+function qa(sel, raiz) { return Array.prototype.slice.call((raiz || document).querySelectorAll(sel)); }
+function el(tag, opts, hijos) {
+var n = document.createElement(tag);
+if (opts) {
+if (opts.cls) n.className = opts.cls;
+if (opts.txt !== undefined) n.textContent = opts.txt;
+if (opts.attr) Object.keys(opts.attr).forEach(function (k) { n.setAttribute(k, opts.attr[k]); });
+if (opts.hidden) n.hidden = true;
+}
+(hijos || []).forEach(function (h) { if (h) n.appendChild(h); });
+return n;
+}
+function vaciar(n) { while (n && n.firstChild) n.removeChild(n.firstChild); }
+function copia(o) { return JSON.parse(JSON.stringify(o)); }
+function txt(id, t) { $(id).textContent = t; }
+var MESES = Motor.MESES;
+var P = Motor.PARAM;
+var nfMax2 = new Intl.NumberFormat('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+var nf2 = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+var TXT_VACIO = 'Capture sus importes en el cuadro, pegue un bloque desde Excel o cargue el ejemplo para ver el resultado.';
+var TXT_BLOQUEADO = 'Corrija los datos marcados en rojo para ver el resultado.';
+var TXT_OBLIGATORIO = 'Capture este dato; si no aplica, escriba 0.';
+function dinero(v) { return Motor.dinero(v); }
+function dineroAbs(v) { return Motor.dinero(Math.abs(v)); }
+function porcentaje(x) { return nfMax2.format(x * 100) + '%'; }
+function numeroTxt(v) { return nf2.format(v); }
+/** Efecto de la opción en palabras: positivo = ahorra, negativo = cuesta más. */
+function efecto(v) {
+if (v === null || v === undefined || isNaN(v)) return { t: '—', c: '' };
+if (v > 0) return { t: 'Ahorra ' + dineroAbs(v), c: 'ahorra' };
+if (v < 0) return { t: 'Cuesta ' + dineroAbs(v), c: 'cuesta' };
+return { t: 'Sin diferencia', c: '' };
+}
+function difTxt(d) {
+if (d > 0) return 'Pagado de más ' + dineroAbs(d);
+if (d < 0) return 'Pagado de menos ' + dineroAbs(d);
+return '$0.00 (sin diferencia)';
+}
+/** Número dentro de una fórmula: 100000 → 100,000 (los años y los decimales cortos quedan). */
+function formulaTxt(f) {
+return String(f || '').replace(/(?<![\d.,])\d{4,}(?:\.\d+)?(?![\d,])/g, function (n) {
+return /^20[0-4]\d$/.test(n) ? n : nfMax2.format(Number(n));
+});
+}
+function fmtIn(v) { return v === null || v === undefined ? '' : nfMax2.format(v); }
+var ETIQUETA_SALVEDAD = {
+interpretacion_razonable: 'Interpretación razonable',
+ley_no_precisa: 'La ley no lo precisa',
+depende_reglas_sat: 'Depende de reglas del SAT',
+sin_actualizacion: 'Sin actualización',
+estatus: 'Estatus',
+riesgo_operativo: 'Riesgo operativo',
+alcance_del_modelo: 'Alcance del cálculo',
+aclaracion: 'Aclaración'
+};
+var PESTANAS = [
+{ tab: 'tab-anio', panel: 'panel-anio' },
+{ tab: 'tab-mes', panel: 'panel-mes' },
+{ tab: 'tab-optar', panel: 'panel-optar' }
+];
+function activarPestana(i, enfocar) {
+PESTANAS.forEach(function (p, j) {
+var t = $(p.tab);
+var sel = j === i;
+t.setAttribute('aria-selected', String(sel));
+t.setAttribute('tabindex', sel ? '0' : '-1');
+$(p.panel).hidden = !sel;
+});
+if (enfocar) $(PESTANAS[i].tab).focus();
+}
+PESTANAS.forEach(function (p, i) {
+$(p.tab).addEventListener('click', function () { activarPestana(i, false); });
+$(p.tab).addEventListener('keydown', function (e) {
+var n = null;
+if (e.key === 'ArrowRight') n = (i + 1) % 3;
+else if (e.key === 'ArrowLeft') n = (i + 2) % 3;
+else if (e.key === 'Home') n = 0;
+else if (e.key === 'End') n = 2;
+if (n !== null) { e.preventDefault(); activarPestana(n, true); }
+});
+});
+function cerrableAlClicFuera(d) {
+d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
+}
+$('btn-ayuda').addEventListener('click', function () { $('dlg-ayuda').showModal(); });
+$('btn-cerrar-ayuda').addEventListener('click', function () { $('dlg-ayuda').close(); });
+cerrableAlClicFuera($('dlg-ayuda'));
+var accionConfirmada = null;
+function pedirConfirmacion(titulo, texto, boton, accion) {
+txt('limpiar-titulo', titulo);
+$('dlg-limpiar').querySelector('p').textContent = texto;
+$('btn-limpiar-si').textContent = boton;
+accionConfirmada = accion;
+$('dlg-limpiar').showModal();
+}
+$('btn-limpiar-si').addEventListener('click', function () {
+$('dlg-limpiar').close();
+var a = accionConfirmada;
+accionConfirmada = null;
+if (a) a();
+});
+$('btn-limpiar-no').addEventListener('click', function () {
+$('dlg-limpiar').close();
+accionConfirmada = null;
+});
+var CAMPOS_ENTRADA = ['I', 'A', 'R', 'P'];
+var ETIQUETA_ENTRADA = {
+I: 'Ingresos cobrados gravados, sin IVA',
+A: 'IVA acreditable',
+R: 'IVA retenido',
+P: 'IVA pagado'
+};
+function filasVacias() {
+var f = [];
+for (var i = 0; i < 12; i++) f.push({ I: null, A: null, R: null, P: null });
+return f;
+}
+var estado = {
+persona: 'pf',
+tasa: P.general,
+filas: filasVacias(),
+errores: {},          // 'i-K' → mensaje
+hipotetico: false,
+instructor: false,
+caso: 0,
+escenario: null,
+datosMes: null,
+erroresMes: {},
+campoMes: {},
+condMarcadas: {},
+condLis: [],
+ejemplosOptar: []
+};
+var refs = [];   // por mes: { idx, tr, btn, inp:{I,A,R,P}, out:{}, conc:{valor:{}, formula:{}, aviso, items:[] } }
+function celdaEntrada(i, k) {
+var td = el('td', { cls: 'celda-cuadro', attr: { 'data-label': ETIQUETA_ENTRADA[k].split(',')[0].replace('Ingresos cobrados gravados', 'Ingresos') } });
+var inp = el('input', { attr: {
+type: 'text', inputmode: 'decimal', autocomplete: 'off', spellcheck: 'false',
+id: 'c-' + i + '-' + k,
+'aria-label': MESES[i] + ': ' + ETIQUETA_ENTRADA[k],
+'aria-describedby': 'e-' + i + '-' + k
+} });
+var msg = el('span', { cls: 'celda-error', hidden: true, attr: { id: 'e-' + i + '-' + k, role: 'alert' } });
+td.appendChild(inp);
+td.appendChild(msg);
+return { td: td, inp: inp, msg: msg };
+}
+function celdaSalida(base, etiqueta, extra) {
+var td = el('td', { cls: 'num ' + base + (extra ? ' ' + extra : ''), attr: { 'data-label': etiqueta } });
+td.dataset.base = 'num ' + base + (extra ? ' ' + extra : '');
+td.textContent = '—';
+return td;
+}
+function filaMes(i) {
+var tr = el('tr', { cls: 'mes', attr: { id: 'mes-' + (i + 1) } });
+var btn = el('button', { cls: 'mes-btn', txt: MESES[i], attr: { type: 'button', 'aria-expanded': 'false', 'aria-controls': 'conc-' + (i + 1) } });
+tr.appendChild(el('th', { attr: { scope: 'row' } }, [btn]));
+var ref = { idx: i, tr: tr, btn: btn, inp: {}, msg: {}, out: {}, conc: {} };
+var eI = celdaEntrada(i, 'I');
+var eA = celdaEntrada(i, 'A');
+var eR = celdaEntrada(i, 'R');
+ref.inp.I = eI.inp; ref.msg.I = eI.msg;
+ref.inp.A = eA.inp; ref.msg.A = eA.msg;
+ref.inp.R = eR.inp; ref.msg.R = eR.msg;
+tr.appendChild(eI.td);
+tr.appendChild(eA.td);
+tr.appendChild(eR.td);
+ref.out.cargo = celdaSalida('', 'IVA a cargo');
+tr.appendChild(ref.out.cargo);
+var eP = celdaEntrada(i, 'P');
+ref.inp.P = eP.inp; ref.msg.P = eP.msg;
+tr.appendChild(eP.td);
+ref.out.dif = celdaSalida('col-dif', 'Diferencia');
+tr.appendChild(ref.out.dif);
+ref.out.opcion = celdaSalida('', 'IVA con la opción del 7%');
+tr.appendChild(ref.out.opcion);
+ref.out.ahA = celdaSalida('resultado-ahorro', 'Ahorro o costo (a)', 'siempre');
+tr.appendChild(ref.out.ahA);
+ref.out.ahB = celdaSalida('col-b', 'Ahorro o costo (b)');
+tr.appendChild(ref.out.ahB);
+return ref;
+}
+var ITEMS_CONC = [
+{ k: 'causado', t: 'Causado (ingresos × tasa)' },
+{ k: 'acred', t: 'IVA acreditable (capturado)' },
+{ k: 'ret', t: 'IVA retenido (capturado)' },
+{ k: 'totNormal', t: 'Total del régimen normal (causado − acreditable)' },
+{ k: 'saldo', t: 'Saldo a favor del mes (recuperable en el régimen normal)' },
+{ k: 'cargo', t: 'IVA a cargo, régimen normal' },
+{ k: 'opc', t: 'IVA con la opción del 7%' },
+{ k: 'pagoOp', t: 'Pago con la opción (opción − retenido)' },
+{ k: 'exc', t: 'Excedente retenido (retenido − opción)' },
+{ k: 'totA', t: 'Total con la opción (a): si el excedente se recupera' },
+{ k: 'totB', t: 'Total con la opción (b): si el excedente se pierde', col: 'b' },
+{ k: 'ahA', t: 'Ahorro o costo (a)' },
+{ k: 'ahB', t: 'Ahorro o costo (b)', col: 'b' }
+];
+function filaConc(ref) {
+var i = ref.idx;
+var tr = el('tr', { cls: 'conc', attr: { id: 'conc-' + (i + 1) } });
+var td = el('td', { attr: { colspan: '10' } });
+var caja = el('details', { cls: 'conc-caja' });
+ref.conc.caja = caja;
+caja.appendChild(el('summary', { txt: MESES[i] + ': conciliación del mes, con fórmulas' }));
+var lista = el('dl', { cls: 'conc-lista' });
+ITEMS_CONC.forEach(function (it) {
+var valor = el('span', { cls: 'valor', txt: '—' });
+var formula = el('span', { cls: 'formula', txt: '' });
+var dd = el('dd', null, [valor, formula]);
+var div = el('div', { cls: it.col === 'b' ? 'col-b' : '' }, [el('dt', { txt: it.t }), dd]);
+lista.appendChild(div);
+ref.conc[it.k] = { valor: valor, formula: formula, div: div };
+});
+caja.appendChild(lista);
+ref.conc.aviso = el('p', { cls: 'conc-aviso', hidden: true });
+caja.appendChild(ref.conc.aviso);
+caja.appendChild(el('p', { cls: 'conc-nota', txt: 'No aplica saldos a favor de meses anteriores. Si hay una diferencia con el IVA pagado, esa puede ser la causa.' }));
+td.appendChild(caja);
+tr.appendChild(td);
+return tr;
+}
+function construirCuadro() {
+var cuerpo = $('cuerpo');
+for (var i = 0; i < 12; i++) {
+var ref = filaMes(i);
+refs.push(ref);
+cuerpo.appendChild(ref.tr);
+cuerpo.appendChild(filaConc(ref));
+}
+refs.forEach(function (r) {
+['I', 'A', 'R', 'P'].forEach(function (k) {
+var inp = r.inp[k];
+inp.addEventListener('input', function () { alEditar(r.idx, k); });
+inp.addEventListener('change', function () { formatearCelda(r.idx, k); });
+inp.addEventListener('keydown', function (e) {
+if (e.key !== 'Enter') return;
+e.preventDefault();
+formatearCelda(r.idx, k);
+siguienteCelda(inp);
+});
+inp.addEventListener('paste', function (e) {
+var cd = e.clipboardData || window.clipboardData;
+var t = cd ? cd.getData('text') : '';
+var sinFinal = t.replace(/\r?\n$/, '');
+if (/[\t\r\n]/.test(sinFinal)) {
+e.preventDefault();
+abrirPegar(sinFinal);
+}
+});
+});
+r.btn.addEventListener('click', function () { alternarMes(r, !r.tr.classList.contains('abierta')); });
+});
+}
+function alternarMes(r, abrir) {
+r.tr.classList.toggle('abierta', abrir);
+r.btn.setAttribute('aria-expanded', String(abrir));
+r.conc.caja.open = abrir && window.innerWidth > 700;
+}
+function todasEntradas() {
+var lista = [];
+refs.forEach(function (r) { ['I', 'A', 'R', 'P'].forEach(function (k) { lista.push(r.inp[k]); }); });
+return lista;
+}
+function siguienteCelda(inp) {
+var lista = todasEntradas();
+var j = lista.indexOf(inp);
+if (j < 0 || j + 4 >= lista.length) return;
+var r = refs[Math.floor(j / 4) + 1];
+if (window.innerWidth <= 700 && !r.tr.classList.contains('abierta')) alternarMes(r, true);
+lista[j + 4].focus();
+lista[j + 4].select();
+}
+/** Validación al escribir; el formato con comas se pone al salir de la celda. */
+function alEditar(i, k) {
+var inp = refs[i].inp[k];
+var r = Motor.parseImporte(inp.value, { pegado: false });
+var clave = i + '-' + k;
+if (estado.hipotetico) estado.hipotetico = false;
+if (r.error) {
+estado.errores[clave] = r.error;
+} else {
+delete estado.errores[clave];
+estado.filas[i][k] = r.valor;
+}
+pintarErrorCelda(i, k);
+refrescar();
+}
+function pintarErrorCelda(i, k) {
+var r = refs[i];
+var clave = i + '-' + k;
+var msg = estado.errores[clave];
+if (msg) {
+r.inp[k].setAttribute('aria-invalid', 'true');
+r.msg[k].textContent = msg;
+r.msg[k].hidden = false;
+} else {
+r.inp[k].removeAttribute('aria-invalid');
+r.msg[k].textContent = '';
+r.msg[k].hidden = true;
+}
+}
+function formatearCelda(i, k) {
+if (estado.errores[i + '-' + k]) return;
+var inp = refs[i].inp[k];
+var v = estado.filas[i][k];
+var nuevo = fmtIn(v);
+if (inp.value !== nuevo) inp.value = nuevo;
+}
+/** Escribe los valores en las celdas existentes (no crea nada nuevo). */
+function sincronizarCeldas(meses) {
+meses.forEach(function (i) {
+['I', 'A', 'R', 'P'].forEach(function (k) {
+refs[i].inp[k].value = fmtIn(estado.filas[i][k]);
+pintarErrorCelda(i, k);
+});
+});
+}
+function hayAlgo() {
+var algo = Object.keys(estado.errores).length > 0;
+estado.filas.forEach(function (f) {
+if (f.I !== null || f.A !== null || f.R !== null || f.P !== null) algo = true;
+});
+return algo;
+}
+function marcarColumnas(cu) {
+if (!cu) return;
+var pagado = cu.hayPagado;
+var excedente = cu.hayExcedente;
+qa('.col-dif').forEach(function (n) { n.hidden = !pagado; });
+qa('.col-b').forEach(function (n) { n.hidden = !excedente; });
+refs.forEach(function (r) { r.out.ahA.dataset.label = excedente ? 'Ahorro o costo (a)' : 'Ahorro o costo'; });
+$('tot-ahA').dataset.label = excedente ? 'Ahorro o costo (a)' : 'Ahorro o costo';
+}
+function pintarSalida(td, texto, clase) {
+td.textContent = texto;
+td.className = td.dataset.base + (clase ? ' ' + clase : '');
+}
+function pintarMesVacio(r) {
+pintarSalida(r.out.cargo, '—');
+pintarSalida(r.out.dif, '—');
+pintarSalida(r.out.opcion, '—');
+pintarSalida(r.out.ahA, '—');
+pintarSalida(r.out.ahB, '—');
+ITEMS_CONC.forEach(function (it) {
+r.conc[it.k].valor.textContent = '—';
+r.conc[it.k].formula.textContent = '';
+});
+r.conc.aviso.hidden = true;
+}
+function pintarFilaMes(r, m, t) {
+pintarSalida(r.out.cargo, dinero(m.aCargo));
+if (m.diferencia === null || m.diferencia === undefined) {
+pintarSalida(r.out.dif, '—');
+} else {
+var marca = Math.abs(m.diferencia) > 1;
+pintarSalida(r.out.dif, difTxt(m.diferencia) + (marca ? ' · revisar' : ''), marca ? 'marcada' : '');
+}
+pintarSalida(r.out.opcion, dinero(m.opcion));
+var ea = efecto(m.ahorroA);
+pintarSalida(r.out.ahA, ea.t, ea.c);
+var eb = efecto(m.ahorroB);
+pintarSalida(r.out.ahB, eb.t, eb.c);
+pintarConc(r, m, t);
+}
+function pintarConc(r, m, t) {
+var I = m.I || 0, A = m.A || 0, R = m.R || 0;
+var causado = m.causado, opc = m.opcion, tn = m.totalNormal;
+var c = r.conc;
+function set(k, valor, formula) { c[k].valor.textContent = valor; c[k].formula.textContent = formula || ''; }
+set('causado', dinero(causado), numeroTxt(I) + ' × ' + porcentaje(t));
+set('acred', dinero(A), 'capturado');
+set('ret', dinero(R), 'capturado');
+set('totNormal', dinero(tn), numeroTxt(causado) + ' − ' + numeroTxt(A));
+set('saldo', dinero(m.saldoFavor), 'máximo(0, ' + numeroTxt(A) + ' + ' + numeroTxt(R) + ' − ' + numeroTxt(causado) + ')');
+set('cargo', dinero(m.aCargo), 'máximo(0, ' + numeroTxt(causado) + ' − ' + numeroTxt(A) + ' − ' + numeroTxt(R) + ')');
+set('opc', dinero(opc), numeroTxt(I) + ' × ' + porcentaje(P.opcion));
+set('pagoOp', dinero(m.pagoOpcion), 'máximo(0, ' + numeroTxt(opc) + ' − ' + numeroTxt(R) + ')');
+set('exc', dinero(m.excedente), 'máximo(0, ' + numeroTxt(R) + ' − ' + numeroTxt(opc) + ')');
+set('totA', dinero(m.totalA), 'opción, si el excedente se recupera');
+set('totB', dinero(m.totalB), 'máximo(' + numeroTxt(opc) + ', ' + numeroTxt(R) + '), si el excedente se pierde');
+set('ahA', efecto(m.ahorroA).t, numeroTxt(tn) + ' − ' + numeroTxt(m.totalA));
+set('ahB', efecto(m.ahorroB).t, numeroTxt(tn) + ' − ' + numeroTxt(m.totalB));
+c.aviso.textContent = m.retenidoMayor ? 'El IVA retenido supera al IVA causado del mes. Es un aviso: el cálculo no se bloquea; revise los datos.' : '';
+c.aviso.hidden = !m.retenidoMayor;
+}
+function pintarCuadro(cu) {
+marcarColumnas(cu);
+var T = cu && cu.hayDatos ? cu.totales : null;
+refs.forEach(function (r) {
+var m = cu ? cu.meses[r.idx] : null;
+if (!cu || !m || !m.capturado) pintarMesVacio(r);
+else pintarFilaMes(r, m, estado.tasa);
+});
+txt('tot-I', T ? dinero(T.I) : '—');
+txt('tot-A', T ? dinero(T.A) : '—');
+txt('tot-R', T ? dinero(T.R) : '—');
+txt('tot-cargo', T ? dinero(T.aCargo) : '—');
+txt('tot-P', T && cu.hayPagado ? dinero(T.P) : '—');
+txt('tot-dif', T && cu.hayPagado ? difTxt(T.diferencia) : '—');
+txt('tot-opcion', T ? dinero(T.opcion) : '—');
+var ea = T ? efecto(T.ahorroA) : { t: '—', c: '' };
+var eb = T ? efecto(T.ahorroB) : { t: '—', c: '' };
+$('tot-ahA').textContent = ea.t;
+$('tot-ahA').className = 'num ' + ea.c;
+$('tot-ahB').textContent = eb.t;
+$('tot-ahB').className = 'num col-b ' + eb.c;
+}
+/** Los datos que comparten la pantalla y los archivos descargables. */
+function entradaInforme() {
+var h = new Date();
+function dos(n) { return (n < 10 ? '0' : '') + n; }
+return {
+filas: estado.filas, tasa: estado.tasa, persona: estado.persona, ejemplo: estado.hipotetico,
+nombre: $('inf-nombre').value.trim(), rfc: $('inf-rfc').value.trim().toUpperCase(),
+fecha: dos(h.getDate()) + '/' + dos(h.getMonth() + 1) + '/' + h.getFullYear()
+};
+}
+var ETIQUETA_VEREDICTO = { opcion: 'Conviene la opción del 7%', normal: 'Conviene el régimen normal', igual: 'Da lo mismo', depende: 'Depende del excedente retenido' };
+function barraComparativa(nombre, valor, maximo, clase) {
+var pista = el('div', { cls: 'cmp__pista', attr: { 'aria-hidden': 'true' } });
+var barra = el('span', { cls: 'cmp__barra ' + clase });
+barra.style.width = (maximo > 0 && valor > 0 ? Math.max(1, valor / maximo * 100) : 0) + '%';
+pista.appendChild(barra);
+return el('div', { cls: 'cmp__fila' }, [
+el('dt', { txt: nombre }),
+el('dd', null, [el('span', { cls: 'cmp__valor', txt: dinero(valor) + (valor < 0 ? ' (saldo a favor)' : '') }), pista])
+]);
+}
+function tarjetaEscenario(e) {
+var maximo = Math.max(e.normal, e.opcionA, e.opcionB);
+var filas = [barraComparativa('IVA total, régimen normal', e.normal, maximo, 'es-normal')];
+if (e.excedente) {
+filas.push(barraComparativa('Opción del 7% (a), si el excedente retenido se recupera', e.opcionA, maximo, 'es-opcion'));
+filas.push(barraComparativa('Opción del 7% (b), si el excedente retenido se pierde', e.opcionB, maximo, 'es-opcion'));
+} else {
+filas.push(barraComparativa('IVA total con la opción del 7%', e.opcionA, maximo, 'es-opcion'));
+}
+var supuestos = el('ul', { cls: 'lista-simple' });
+(e.supuestos || []).forEach(function (t) { supuestos.appendChild(el('li', { txt: t })); });
+return el('article', { cls: 'escenario escenario--' + e.veredicto }, [
+el('h4', { txt: e.titulo }),
+el('p', { cls: 'escenario__veredicto', txt: ETIQUETA_VEREDICTO[e.veredicto] }),
+el('p', { cls: 'escenario__frase', txt: e.frase }),
+el('dl', { cls: 'cmp' }, filas),
+el('p', { cls: 'escenario__equilibrio', txt: e.equilibrio.texto }),
+e.supuestos && e.supuestos.length ? el('details', { cls: 'escenario__supuestos' }, [el('summary', { txt: 'Supuestos de este resultado' }), supuestos]) : null
+]);
+}
+function pintarEscenarios(cu) {
+var caja = $('escenarios'), vacio = $('res-vacio'), vig = $('aviso-vigencia'), avisos = $('avisos-datos');
+var abiertos = qa('details', caja).map(function (d) { return d.open; });
+vaciar(caja); vaciar(avisos);
+avisos.hidden = true;
+var m = cu && cu.hayDatos ? Informe.modelo(entradaInforme()) : null;
+vacio.hidden = !!m;
+caja.hidden = !m;
+vig.hidden = estado.tasa !== P.frontera;
+vig.textContent = Informe.avisoVigencia;
+if (!m) {
+vacio.textContent = cu ? TXT_VACIO : TXT_BLOQUEADO;
+txt('res-voz', cu ? '' : TXT_BLOQUEADO);
+return;
+}
+m.escenarios.forEach(function (e, i) {
+var t = tarjetaEscenario(e);
+var d = t.querySelector('details');
+if (d && abiertos[i]) d.open = true;
+caja.appendChild(t);
+});
+txt('res-voz', m.escenarios.map(function (e) { return e.titulo + ': ' + e.frase; }).join(' '));
+(m.avisos || []).forEach(function (a) { avisos.appendChild(el('li', { txt: a })); });
+avisos.hidden = !avisos.firstChild;
+}
+function pintarPersona() {
+var pf = estado.persona === 'pf';
+$('avisos-pf').hidden = !pf;
+$('avisos-pm').hidden = pf;
+revisarRfc();
+}
+/** El RFC es opcional: solo se avisa si no tiene la forma esperada. */
+function revisarRfc() {
+var v = $('inf-rfc').value.trim().toUpperCase();
+var bien = v === '' || (estado.persona === 'pf' ? /^[A-ZÑ&]{4}\d{6}[A-Z0-9]{3}$/ : /^[A-ZÑ&]{3}\d{6}[A-Z0-9]{3}$/).test(v);
+txt('inf-rfc-aviso', bien ? '' : 'Revise el RFC: el de una persona ' + (estado.persona === 'pf' ? 'física tiene 13' : 'moral tiene 12') + ' caracteres.');
+}
+/** Recalcula todo lo de «Mi año». No recrea ningún campo de captura. */
+function refrescar() {
+var hayError = Object.keys(estado.errores).length > 0;
+var cu = hayError ? null : Motor.cuadro(estado.filas, estado.tasa);
+pintarCuadro(cu);
+pintarEscenarios(cu);
+pintarPersona();
+$('marca-hipotetico').hidden = !(estado.hipotetico && cu && cu.hayDatos);
+var m = $('cuadro-msg');
+if (hayError) {
+m.textContent = 'Hay datos marcados en rojo: corríjalos para ver el resultado.';
+m.dataset.auto = 'error';
+} else if (m.dataset.auto === 'si' || m.dataset.auto === 'error') {
+m.textContent = '';
+m.dataset.auto = '';
+}
+}
+function mensaje(t) {
+var m = $('cuadro-msg');
+m.textContent = t;
+m.dataset.auto = 'si';
+}
+function aplicarFilas(filas, meses, hipotetico) {
+meses.forEach(function (i) {
+var f = filas[i];
+estado.filas[i] = { I: f.I, A: f.A, R: f.R, P: f.P };
+['I', 'A', 'R', 'P'].forEach(function (k) { delete estado.errores[i + '-' + k]; });
+});
+sincronizarCeldas(meses);
+estado.hipotetico = !!hipotetico;
+refrescar();
+}
+function todosLosMeses() { var m = []; for (var i = 0; i < 12; i++) m.push(i); return m; }
+function cargarEjemplo() {
+aplicarFilas(Motor.ejemplo(estado.tasa), todosLosMeses(), true);
+mensaje('Se cargó el ejemplo con datos hipotéticos. Al editar cualquier importe, la marca desaparece.');
+}
+function limpiarCuadro() {
+estado.filas = filasVacias();
+estado.errores = {};
+estado.hipotetico = false;
+sincronizarCeldas(todosLosMeses());
+refrescar();
+mensaje('Cuadro borrado.');
+}
+$('btn-ejemplo').addEventListener('click', function () {
+if (hayAlgo()) pedirConfirmacion('¿Reemplazar el cuadro con el ejemplo?', 'Los importes capturados se reemplazarán con datos hipotéticos.', 'Reemplazar', cargarEjemplo);
+else cargarEjemplo();
+});
+$('btn-limpiar').addEventListener('click', function () {
+if (hayAlgo()) pedirConfirmacion('¿Borrar el cuadro?', 'Se borrarán los importes capturados en el cuadro. Esta acción no se puede deshacer.', 'Borrar', limpiarCuadro);
+else limpiarCuadro();
+});
+function descargar(blob, nombre) {
+var url = URL.createObjectURL(blob);
+var a = document.createElement('a');
+a.href = url;
+a.download = nombre;
+document.body.appendChild(a);
+a.click();
+a.parentNode.removeChild(a);
+setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+}
+var DESCARGAS = {
+'btn-docx': { ext: 'docx', tipo: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', hacer: function (e) { return Informe.docx(e); } },
+'btn-pdf': { ext: 'pdf', tipo: 'application/pdf', hacer: function (e) { return Informe.pdf(e); } },
+'btn-xlsx': { ext: 'xlsx', tipo: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', hacer: function (e) { return Motor.xlsx(e.filas, e.tasa, e); } }
+};
+Object.keys(DESCARGAS).forEach(function (id) {
+$(id).addEventListener('click', function () {
+if (Object.keys(estado.errores).length > 0) { txt('informe-msg', 'Corrija los datos marcados en rojo antes de descargar.'); return; }
+if (!hayAlgo()) { txt('informe-msg', 'Capture sus datos o cargue el ejemplo antes de descargar.'); return; }
+var d = DESCARGAS[id], nombre;
+try {
+nombre = d.ext === 'xlsx' ? Motor.nombreArchivo(estado.tasa) : Informe.nombreArchivo(estado.tasa, d.ext);
+descargar(new Blob([d.hacer(entradaInforme())], { type: d.tipo }), nombre);
+} catch (e) {
+txt('informe-msg', 'No se pudo generar el archivo. Recargue la página e intente de nuevo.');
+throw e;
+}
+txt('informe-msg', 'Se generó ' + nombre + '.');
+});
+});
+$('inf-rfc').addEventListener('input', revisarRfc);
+$('btn-imprimir').addEventListener('click', function () { window.print(); });
+var pegarDatos = null;
+function abrirPegar(texto) {
+$('pegar-texto').value = texto || '';
+actualizarVistaPegar();
+$('dlg-pegar').showModal();
+$('pegar-texto').focus();
+}
+function actualizarVistaPegar() {
+var t = $('pegar-texto').value;
+var cuerpo = $('pegar-cuerpo');
+var errores = $('pegar-errores');
+var avisos = $('pegar-avisos');
+var boton = $('btn-aplicar');
+vaciar(cuerpo);
+errores.hidden = true; vaciar(errores);
+avisos.hidden = true; vaciar(avisos);
+pegarDatos = null;
+boton.disabled = true;
+if (t.trim() === '') return;
+var r = Motor.leerPegado(t);
+(r.errores || []).forEach(function (e) { errores.appendChild(el('li', { txt: e })); });
+errores.hidden = !(r.errores && r.errores.length);
+(r.avisos || []).forEach(function (a) { avisos.appendChild(el('li', { txt: a })); });
+avisos.hidden = !(r.avisos && r.avisos.length);
+var mesesLeidos = r.mesesLeidos || [];
+if (r.ok && (r.errores || []).length === 0 && mesesLeidos.length > 0) {
+mesesLeidos.forEach(function (i) {
+var f = r.filas[i];
+var celdas = [MESES[i], f.I, f.A, f.R, f.P].map(function (v, j) {
+if (j === 0) return el('th', { attr: { scope: 'row' }, txt: v });
+return el('td', { cls: 'num', txt: v === null || v === undefined ? '—' : nf2.format(v) });
+});
+cuerpo.appendChild(el('tr', null, celdas));
+});
+pegarDatos = r;
+boton.disabled = false;
+}
+}
+$('pegar-texto').addEventListener('input', actualizarVistaPegar);
+$('btn-pegar').addEventListener('click', function () { abrirPegar(''); });
+$('btn-pegar-cerrar').addEventListener('click', function () { $('dlg-pegar').close(); });
+$('btn-aplicar').addEventListener('click', function () {
+if (!pegarDatos) return;
+var r = pegarDatos;
+$('dlg-pegar').close();
+aplicarFilas(r.filas, r.mesesLeidos || [], false);
+var n = (r.mesesLeidos || []).length;
+mensaje('Se aplicaron ' + n + (n === 1 ? ' mes' : ' meses') + ' del bloque pegado.' + (r.avisos && r.avisos.length ? ' ' + r.avisos.join(' ') : ''));
+pegarDatos = null;
+});
+cerrableAlClicFuera($('dlg-pegar'));
+qa('input[name="persona"]').forEach(function (rb) {
+rb.addEventListener('change', function () {
+if (rb.checked) { estado.persona = rb.value; refrescar(); }
+});
+});
+qa('input[name="tasa"]').forEach(function (rb) {
+rb.addEventListener('change', function () {
+if (rb.checked) { estado.tasa = Number(rb.value); refrescar(); }
+});
+});
+function aplicarInstructor() {
+var on = estado.instructor;
+document.documentElement.classList.toggle('instructor', on);
+$('btn-instructor').setAttribute('aria-pressed', String(on));
+refs.forEach(function (r) { alternarMes(r, on); });
+$('det-todo').open = on;
+$('det-pasos').open = on;
+$('det-opt-pasos').open = on;
+}
+$('btn-instructor').addEventListener('click', function () {
+estado.instructor = !estado.instructor;
+aplicarInstructor();
+});
+function etiquetaCampo(caso, k) { return (caso.etiquetas_campo && caso.etiquetas_campo[k]) || k; }
+function etiquetaOpcion(caso, v) {
+if (caso.etiquetas_opcion && caso.etiquetas_opcion[v] !== undefined) return caso.etiquetas_opcion[v];
+return v === '' ? 'No determinado' : String(v);
+}
+function escenariosDe(caso) {
+var lista = [{ id: caso.id, titulo: 'Datos de referencia del caso', datos: caso.datos, motor: caso.motor, clave: caso.clave, grupo: 'Caso' }];
+(caso.variantes || []).forEach(function (v) {
+var mot = v.motor || caso.motor;
+if (v.tipo === 'filtro' || mot !== 'iva7_comparativo') return;
+lista.push({ id: v.id, titulo: v.titulo, datos: v.datos, motor: mot, clave: v.clave || caso.clave, grupo: /^B/.test(v.id) ? 'Ejercicios' : 'Variantes' });
+});
+return lista;
+}
+function seleccionarCaso(idx) {
+estado.caso = idx;
+var caso = Datos.casos[idx];
+$(idx === 0 ? 'caso-41' : 'caso-42').checked = true;
+var lista = escenariosDe(caso);
+var sel = $('sel-escenario');
+vaciar(sel);
+var grupos = {};
+lista.forEach(function (e, j) {
+var og = grupos[e.grupo];
+if (!og) { og = el('optgroup', { attr: { label: e.grupo } }); grupos[e.grupo] = og; sel.appendChild(og); }
+og.appendChild(el('option', { txt: e.titulo, attr: { value: String(j) } }));
+});
+estado.listaEscenarios = lista;
+construirCondiciones(caso);
+construirAyuda(caso);
+elegirEscenario(0);
+}
+function elegirEscenario(j) {
+var caso = Datos.casos[estado.caso];
+var esc = estado.listaEscenarios[j];
+estado.escenario = esc;
+$('sel-escenario').value = String(j);
+estado.datosMes = copia(esc.datos);
+estado.erroresMes = {};
+estado.condMarcadas = {};
+construirFormulario(caso, esc);
+actualizarCondicionesMarcadas();
+pintarMesTipo();
+}
+function validarNumeroMes(texto, rango) {
+if (String(texto).trim() === '') return { msg: TXT_OBLIGATORIO };
+var r = Motor.parseImporte(texto, { pegado: false });
+if (r.error) return { msg: r.error };
+var v = r.valor;
+if (rango && rango.min !== undefined && v < rango.min) return { msg: rango.mensaje || 'Capture un valor igual o mayor que ' + rango.min + '.' };
+if (rango && rango.max !== undefined && v > rango.max) return { msg: rango.mensaje || 'Capture un valor igual o menor que ' + rango.max + '.' };
+return { valor: v };
+}
+function construirFormulario(caso, esc) {
+var cont = $('form-mes');
+vaciar(cont);
+estado.campoMes = {};
+['ventas', 'compras_gravadas', 'retencion', 'escenario_excedente', 'nivel_bajo_pct', 'nivel_alto_pct'].forEach(function (k) {
+if (!(k in esc.datos)) return;
+var id = 'mes-' + k;
+var campo = el('div', { cls: 'campo' });
+campo.appendChild(el('label', { txt: etiquetaCampo(caso, k), attr: { for: id } }));
+var entrada;
+if (caso.opciones && caso.opciones[k]) {
+entrada = el('select', { attr: { id: id } });
+caso.opciones[k].forEach(function (v) {
+entrada.appendChild(el('option', { txt: etiquetaOpcion(caso, v), attr: { value: String(v) } }));
+});
+entrada.value = String(esc.datos[k]);
+entrada.addEventListener('change', function () {
+estado.datosMes[k] = entrada.value;
+pintarMesTipo();
+});
+campo.appendChild(entrada);
+estado.campoMes[k] = { entrada: entrada, campo: campo };
+} else {
+var msg = el('small', { cls: 'campo__error', hidden: true, attr: { id: 'err-' + id, role: 'alert' } });
+entrada = el('input', { attr: { id: id, type: 'text', inputmode: 'decimal', autocomplete: 'off', 'aria-describedby': 'err-' + id } });
+entrada.value = fmtIn(esc.datos[k]);
+var rango = caso.rangos ? caso.rangos[k] : undefined;
+entrada.addEventListener('input', function () {
+var v = validarNumeroMes(entrada.value, rango);
+if (v.msg) {
+estado.erroresMes[k] = v.msg;
+entrada.setAttribute('aria-invalid', 'true');
+msg.textContent = v.msg;
+msg.hidden = false;
+campo.dataset.invalido = 'true';
+} else {
+delete estado.erroresMes[k];
+entrada.removeAttribute('aria-invalid');
+msg.textContent = '';
+msg.hidden = true;
+campo.dataset.invalido = 'false';
+estado.datosMes[k] = v.valor;
+}
+pintarMesTipo();
+});
+entrada.addEventListener('change', function () {
+if (!estado.erroresMes[k]) entrada.value = fmtIn(estado.datosMes[k]);
+});
+campo.appendChild(entrada);
+campo.appendChild(msg);
+estado.campoMes[k] = { entrada: entrada, campo: campo, msg: msg };
+}
+cont.appendChild(campo);
+});
+}
+function restablecerMes() {
+var esc = estado.escenario;
+estado.datosMes = copia(esc.datos);
+estado.erroresMes = {};
+Object.keys(estado.campoMes).forEach(function (k) {
+var c = estado.campoMes[k];
+if (c.msg) {
+c.msg.hidden = true;
+c.msg.textContent = '';
+c.entrada.removeAttribute('aria-invalid');
+c.campo.dataset.invalido = 'false';
+}
+if (c.entrada.tagName === 'SELECT') c.entrada.value = String(esc.datos[k]);
+else c.entrada.value = fmtIn(esc.datos[k]);
+});
+pintarMesTipo();
+$('mes-msg').textContent = 'Se restablecieron los datos de referencia.';
+}
+$('btn-restablecer').addEventListener('click', restablecerMes);
+$('sel-escenario').addEventListener('change', function () {
+elegirEscenario(Number($('sel-escenario').value));
+});
+$('caso-41').addEventListener('change', function () { if (this.checked) seleccionarCaso(0); });
+$('caso-42').addEventListener('change', function () { if (this.checked) seleccionarCaso(1); });
+function construirCondiciones(caso) {
+var ul = $('mes-condiciones');
+vaciar(ul);
+estado.condLis = [];
+(caso.condiciones || []).forEach(function (c) {
+var li = el('li', { cls: 'verif-' + c.verificacion });
+if (c.verificacion === 'usuario') {
+var cb = el('input', { attr: { type: 'checkbox', id: 'cond-' + c.id } });
+cb.addEventListener('change', function () {
+estado.condMarcadas[c.id] = cb.checked;
+actualizarCondicionesMarcadas();
+});
+li.appendChild(el('label', null, [cb, document.createTextNode(' ' + c.texto)]));
+estado.condLis.push({ id: c.id, li: li, cb: cb, verif: 'usuario' });
+} else {
+var etiq = c.verificacion === 'pendiente' ? 'Pendiente normativo' : 'Supuesto del cálculo';
+li.appendChild(el('span', { cls: 'chip', txt: etiq }));
+li.appendChild(document.createTextNode(' ' + c.texto));
+estado.condLis.push({ id: c.id, li: li, cb: null, verif: c.verificacion });
+}
+ul.appendChild(li);
+});
+}
+function actualizarCondicionesMarcadas() {
+estado.condLis.forEach(function (c) {
+if (c.cb) c.cb.checked = !!estado.condMarcadas[c.id];
+});
+actualizarEstadoCondiciones();
+}
+function actualizarEstadoCondiciones() {
+var pendientes = 0;
+estado.condLis.forEach(function (c) {
+if (c.li.hidden) return;
+if (c.cb && !c.cb.checked) pendientes++;
+});
+txt('mes-condiciones-estado', pendientes === 0
+? 'Las condiciones que dependen de usted están confirmadas.'
+: pendientes === 1 ? 'Tiene 1 condición por confirmar.' : 'Tiene ' + pendientes + ' condiciones por confirmar.');
+}
+function construirAyuda(caso) {
+var cont = $('mes-ayuda');
+vaciar(cont);
+(caso.ayuda || []).forEach(function (t) { cont.appendChild(el('p', { txt: t })); });
+if (!cont.firstChild) cont.appendChild(el('p', { txt: 'Este caso no tiene notas de lectura.' }));
+}
+function limpiarSeccionesMes() {
+vaciar($('mes-comparativo'));
+vaciar($('mes-conclusiones'));
+vaciar($('mes-cifras'));
+vaciar($('mes-todo'));
+vaciar($('mes-salvedades'));
+vaciar($('mes-pasos'));
+$('mes-cambio').hidden = true;
+$('mes-salvedades-caja').hidden = true;
+}
+/** Resultado de un caso con los datos actuales. El texto sale del motor. */
+function pintarMesTipo() {
+var caso = Datos.casos[estado.caso];
+var esc = estado.escenario;
+var resumen = $('mes-resumen');
+if (Object.keys(estado.erroresMes).length > 0) {
+resumen.textContent = 'Corrija el dato marcado en «Sus datos» para actualizar el resultado.';
+limpiarSeccionesMes();
+$('mes-condiciones-estado').textContent = '';
+return;
+}
+var res;
+try {
+res = Motor.calcular(esc.motor, copia(estado.datosMes));
+} catch (e) {
+resumen.textContent = 'No se puede calcular con estos datos: ' + (e && e.message ? e.message : e);
+limpiarSeccionesMes();
+return;
+}
+var c = res.comparativo;
+resumen.textContent = c && c.conclusiones && c.conclusiones.length ? c.conclusiones[0] : 'Vea el resultado en «Cifras clave».';
+pintarCambios(caso, esc, res);
+pintarComparativo(c);
+var ul = $('mes-conclusiones');
+vaciar(ul);
+if (c && c.conclusiones) c.conclusiones.slice(1).forEach(function (t) { ul.appendChild(el('li', { txt: t })); });
+actualizarVisibilidadCondiciones(c);
+pintarCifras(res, esc);
+pintarSalvedades(res.salvedades);
+pintarNotas(caso);
+pintarPasos($('mes-pasos'), res.pasos);
+actualizarEstadoCondiciones();
+}
+function valorDato(caso, k, v) {
+if (v === null || v === undefined) return '—';
+if (typeof v === 'string') return etiquetaOpcion(caso, v);
+if (/ventas|compras/.test(k)) return dinero(v);
+if (/pct/.test(k)) return nfMax2.format(v) + '%';
+return nfMax2.format(v);
+}
+function conDatosDeReferencia(s) {
+var sinPrefijo = s.replace(/^Con (sus|estos) datos(\s*\([^)]*\))?,\s*/, '');
+return sinPrefijo === s ? 'Con los datos de referencia: ' + s : 'Con los datos de referencia, ' + sinPrefijo;
+}
+function pintarCambios(caso, esc, res) {
+var lista = $('mes-cambio-lista');
+vaciar(lista);
+var cambios = [];
+Object.keys(estado.datosMes).forEach(function (k) {
+if (JSON.stringify(estado.datosMes[k]) !== JSON.stringify(esc.datos[k])) {
+cambios.push(etiquetaCampo(caso, k) + ': ' + valorDato(caso, k, esc.datos[k]) + ' → ' + valorDato(caso, k, estado.datosMes[k]));
+}
+});
+var orig = null;
+try { orig = Motor.calcular(esc.motor, copia(esc.datos)); } catch (e) { orig = null; }
+if (cambios.length && orig) {
+if (orig.comparativo && orig.comparativo.conclusiones && orig.comparativo.conclusiones.length) {
+cambios.push(conDatosDeReferencia(orig.comparativo.conclusiones[0]));
+}
+var clave = esc.clave || [];
+var cifras = [];
+clave.forEach(function (k) {
+if (cifras.length >= 4) return;
+if (!(k in res.salidas) || !(k in orig.salidas)) return;
+if (JSON.stringify(res.salidas[k]) === JSON.stringify(orig.salidas[k])) return;
+cifras.push(etiquetaSalida(res, k) + ': ' + fmtSalida(k, orig.salidas[k]) + ' → ' + fmtSalida(k, res.salidas[k]));
+});
+if (cifras.length) cambios.push('Cifras que explican el cambio: ' + cifras.join(' · '));
+}
+cambios.forEach(function (t) { lista.appendChild(el('li', { txt: t })); });
+$('mes-cambio').hidden = cambios.length === 0;
+}
+function pintarComparativo(c) {
+var cont = $('mes-comparativo');
+vaciar(cont);
+$('mes-comparativo-titulo').textContent = c ? c.titulo : '';
+if (!c) return;
+var tabla = el('table', { cls: 'tabla-cifras tabla-comparativa' });
+var thead = el('thead');
+var trh = el('tr');
+c.columnas.forEach(function (col, i) {
+trh.appendChild(el('th', { cls: i > 0 ? 'num' : '', txt: col, attr: { scope: 'col' } }));
+});
+thead.appendChild(trh);
+tabla.appendChild(thead);
+var tbody = el('tbody');
+c.filas.forEach(function (f) {
+var th = el('th', { attr: { scope: 'row' }, txt: f.etiqueta });
+if (f.mejor) th.appendChild(el('span', { cls: 'chip chip--ok', txt: c.etiqueta_mejor || 'Mejor opción' }));
+var tr = el('tr', { cls: f.mejor ? 'fila--mejor' : '' }, [th]);
+f.valores.forEach(function (v) {
+tr.appendChild(el('td', { cls: 'num dato', txt: typeof v === 'number' ? Motor.dinero(v) : String(v) }));
+});
+tbody.appendChild(tr);
+});
+tabla.appendChild(tbody);
+var envoltura = el('div', { cls: 'comparativo__tabla' }, [tabla]);
+cont.appendChild(envoltura);
+var tarjetas = el('div', { cls: 'comparativo__tarjetas' });
+c.filas.forEach(function (f) {
+var dl = el('dl');
+f.valores.forEach(function (v, i) {
+var dd = el('dd', { cls: 'dato', txt: typeof v === 'number' ? Motor.dinero(v) : String(v) });
+dl.appendChild(el('div', { cls: 'tarjeta-opcion__fila' }, [el('dt', { txt: c.columnas[i + 1] || '' }), dd]));
+});
+var titulo = el('p', { cls: 'tarjeta-opcion__titulo', txt: f.etiqueta });
+if (f.mejor) titulo.appendChild(el('span', { cls: 'chip chip--ok', txt: c.etiqueta_mejor || 'Mejor opción' }));
+tarjetas.appendChild(el('div', { cls: f.mejor ? 'tarjeta-opcion tarjeta-opcion--mejor' : 'tarjeta-opcion' }, [titulo, dl]));
+});
+cont.appendChild(tarjetas);
+}
+function actualizarVisibilidadCondiciones(c) {
+estado.condLis.forEach(function (k) {
+var est = c && c.condiciones ? c.condiciones[k.id] : undefined;
+k.li.hidden = !!(est && est.aplica === false);
+});
+}
+function etiquetaSalida(res, k) {
+if (res.etiquetas && res.etiquetas[k]) return res.etiquetas[k];
+return k.replace(/_/g, ' ').replace(/^./, function (c) { return c.toUpperCase(); });
+}
+function fmtSalida(k, v) {
+if (typeof v === 'boolean') return v ? 'Sí' : 'No';
+if (typeof v === 'string') return v;
+if (typeof v === 'number') {
+if (/^efecto_/.test(k)) return efecto(v).t;
+if (/pct/.test(k)) return nfMax2.format(v) + '%';
+return Motor.dinero(v);
+}
+return String(v);
+}
+function pintarCifras(res, esc) {
+var claves = Object.keys(res.salidas);
+var clave = (esc.clave || []).filter(function (k) { return k in res.salidas; });
+var tabla = el('table', { cls: 'tabla-cifras' });
+var thead = el('thead', null, [el('tr', null, [el('th', { txt: 'Concepto', attr: { scope: 'col' } }), el('th', { cls: 'num', txt: 'Valor', attr: { scope: 'col' } })])]);
+tabla.appendChild(thead);
+var tb = el('tbody');
+clave.forEach(function (k) {
+tb.appendChild(el('tr', null, [el('th', { txt: etiquetaSalida(res, k), attr: { scope: 'row' } }), el('td', { cls: 'num dato', txt: fmtSalida(k, res.salidas[k]) })]));
+});
+tabla.appendChild(tb);
+var cifras = $('mes-cifras');
+vaciar(cifras);
+cifras.appendChild(tabla);
+var t2 = el('table', { cls: 'tabla-cifras' });
+t2.appendChild(el('thead', null, [el('tr', null, [el('th', { txt: 'Concepto', attr: { scope: 'col' } }), el('th', { cls: 'num', txt: 'Valor', attr: { scope: 'col' } })])]));
+var tb2 = el('tbody');
+claves.forEach(function (k) {
+tb2.appendChild(el('tr', null, [el('th', { txt: etiquetaSalida(res, k), attr: { scope: 'row' } }), el('td', { cls: 'num dato', txt: fmtSalida(k, res.salidas[k]) })]));
+});
+t2.appendChild(tb2);
+var todo = $('mes-todo');
+vaciar(todo);
+todo.appendChild(t2);
+$('sum-todo').textContent = 'Ver todo el detalle (' + claves.length + ' cifras)';
+}
+function pintarSalvedades(lista) {
+var ul = $('mes-salvedades');
+vaciar(ul);
+(lista || []).forEach(function (s) {
+var et = ETIQUETA_SALVEDAD[s.tipo] || s.tipo;
+ul.appendChild(el('li', null, [el('strong', { txt: et + '. ' }), document.createTextNode(s.texto)]));
+});
+$('mes-salvedades-caja').hidden = !(lista && lista.length);
+}
+function pintarNotas(caso) {
+var ul = $('mes-notas');
+vaciar(ul);
+(caso.notas_fijas || []).forEach(function (n) { ul.appendChild(el('li', { txt: n.texto })); });
+$('mes-notas-caja').hidden = !(caso.notas_fijas && caso.notas_fijas.length);
+}
+var ESTATUS_FUND = { vigente: 'Vigente', dof: 'Publicada en el DOF' };
+function construirFundamento(id) {
+var f = Datos.fundamentos[id];
+if (!f) return el('p', { cls: 'meta', txt: 'Sin fundamento verificado' });
+var ley = Datos.leyes[f.ley] || {};
+var meta = el('p', { cls: 'meta' }, [
+document.createTextNode((ley.ley || '') + ' · ' + (ESTATUS_FUND[f.estatus] || f.estatus) + (ley.referencia ? ' · ' + ley.referencia : ''))
+]);
+var hijos = [el('p', { txt: f.descripcion || '' })];
+if (f.literal) hijos.push(el('blockquote', { txt: '«' + f.literal + '»' }));
+hijos.push(meta);
+if (ley.url) hijos.push(el('p', null, [el('a', { txt: 'Ver fuente oficial', attr: { href: ley.url, target: '_blank', rel: 'noopener noreferrer' } })]));
+return el('details', { cls: 'paso-fund' }, [el('summary', { txt: f.articulo }), el('div', null, hijos)]);
+}
+function valorPaso(concepto, v) {
+if (typeof v === 'boolean') return v ? 'Sí' : 'No';
+if (typeof v === 'string') return v;
+if (typeof v === 'number') {
+if (/%|equilibrio/i.test(concepto)) return nfMax2.format(v) + '%';
+if (/Importaciones rebasan/i.test(concepto)) return String(v);
+return Motor.dinero(v);
+}
+return String(v);
+}
+function pintarPasos(cont, pasos) {
+vaciar(cont);
+if (!pasos || !pasos.length) return;
+var tabla = el('table', { cls: 'tabla-cifras' });
+tabla.appendChild(el('thead', null, [el('tr', null, [
+el('th', { txt: 'Paso', attr: { scope: 'col' } }),
+el('th', { txt: 'Cálculo', attr: { scope: 'col' } }),
+el('th', { cls: 'num', txt: 'Valor', attr: { scope: 'col' } }),
+el('th', { txt: 'Fundamento', attr: { scope: 'col' } })
+])]));
+var tb = el('tbody');
+pasos.forEach(function (p) {
+var fund = el('td');
+var vistos = {};
+(p.fundamento || []).forEach(function (id) {
+if (vistos[id]) return;
+vistos[id] = true;
+fund.appendChild(construirFundamento(id));
+});
+if (!(p.fundamento || []).length) fund.appendChild(el('span', { cls: 'meta', txt: '—' }));
+tb.appendChild(el('tr', null, [
+el('td', { txt: p.concepto }),
+el('td', { cls: 'dato', txt: formulaTxt(p.formula || '') }),
+el('td', { cls: 'num dato', txt: valorPaso(p.concepto, p.valor) }),
+fund
+]));
+});
+tabla.appendChild(tb);
+cont.appendChild(tabla);
+}
+function inicializarOptar() {
+var sel = $('opt-regimen');
+var caso0 = Datos.casos[0];
+(caso0.opciones.regimen || []).forEach(function (v) {
+sel.appendChild(el('option', { txt: etiquetaOpcion(caso0, v), attr: { value: String(v) } }));
+});
+var ej = $('sel-ejemplo');
+ej.appendChild(el('option', { txt: 'Elija un ejemplo', attr: { value: '' } }));
+Datos.casos.forEach(function (c) {
+(c.variantes || []).forEach(function (v) {
+if ((v.motor || c.motor) !== 'iva7_arbol') return;
+estado.ejemplosOptar.push({ titulo: v.titulo, datos: v.datos });
+ej.appendChild(el('option', { txt: v.titulo, attr: { value: String(estado.ejemplosOptar.length - 1) } }));
+});
+});
+$('btn-cargar-optar').addEventListener('click', function () {
+var v = ej.value;
+if (v === '') { $('opt-msg').textContent = 'Elija un ejemplo de la lista.'; return; }
+cargarOptar(estado.ejemplosOptar[Number(v)].datos);
+$('opt-msg').textContent = 'Se cargó el ejemplo. Puede cambiar cualquier respuesta.';
+});
+sel.addEventListener('change', recalcularOptar);
+['opt-tasa0', 'opt-exentos', 'opt-retienen', 'opt-saldos'].forEach(function (id) {
+$(id).addEventListener('change', recalcularOptar);
+});
+$('opt-mes').addEventListener('input', recalcularOptar);
+$('opt-mes').addEventListener('change', function () {
+var r = validarMesOptar();
+if (r.valor !== undefined) $('opt-mes').value = String(r.valor);
+});
+$('btn-ver-caso').addEventListener('click', function () {
+var idx = Number($('btn-ver-caso').dataset.caso || '0');
+activarPestana(1, true);
+seleccionarCaso(idx);
+});
+recalcularOptar();
+}
+function cargarOptar(datos) {
+$('opt-regimen').value = datos.regimen === null || datos.regimen === undefined ? '' : String(datos.regimen);
+$('opt-tasa0').checked = !!datos.actos_tasa_cero;
+$('opt-exentos').checked = !!datos.actos_exentos;
+$('opt-retienen').checked = !!datos.le_retienen;
+$('opt-saldos').checked = !!datos.saldos_a_favor_previos;
+$('opt-mes').value = String(datos.mes_en_que_rebasa_tope || 0);
+recalcularOptar();
+}
+function validarMesOptar() {
+var t = $('opt-mes').value;
+var err = $('opt-mes-error');
+if (String(t).trim() === '') { err.textContent = 'Capture un mes del 1 al 12, o 0 si no rebasa el tope.'; err.hidden = false; return { msg: err.textContent }; }
+var r = Motor.parseImporte(t, { pegado: false });
+var msg = null;
+if (r.error) msg = r.error;
+else if (!Number.isInteger(r.valor) || r.valor < 0 || r.valor > 12) msg = 'Capture un mes del 1 al 12, o 0 si no rebasa el tope.';
+if (msg) { err.textContent = msg; err.hidden = false; $('opt-mes').setAttribute('aria-invalid', 'true'); return { msg: msg }; }
+err.textContent = '';
+err.hidden = true;
+$('opt-mes').removeAttribute('aria-invalid');
+return { valor: r.valor };
+}
+function recalcularOptar() {
+var m = validarMesOptar();
+var ruta = $('opt-ruta');
+var enlace = $('opt-caso-enlace');
+var datosDl = $('opt-datos');
+var salv = $('opt-salvedades');
+vaciar(datosDl); vaciar(salv); vaciar($('opt-pasos'));
+datosDl.hidden = true; salv.hidden = true; enlace.hidden = true;
+if (m.msg) {
+ruta.textContent = 'Corrija el mes para ver el resultado.';
+return;
+}
+var datos = {
+regimen: $('opt-regimen').value === '' ? null : $('opt-regimen').value,
+actos_tasa_cero: $('opt-tasa0').checked,
+actos_exentos: $('opt-exentos').checked,
+le_retienen: $('opt-retienen').checked,
+saldos_a_favor_previos: $('opt-saldos').checked,
+mes_en_que_rebasa_tope: m.valor
+};
+var res;
+try {
+res = Motor.calcular('iva7_arbol', datos);
+} catch (e) {
+ruta.textContent = 'No se puede calcular con estos datos: ' + (e && e.message ? e.message : e);
+return;
+}
+ruta.textContent = res.salidas.ruta_texto || 'Responda las preguntas para ver el resultado.';
+if (res.salidas.ruta === '4.1' || res.salidas.ruta === '4.2') {
+enlace.hidden = false;
+$('btn-ver-caso').dataset.caso = res.salidas.ruta === '4.1' ? '0' : '1';
+}
+var filas = [];
+if (res.salidas.mes_rebasa_tope !== undefined) filas.push(['Mes en que rebasa el tope', String(res.salidas.mes_rebasa_tope)]);
+if (res.salidas.mes_salida_opcion !== undefined) filas.push(['Mes en que deja la opción', String(res.salidas.mes_salida_opcion)]);
+if (res.salidas.tope_aplicable !== undefined) {
+var tope = res.salidas.tope_aplicable;
+filas.push(['Tope aplicable', typeof tope === 'number' ? Motor.dinero(tope) : String(tope)]);
+}
+filas.forEach(function (f) {
+datosDl.appendChild(el('div', { cls: 'tarjeta-opcion__fila' }, [el('dt', { txt: f[0] }), el('dd', { txt: f[1] })]));
+});
+datosDl.hidden = filas.length === 0;
+(res.salvedades || []).forEach(function (s) {
+salv.appendChild(el('li', null, [el('strong', { txt: (ETIQUETA_SALVEDAD[s.tipo] || s.tipo) + '. ' }), document.createTextNode(s.texto)]));
+});
+salv.hidden = !(res.salvedades && res.salvedades.length);
+pintarPasos($('opt-pasos'), res.pasos);
+}
+function iniciar() {
+estado.persona = $('persona-pm').checked ? 'pm' : 'pf';
+estado.tasa = document.querySelector('input[name="tasa"]:checked') && document.querySelector('input[name="tasa"]:checked').value === '0.08' ? P.frontera : P.general;
+construirCuadro();
+refrescar();
+seleccionarCaso(0);
+inicializarOptar();
+activarPestana(0, false);
+aplicarInstructor();
+}
+iniciar();
+})();
+</script>
+</body>
+</html>

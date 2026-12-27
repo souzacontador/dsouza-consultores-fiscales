@@ -13,8 +13,8 @@ export default function CalculadorasPremium() {
       <Seo path="/calculadoras-premium" />
       <Hero
         eyebrow="Calculadoras premium"
-        title="Herramientas premium para facturar con orden"
-        subtitle="Revisa tus facturas antes de timbrar con las reglas y los catálogos del SAT. Elige una herramienta para comenzar."
+        title="Herramientas premium para tus facturas y tu IVA"
+        subtitle="Revisa tus facturas antes de timbrar y compara tus opciones de IVA para 2027. Elige una herramienta para comenzar."
         secondary={{ label: 'Ver calculadoras fiscales', to: '/calculadoras' }}
         ctaLabel="Resuelve tus dudas por WhatsApp"
       />

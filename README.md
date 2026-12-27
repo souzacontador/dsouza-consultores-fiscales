@@ -98,7 +98,8 @@ carga y no se mide nada.
   (`python HERRAMIENTAS/generar_web.py`) e incluye los catálogos del SAT. Para actualizarla:
   `CLAVES_SAT_HTML=<ruta>/WEB/claves-sat.html npm run calculadoras -- claves-sat`, y ajustar
   la fecha del catálogo en `local.fuente`. La página avisa sola cuando su catálogo cumple
-  60 días.
+  60 días. `iva-7-resico-2027` también es premium; su fuente es
+  `content/calculadoras/iva-7-resico-2027.html`.
 
 ## Pre-render del cuerpo (HTML completo sin JavaScript)
 
