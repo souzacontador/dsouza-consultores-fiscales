@@ -251,6 +251,13 @@ input[aria-invalid="true"], .celda-cuadro input[aria-invalid="true"] { border: 2
 .dialogo h3 { margin: 14px 0 6px; }
 .dialogo .barra { justify-content: flex-end; }
 #pegar-texto { min-height: 120px; font-family: ui-monospace, Consolas, monospace; font-size: 0.9rem; resize: vertical; width: 100%; }
+.archivo { display: block; width: 100%; min-height: 44px; padding: 8px; border: 1px dashed var(--teal); border-radius: 8px; background: #fff; font: inherit; }
+.archivo::file-selector-button { font: inherit; font-weight: 600; min-height: 36px; padding: 4px 12px; margin-right: 10px; border: 1px solid var(--teal); border-radius: 6px; background: #fff; color: var(--teal); cursor: pointer; }
+.archivo:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+.barra--fija { position: sticky; bottom: -16px; margin: 8px 0 -16px; padding: 10px 0; background: #fff; border-top: 1px solid var(--borde); }
+.archivo-estado { margin: 8px 0; font-weight: 600; overflow-wrap: anywhere; }
+.archivo-estado:empty { display: none; }
+.tabla-pegado tr.suma th, .tabla-pegado tr.suma td { font-weight: 700; background: var(--fondo); }
 #pegar-texto:focus-visible { outline: 3px solid var(--teal); }
 
 /* Pie */
@@ -308,6 +315,12 @@ input[aria-invalid="true"], .celda-cuadro input[aria-invalid="true"] { border: 2
   .cuadro-pie-hidden { display: none; }
   .tabla-wrap-simple table, .tabla-pegado { min-width: 0; }
   .tabla-wrap-simple thead { display: none; }
+  .tabla-pegado, .tabla-pegado tbody { display: block; }
+  .tabla-pegado tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 10px; padding: 8px 6px; border-bottom: 1px solid var(--borde); }
+  .tabla-pegado tr th { grid-column: 1 / -1; }
+  .tabla-pegado tr th, .tabla-pegado tr td { padding: 0; border: 0; overflow-wrap: anywhere; }
+  .tabla-pegado tr td.num { text-align: left; }
+  .tabla-pegado td::before { content: attr(data-label); display: block; font-size: 0.85rem; color: var(--gris); }
 }
 .comparativo__tarjetas .tarjeta-opcion { border: 1px solid var(--borde); border-radius: 10px; padding: 10px 12px; margin: 0 0 10px; background: #fff; }
 .comparativo__tarjetas .tarjeta-opcion--mejor { border-color: var(--teal); }
@@ -436,7 +449,8 @@ input[aria-invalid="true"], .celda-cuadro input[aria-invalid="true"] { border: 2
       <h3 id="acc-titulo">Datos del cuadro</h3>
       <p class="marca-hipotetico" id="marca-hipotetico" hidden>Datos hipotéticos</p>
       <div class="barra">
-        <button type="button" class="boton" id="btn-ejemplo">Cargar ejemplo</button>
+        <button type="button" class="boton" id="btn-archivo" aria-haspopup="dialog">Cargar archivo de Excel</button>
+        <button type="button" class="boton boton--sec" id="btn-ejemplo">Cargar ejemplo</button>
         <button type="button" class="boton boton--sec" id="btn-pegar">Pegar desde Excel</button>
         <button type="button" class="boton boton--sec" id="btn-limpiar">Limpiar</button>
       </div>
@@ -695,11 +709,18 @@ input[aria-invalid="true"], .celda-cuadro input[aria-invalid="true"] { border: 2
     <h3>Primeros pasos</h3>
     <ol class="lista-simple">
       <li><strong>Elija su tipo de contribuyente</strong> arriba: persona física o persona moral.</li>
-      <li><strong>En «Mi año»</strong> capture, mes por mes, sin IVA: ingresos cobrados, IVA acreditable, IVA retenido por sus clientes y, si quiere cotejar, el IVA que pagó. Puede pegar desde Excel o cargar el ejemplo.</li>
+      <li><strong>En «Mi año»</strong> capture, mes por mes, sin IVA: ingresos cobrados, IVA acreditable, IVA retenido por sus clientes y, si quiere cotejar, el IVA que pagó. Puede cargar un archivo de Excel, pegar un bloque copiado o cargar el ejemplo.</li>
       <li><strong>Lea el resultado</strong> arriba del cuadro. Si usa 8%, verá dos escenarios: si el 8% se prorroga y si le corresponde el 16%.</li>
       <li><strong>En «Un mes tipo»</strong> compare un mes con casos de ejemplo, con sus condiciones y su fundamento.</li>
       <li><strong>En «¿Puedo optar?»</strong> responda las preguntas de entrada y revise los requisitos.</li>
     </ol>
+    <h3>Cargar un archivo de Excel</h3>
+    <ul class="lista-simple">
+      <li>Debe ser un archivo .xlsx con una fila de encabezados y un renglón por mes. Los nombres que reconoce son: Periodo (o Mes), Ingresos, IVA acreditable, IVA retenido e IVA pagado, en cualquier orden.</li>
+      <li>Antes de aplicar, verá los importes leídos y sus totales para compararlos con su archivo.</li>
+      <li>Al aplicar, el cuadro completo se reemplaza con los datos del archivo.</li>
+      <li>También puede cargar el cuadro en Excel que descarga esta página, para continuar otro día.</li>
+    </ul>
     <h3>Teclado</h3>
     <ul class="lista-simple">
       <li>Enter baja al mes siguiente en la misma columna.</li>
@@ -707,7 +728,7 @@ input[aria-invalid="true"], .celda-cuadro input[aria-invalid="true"] { border: 2
       <li>Un dato inválido se marca en rojo con su mensaje; el resultado se detiene hasta corregirlo.</li>
     </ul>
     <h3>Privacidad</h3>
-    <p>Los datos que captura no se envían a ningún servidor ni se guardan en el navegador: se pierden al cerrar o recargar la página. Para conservarlos, descargue el informe en Word, el resumen en PDF o el cuadro en Excel.</p>
+    <p>Los datos que captura no se envían a ningún servidor ni se guardan en el navegador: se pierden al cerrar o recargar la página. El archivo de Excel que carga se lee en su propio equipo y tampoco se envía. Para conservarlos, descargue el informe en Word, el resumen en PDF o el cuadro en Excel.</p>
     <h3>Qué no hace</h3>
     <p>No calcula el ISR, no presenta avisos ni declaraciones y no sustituye la revisión de su caso con su contador.</p>
   </div>
@@ -735,6 +756,35 @@ input[aria-invalid="true"], .celda-cuadro input[aria-invalid="true"] { border: 2
     <ul class="lista-avisos" id="pegar-avisos" hidden></ul>
     <div class="barra">
       <button type="button" class="boton" id="btn-aplicar" disabled>Aplicar</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="dlg-archivo" class="dialogo dialogo--ancho" aria-labelledby="archivo-titulo">
+  <div class="dialogo__cuerpo">
+    <div class="seccion-cab">
+      <h2 id="archivo-titulo">Cargar archivo de Excel</h2>
+      <button type="button" class="boton boton--sec" id="btn-archivo-cerrar">Cancelar</button>
+    </div>
+    <p class="nota">El archivo debe tener una fila de encabezados y un renglón por mes: <strong>Periodo, Ingresos (sin IVA), IVA acreditable, IVA retenido e IVA pagado</strong>. Se lee en su equipo: no se envía ni se guarda.</p>
+    <label for="archivo-input">Archivo .xlsx</label>
+    <input type="file" id="archivo-input" class="archivo" accept=".xlsx,.xlsm,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+    <p id="archivo-estado" class="archivo-estado" role="status"></p>
+    <ul class="lista-errores" id="archivo-errores" hidden></ul>
+    <ul class="lista-avisos" id="archivo-avisos" hidden></ul>
+    <div id="archivo-vista" hidden>
+      <h3>Datos leídos</h3>
+      <div class="tabla-wrap-simple">
+        <table class="tabla-pegado">
+          <thead>
+            <tr><th scope="col">Mes</th><th scope="col" class="num">Ingresos</th><th scope="col" class="num">IVA acreditable</th><th scope="col" class="num">IVA retenido</th><th scope="col" class="num">IVA pagado</th></tr>
+          </thead>
+          <tbody id="archivo-cuerpo"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="barra barra--fija">
+      <button type="button" class="boton" id="btn-archivo-aplicar" disabled>Aplicar</button>
     </div>
   </div>
 </dialog>
@@ -1598,61 +1648,93 @@ return f;
 }
 /* ---------- Lectura de celdas pegadas desde Excel ---------- */
 const NOMBRE_COL = { I: 'Ingresos', A: 'IVA acreditable', R: 'IVA retenido', P: 'IVA pagado' };
+const AJENA = /\bisr\b|excedente|a cargo|diferencia|saldo|ahorro|\bopcion\b|exent|no gravad|no objeto|^iva\b.*ingres/;
 function mapearEncabezado(celdas) {
 const mapa = { mes: -1, I: -1, A: -1, R: -1, P: -1 };
 const ignoradas = [];
+const problemas = [];
 let reconocidas = 0;
 celdas.forEach((c, j) => {
 const n = NORM(c);
 if (!n) return;
-if (/\bisr\b/.test(n)) {
+let k = null;
+if (AJENA.test(n)) k = null;
+else if (/^(periodo|mes)\b/.test(n)) k = 'mes';
+else if (/ingres/.test(n)) k = 'I';
+else if (/acredit/.test(n)) k = 'A';
+else if (/retenid|retencion/.test(n)) k = 'R';
+else if (/pagad/.test(n)) k = 'P';
+if (!k) {
 ignoradas.push(c);
 return;
 }
-if (/^(periodo|mes)\b/.test(n)) mapa.mes = j;
-else if (/ingres/.test(n)) mapa.I = j;
-else if (/acredit/.test(n)) mapa.A = j;
-else if (/retenid/.test(n)) mapa.R = j;
-else if (/pagad/.test(n)) mapa.P = j;
-else {
-ignoradas.push(c);
+if (mapa[k] >= 0) {
+problemas.push('Hay dos columnas que parecen «' + (k === 'mes' ? 'Mes' : NOMBRE_COL[k]) + '»: «' + celdas[mapa[k]] + '» y «' + c + '». Deje solo una.');
 return;
 }
+if (k === 'I' && /\b(con|mas) iva\b|iva inclui/.test(n)) problemas.push('La columna «' + c + '» parece incluir el IVA. Los ingresos deben ir sin IVA.');
+mapa[k] = j;
 reconocidas++;
 });
-return reconocidas ? { mapa, ignoradas } : null;
+return reconocidas ? { mapa, ignoradas, problemas, reconocidas } : null;
+}
+function buscarEncabezado(filas) {
+let mejor = null;
+filas.forEach((f, i) => {
+const e = mapearEncabezado(f.celdas);
+if (e && (!mejor || e.reconocidas > mejor.reconocidas)) mejor = Object.assign(e, { inicio: i });
+});
+if (mejor && mejor.mapa.mes < 0) {
+for (const f of filas.slice(mejor.inicio + 1)) {
+const j = f.celdas.findIndex((c) => mesDeCelda(c) >= 0);
+if (j >= 0) {
+if (![mejor.mapa.I, mejor.mapa.A, mejor.mapa.R, mejor.mapa.P].includes(j)) mejor.mapa.mes = j;
+break;
+}
+}
+}
+return mejor;
+}
+function mesDeCelda(texto) {
+const directo = indiceMes(texto);
+if (directo >= 0) return directo;
+const n = NORM(texto);
+const fecha = /^\d{2}\/(\d{2})\/\d{4}$/.exec(n);
+if (fecha) return Number(fecha[1]) - 1;
+const conAnio = /^([a-z]+)(?: de(?:l)? | ?[-\/] ?| )(?:20)?\d{2}$/.exec(n);
+return conAnio ? indiceMes(conAnio[1]) : -1;
 }
 function fallo(errores, avisos) {
 return { ok: false, filas: filasVacias(), mesesLeidos: [], errores, avisos };
 }
 function leerPegado(texto) {
+const filas = (texto === null || texto === undefined ? '' : String(texto))
+.split(/\r?\n/)
+.map((l) => l.split('\t').map((c) => c.trim()))
+.filter((f) => f.some((c) => c !== ''))
+.map((celdas, i) => ({ n: i + 1, celdas }));
+if (!filas.length) return fallo(['No hay datos que leer. Copie las celdas desde Excel y péguelas aquí.'], []);
+return leerTabla(filas, false);
+}
+function leerTabla(tabla, deArchivo) {
 const errores = [];
 const avisos = [];
 const filas = filasVacias();
 const mesesLeidos = [];
-const lineas = (texto === null || texto === undefined ? '' : String(texto))
-.split(/\r?\n/)
-.map((l) => l.split('\t').map((c) => c.trim()))
-.filter((f) => f.some((c) => c !== ''));
-if (!lineas.length) return fallo(['No hay datos que leer. Copie las celdas desde Excel y péguelas aquí.'], avisos);
-let encabezado = null;
-let inicio = 0;
-for (let i = 0; i < lineas.length; i++) {
-const e = mapearEncabezado(lineas[i]);
-if (e) {
-encabezado = e;
-inicio = i;
-break;
-}
-}
+const lineas = tabla.map((f) => f.celdas);
+const encabezado = buscarEncabezado(tabla);
+const inicio = encabezado ? encabezado.inicio : 0;
+const omitida = (t) => { if (!deArchivo) avisos.push(t); };
+let trasTotal = false;
 if (encabezado) {
-for (let i = 0; i < inicio; i++) avisos.push('Se ignoró la fila ' + (i + 1) + ' «' + lineas[i].filter(Boolean).join(' ') + '» (antes del encabezado).');
-encabezado.ignoradas.forEach((c) => avisos.push('Se ignoró la columna «' + c + '»: no es IVA.'));
+for (let i = 0; i < inicio; i++) omitida('Se ignoró la fila ' + tabla[i].n + ' «' + lineas[i].filter(Boolean).join(' ') + '» (antes del encabezado).');
+if (encabezado.ignoradas.length) avisos.push('No se usan estas columnas: ' + encabezado.ignoradas.map((c) => '«' + c + '»').join(', ') + '.');
+encabezado.problemas.forEach((p) => errores.push(p));
 }
 const mapa = encabezado ? encabezado.mapa : null;
 const conMes = encabezado
 ? mapa.mes >= 0
-: lineas.some((f) => indiceMes(f.find((c) => c !== '')) >= 0);
+: lineas.some((f) => mesDeCelda(f.find((c) => c !== '')) >= 0);
 const vistos = new Set();
 let consecutivo = 0;
 let maxColumnas = 0;
@@ -1680,10 +1762,11 @@ mesesLeidos.push(mes);
 };
 for (let i = encabezado ? inicio + 1 : 0; i < lineas.length; i++) {
 const fila = lineas[i];
-const numero = i + 1;
+const numero = tabla[i].n;
 const primera = fila.find((c) => c !== '') || '';
-if (NORM(primera).indexOf('total') === 0) {
-avisos.push('Se ignoró la fila ' + numero + ' (Totales).');
+if (/^((sub)?total|suma)/.test(NORM(primera))) {
+if (!/^sub|(trim|bim|sem|cuatrim)/.test(NORM(primera))) trasTotal = true;
+omitida('Se ignoró la fila ' + numero + ' (Totales).');
 continue;
 }
 if (encabezado) {
@@ -1693,14 +1776,18 @@ const hayImporte = ['I', 'A', 'R', 'P'].some((k) => crudos[k] !== '');
 let mes;
 if (conMes) {
 const txt = celda(mapa.mes);
-if (txt === '') {
-if (hayImporte) errores.push('La fila ' + numero + ' tiene importes pero no dice el mes.');
-else avisos.push('Se ignoró la fila ' + numero + ' (sin mes ni importes).');
+if (deArchivo && trasTotal && mesDeCelda(txt) < 0) {
+if (hayImporte) avisos.push('Se ignoró la fila ' + numero + (txt ? ' («' + txt + '»)' : '') + ', que está después de los totales.');
 continue;
 }
-mes = indiceMes(txt);
+if (txt === '') {
+if (hayImporte) errores.push('La fila ' + numero + ' tiene importes pero no dice el mes.');
+else omitida('Se ignoró la fila ' + numero + ' (sin mes ni importes).');
+continue;
+}
+mes = mesDeCelda(txt);
 if (mes < 0) {
-if (!hayImporte) avisos.push('Se ignoró la fila ' + numero + ' («' + txt + '» no es un mes).');
+if (!hayImporte) omitida('Se ignoró la fila ' + numero + ' («' + txt + '» no es un mes).');
 else errores.push('No reconozco el mes «' + txt + '» en la fila ' + numero + '. Use el nombre del mes o su abreviatura (enero o ene).');
 continue;
 }
@@ -1716,7 +1803,7 @@ registrar(mes, crudos, numero);
 const celdas = fila.slice();
 while (celdas.length && celdas[celdas.length - 1] === '') celdas.pop();
 const noVacias = celdas.filter((c) => c !== '');
-if (noVacias.length === 1 && indiceMes(noVacias[0]) < 0 && /[a-zA-Zá-úñÁ-ÚÑ]/.test(noVacias[0])) {
+if (noVacias.length === 1 && mesDeCelda(noVacias[0]) < 0 && /[a-zA-Zá-úñÁ-ÚÑ]/.test(noVacias[0])) {
 avisos.push('Se ignoró la fila ' + numero + ' («' + noVacias[0] + '»).');
 continue;
 }
@@ -1724,7 +1811,7 @@ let mes;
 let valores;
 if (conMes) {
 const j = celdas.findIndex((c) => c !== '');
-mes = indiceMes(celdas[j]);
+mes = mesDeCelda(celdas[j]);
 if (mes < 0) {
 errores.push('No reconozco el mes «' + celdas[j] + '» en la fila ' + numero + '.');
 continue;
@@ -1744,9 +1831,247 @@ errores.push('Pegó 5 o más columnas de importes sin encabezado. Copie también
 }
 if (errores.length) return fallo(errores, avisos);
 if (!mesesLeidos.length) return fallo(['No encontré filas con meses o importes para leer.'], avisos);
+if (deArchivo) {
+if (!mesesLeidos.some((m) => ['I', 'A', 'R', 'P'].some((k) => filas[m][k] !== null))) return fallo(['El cuadro del archivo no tiene importes.'], avisos);
+const faltan = ['A', 'R', 'P'].filter((k) => mapa[k] < 0).map((k) => '«' + NOMBRE_COL[k] + '»');
+if (faltan.length) avisos.push('El archivo no trae ' + faltan.join(' ni ') + ': queda vacío y cuenta como cero.');
+}
 if (!encabezado) avisos.push('Sin encabezado: las columnas se leyeron en el orden Ingresos, IVA acreditable, IVA retenido, IVA pagado.');
 mesesLeidos.sort((a, b) => a - b);
 return { ok: true, filas, mesesLeidos, errores: [], avisos };
+}
+/* ---------- Lectura de un archivo .xlsx (PRD F-18) ---------- */
+const LIMITE_ARCHIVO = 5 * 1024 * 1024;
+const LIMITE_PARTE = 40 * 1024 * 1024;
+const SIN_CALCULAR = '(fórmula sin calcular)';
+const alerta = (mensaje) => Object.assign(new Error(mensaje), { esAviso: true });
+const DANADO = 'No se pudo leer el archivo: parece dañado. Ábralo en Excel, guárdelo de nuevo como «Libro de Excel (.xlsx)» e intente otra vez.';
+function indiceZip(b) {
+const dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
+let fin = -1;
+for (let i = b.length - 22; i >= 0 && i >= b.length - 65558; i--) {
+if (dv.getUint32(i, true) === 0x06054b50) { fin = i; break; }
+}
+if (fin < 0) throw alerta(DANADO);
+const partes = {};
+const cuantas = dv.getUint16(fin + 10, true);
+let p = dv.getUint32(fin + 16, true);
+for (let k = 0; k < cuantas; k++) {
+if (dv.getUint32(p, true) !== 0x02014b50) throw alerta(DANADO);
+const largoNombre = dv.getUint16(p + 28, true);
+const nombre = new TextDecoder().decode(b.subarray(p + 46, p + 46 + largoNombre));
+partes[nombre.replace(/\\/g, '/').replace(/^\//, '').toLowerCase()] = {
+metodo: dv.getUint16(p + 10, true),
+crc: dv.getUint32(p + 16, true),
+tam: dv.getUint32(p + 20, true),
+pos: dv.getUint32(p + 42, true),
+};
+p += 46 + largoNombre + dv.getUint16(p + 30, true) + dv.getUint16(p + 32, true);
+}
+return { b, dv, partes };
+}
+async function parteZip(z, nombre) {
+const e = z.partes[nombre.toLowerCase()];
+if (!e) return null;
+const inicio = e.pos + 30 + z.dv.getUint16(e.pos + 26, true) + z.dv.getUint16(e.pos + 28, true);
+const crudo = z.b.subarray(inicio, inicio + e.tam);
+let datos = crudo;
+if (e.metodo === 8) {
+if (typeof DecompressionStream === 'undefined') throw alerta('Este navegador no puede abrir archivos de Excel. Actualícelo o use «Pegar desde Excel».');
+const lector = new Blob([crudo]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
+const trozos = [];
+let suma = 0;
+for (;;) {
+const paso = await lector.read();
+if (paso.done) break;
+suma += paso.value.length;
+if (suma > LIMITE_PARTE) {
+lector.cancel();
+throw alerta('El archivo contiene demasiados datos. Deje solo el cuadro de los 12 meses e intente otra vez.');
+}
+trozos.push(paso.value);
+}
+datos = unir(trozos);
+} else if (e.metodo !== 0) throw alerta(DANADO);
+if (crc32(datos) !== e.crc) throw alerta(DANADO);
+return new TextDecoder().decode(datos);
+}
+const ENTIDAD = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
+const sinEntidades = (s) =>
+s.replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos);/gi, (todo, e) => {
+if (e.charAt(0) !== '#') return ENTIDAD[e.toLowerCase()];
+const n = /^#x/i.test(e) ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
+return n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : '';
+});
+function recorrerXml(s, abre, texto, cierra) {
+const re = /<!--[\s\S]*?-->|<!\[CDATA\[([\s\S]*?)\]\]>|<(\/?)(?:[\w.-]+:)?([\w.-]+)((?:"[^"]*"|'[^']*'|[^<>"'])*)>|([^<]+)/g;
+let m;
+while ((m = re.exec(s)) !== null) {
+if (m[1] !== undefined) texto(m[1]);
+else if (m[5] !== undefined) texto(sinEntidades(m[5]));
+else if (m[3] === undefined) continue;
+else if (m[2]) cierra(m[3]);
+else {
+const at = {};
+const ra = /(?:[\w.-]+:)?([\w.-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
+let a;
+while ((a = ra.exec(m[4])) !== null) at[a[1]] = sinEntidades(a[2] === undefined ? a[3] : a[2]);
+abre(m[3], at);
+if (/\/\s*$/.test(m[4])) cierra(m[3]);
+}
+}
+}
+function textosCompartidos(s) {
+const lista = [];
+let actual = '';
+let enT = false;
+let fonetico = false;
+if (!s) return lista;
+recorrerXml(s, (n) => {
+if (n === 'si') actual = '';
+else if (n === 'rPh') fonetico = true;
+else if (n === 't') enT = !fonetico;
+}, (t) => { if (enT) actual += t; }, (n) => {
+if (n === 't') enT = false;
+else if (n === 'rPh') fonetico = false;
+else if (n === 'si') lista.push(actual);
+});
+return lista;
+}
+function estilosFecha(s) {
+const propios = {};
+const salida = [];
+let enXfs = false;
+if (!s) return salida;
+recorrerXml(s, (n, at) => {
+if (n === 'numFmt') propios[at.numFmtId] = at.formatCode || '';
+else if (n === 'cellXfs') enXfs = true;
+else if (n === 'xf' && enXfs) {
+const id = Number(at.numFmtId || 0);
+const f = propios[id];
+salida.push(f !== undefined
+? /[ymd]/i.test(f.replace(/"[^"]*"|\[[^\]]*\]|\\.|_.|\*./g, '').replace(/general/gi, ''))
+: (id >= 14 && id <= 17) || id === 22 || (id >= 27 && id <= 36) || (id >= 50 && id <= 58));
+}
+}, () => {}, (n) => { if (n === 'cellXfs') enXfs = false; });
+return salida;
+}
+function numeroDeCelda(v, esFecha, desde1904) {
+const n = Number(v);
+if (!Number.isFinite(n)) return v;
+if (esFecha && n >= 1) {
+const d = new Date((n + (desde1904 ? 1462 : 0) - 25569) * 864e5);
+const dos = (x) => String(x).padStart(2, '0');
+return dos(d.getUTCDate()) + '/' + dos(d.getUTCMonth() + 1) + '/' + d.getUTCFullYear();
+}
+const r = redondear(n);
+if (Math.abs(n - r) < 1e-6) return Math.abs(r) < 1e15 ? String(r) : r.toFixed(0);
+return /e/i.test(String(n)) ? n.toFixed(6) : String(n);
+}
+function columnaDe(ref) {
+let c = 0;
+const letras = /^[A-Z]+/i.exec(ref);
+if (!letras) return -1;
+letras[0].toUpperCase().split('').forEach((x) => { c = c * 26 + x.charCodeAt(0) - 64; });
+return c - 1;
+}
+function celdasDeHoja(s, textos, fechas, desde1904) {
+const filas = [];
+let fila = null;
+let celda = null;
+let enV = false;
+let fonetico = false;
+let nFila = 0;
+recorrerXml(s, (n, at) => {
+if (n === 'row') {
+nFila = Number(at.r) || nFila + 1;
+fila = { n: nFila, celdas: [] };
+} else if (n === 'c' && fila) {
+const col = at.r ? columnaDe(at.r) : fila.celdas.length;
+celda = { col, tipo: at.t || 'n', estilo: Number(at.s || 0), v: '', formula: false };
+} else if (n === 'f' && celda) celda.formula = true;
+else if (n === 'rPh') fonetico = true;
+else if ((n === 'v' || n === 't') && celda) enV = !fonetico;
+}, (t) => { if (enV) celda.v += t; }, (n) => {
+if (n === 'v' || n === 't') enV = false;
+else if (n === 'rPh') fonetico = false;
+else if (n === 'c' && celda) {
+if (celda.col >= 0 && celda.col < 200) {
+let v = celda.v;
+if (celda.tipo === 's') v = textos[Number(v)] || '';
+else if (v === '' && celda.formula && celda.tipo !== 'str') v = SIN_CALCULAR;
+else if (celda.tipo === 'n' && v !== '') v = numeroDeCelda(v, fechas[celda.estilo], desde1904);
+else if (celda.tipo === 'd') v = v.replace(/^(\d{4})-(\d{2})-(\d{2}).*$/, '$3/$2/$1');
+while (fila.celdas.length < celda.col) fila.celdas.push('');
+fila.celdas[celda.col] = v.trim();
+}
+celda = null;
+} else if (n === 'row' && fila) {
+if (fila.celdas.some((c) => c !== '')) filas.push(fila);
+fila = null;
+}
+});
+return filas;
+}
+async function leerLibro(bytes) {
+const b = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+if (!b.length) throw alerta('El archivo está vacío.');
+if (b.length > LIMITE_ARCHIVO) throw alerta('El archivo pesa más de 5 MB. Deje solo el cuadro de los 12 meses e intente otra vez.');
+if (b[0] === 0xD0 && b[1] === 0xCF) throw alerta('El archivo es de Excel 97-2003 (.xls) o tiene contraseña. Ábralo en Excel y guárdelo como «Libro de Excel (.xlsx)», sin contraseña.');
+if (b[0] !== 0x50 || b[1] !== 0x4B) throw alerta('El archivo no es un libro de Excel (.xlsx).');
+const z = indiceZip(b);
+const libro = await parteZip(z, 'xl/workbook.xml');
+const rels = await parteZip(z, 'xl/_rels/workbook.xml.rels');
+if (!libro || !rels) throw alerta('El archivo no es un libro de Excel (.xlsx). Ábralo en Excel y guárdelo como «Libro de Excel (.xlsx)».');
+const rutas = {};
+recorrerXml(rels, (n, at) => {
+if (n === 'Relationship' && at.Target) rutas[at.Id] = at.Target.charAt(0) === '/' ? at.Target.slice(1) : 'xl/' + at.Target.replace(/^\.\//, '');
+}, () => {}, () => {});
+const hojas = [];
+let desde1904 = false;
+recorrerXml(libro, (n, at) => {
+if (n === 'sheet' && (!at.state || at.state === 'visible')) hojas.push({ nombre: at.name, ruta: rutas[at.id] });
+else if (n === 'workbookPr') desde1904 = at.date1904 === '1' || at.date1904 === 'true';
+}, () => {}, () => {});
+const textos = textosCompartidos(await parteZip(z, 'xl/sharedStrings.xml'));
+const fechas = estilosFecha(await parteZip(z, 'xl/styles.xml'));
+const salida = [];
+for (const h of hojas) {
+const s = h.ruta && /worksheets\//i.test(h.ruta) ? await parteZip(z, h.ruta) : null;
+if (s) salida.push({ nombre: h.nombre, filas: celdasDeHoja(s, textos, fechas, desde1904) });
+}
+return salida;
+}
+function datosPropios(filas) {
+const d = { persona: null, tasa: null };
+filas.slice(0, 6).forEach((f) => {
+const etiqueta = NORM(f.celdas[0]);
+const valor = f.celdas[1] || '';
+if (etiqueta === 'persona') d.persona = /moral/i.test(valor) ? 'pm' : /fisica/.test(NORM(valor)) ? 'pf' : null;
+if (etiqueta === 'tasa del iva del cuadro') d.tasa = [PARAM.general, PARAM.frontera].find((t) => t === Number(valor)) || null;
+});
+return d;
+}
+async function leerArchivo(bytes) {
+const nada = { hoja: null, persona: null, tasa: null };
+let hojas;
+try {
+hojas = await leerLibro(bytes);
+} catch (e) {
+return Object.assign(fallo([e && e.esAviso ? e.message : DANADO], []), nada);
+}
+const utiles = hojas.filter((h) => {
+const e = buscarEncabezado(h.filas);
+return e && e.mapa.I >= 0 && e.mapa.mes >= 0;
+});
+if (!utiles.length) {
+return Object.assign(fallo(['No encontré el cuadro. El archivo debe tener una fila de encabezados con «Periodo» (o «Mes») e «Ingresos», y debajo un renglón por mes. También puede traer «IVA acreditable», «IVA retenido» e «IVA pagado».'], []), nada);
+}
+const h = utiles[0];
+const r = leerTabla(h.filas, true);
+if (r.errores.some((e) => e.indexOf(SIN_CALCULAR) >= 0)) r.errores.push('Hay fórmulas sin resultado guardado. Abra el archivo en Excel, guárdelo y cárguelo otra vez.');
+if (utiles.length > 1) r.avisos.unshift('El archivo tiene ' + utiles.length + ' hojas con cuadro. Solo se leyó «' + h.nombre + '».');
+return Object.assign(r, { hoja: h.nombre }, datosPropios(h.filas));
 }
 /* ---------- Casos originales: port de iva7.ts ---------- */
 const sal = (x) => Object.assign({}, x);
@@ -2310,6 +2635,7 @@ cuadro,
 alterno16,
 ejemplo,
 leerPegado,
+leerArchivo,
 comparativo: calcularComparativo,
 arbol: calcularArbol,
 calcular,
@@ -2948,7 +3274,7 @@ var MESES = Motor.MESES;
 var P = Motor.PARAM;
 var nfMax2 = new Intl.NumberFormat('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
 var nf2 = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-var TXT_VACIO = 'Capture sus importes en el cuadro, pegue un bloque desde Excel o cargue el ejemplo para ver el resultado.';
+var TXT_VACIO = 'Capture sus importes en el cuadro, cargue o pegue sus datos de Excel, o cargue el ejemplo para ver el resultado.';
 var TXT_BLOQUEADO = 'Corrija los datos marcados en rojo para ver el resultado.';
 var TXT_OBLIGATORIO = 'Capture este dato; si no aplica, escriba 0.';
 function dinero(v) { return Motor.dinero(v); }
@@ -3499,6 +3825,99 @@ txt('informe-msg', 'Se generó ' + nombre + '.');
 });
 $('inf-rfc').addEventListener('input', revisarRfc);
 $('btn-imprimir').addEventListener('click', function () { window.print(); });
+function filaVista(nombre, f, clase) {
+var celdas = [el('th', { attr: { scope: 'row' }, txt: nombre })];
+[['Ingresos', f.I], ['IVA acreditable', f.A], ['IVA retenido', f.R], ['IVA pagado', f.P]].forEach(function (x) {
+celdas.push(el('td', { cls: 'num', attr: { 'data-label': x[0] }, txt: x[1] === null || x[1] === undefined ? '—' : nf2.format(x[1]) }));
+});
+return el('tr', clase ? { cls: clase } : null, celdas);
+}
+function listar(id, textos) {
+var ul = $(id);
+vaciar(ul);
+textos.forEach(function (t) { ul.appendChild(el('li', { txt: t })); });
+ul.hidden = !textos.length;
+}
+/* ---------- Cargar archivo de Excel ---------- */
+var archivoDatos = null;
+var archivoTurno = 0;
+function vaciarArchivo() {
+archivoTurno++;
+archivoDatos = null;
+$('btn-archivo-aplicar').disabled = true;
+$('archivo-vista').hidden = true;
+vaciar($('archivo-cuerpo'));
+listar('archivo-errores', []);
+listar('archivo-avisos', []);
+txt('archivo-estado', '');
+}
+function mostrarArchivo(r, nombre) {
+var suma = { I: null, A: null, R: null, P: null };
+if (!r.ok) {
+txt('archivo-estado', 'No se pudo usar «' + nombre + '».');
+var primeros = r.errores.slice(0, 6);
+if (r.errores.length > 6) primeros.push('Hay ' + (r.errores.length - 6) + ' avisos más. Corrija estos y vuelva a cargar el archivo.');
+listar('archivo-errores', primeros);
+return;
+}
+r.mesesLeidos.forEach(function (i) {
+['I', 'A', 'R', 'P'].forEach(function (k) {
+if (r.filas[i][k] !== null) suma[k] = Motor.redondear((suma[k] || 0) + r.filas[i][k]);
+});
+$('archivo-cuerpo').appendChild(filaVista(MESES[i], r.filas[i]));
+});
+$('archivo-cuerpo').appendChild(filaVista('Total', suma, 'suma'));
+var avisos = r.avisos.slice();
+if (r.tasa || r.persona) {
+avisos.push('El archivo indica ' + [r.persona ? (r.persona === 'pm' ? 'persona moral' : 'persona física') : '', r.tasa ? 'tasa del ' + porcentaje(r.tasa) : ''].filter(Boolean).join(' y ') + ': también se aplicará.');
+}
+if (hayAlgo()) avisos.push('Al aplicar, se reemplaza todo lo que ya está capturado en el cuadro.');
+if ($('inf-nombre').value.trim() || $('inf-rfc').value.trim()) avisos.push('El nombre y el RFC del informe no cambian con el archivo: revíselos.');
+listar('archivo-avisos', avisos);
+$('archivo-vista').hidden = false;
+txt('archivo-estado', 'Se leyó «' + nombre + '», hoja «' + r.hoja + '». Compare los totales con su archivo y pulse Aplicar.');
+archivoDatos = r;
+$('btn-archivo-aplicar').disabled = false;
+}
+$('btn-archivo').addEventListener('click', function () {
+vaciarArchivo();
+$('archivo-input').value = '';
+$('dlg-archivo').showModal();
+$('archivo-input').focus();
+});
+$('archivo-input').addEventListener('change', function () {
+var f = this.files && this.files[0];
+vaciarArchivo();
+if (!f) return;
+var turno = archivoTurno;
+txt('archivo-estado', 'Leyendo «' + f.name + '»…');
+var lectura = f.size > 5 * 1024 * 1024
+? Promise.resolve({ ok: false, errores: ['El archivo pesa más de 5 MB. Deje solo el cuadro de los 12 meses e intente otra vez.'] })
+: f.arrayBuffer().then(Motor.leerArchivo, function () {
+return { ok: false, errores: ['El navegador no pudo abrir el archivo. Si lo tiene abierto en Excel, ciérrelo y vuelva a elegirlo.'] };
+});
+lectura.then(function (r) { if (turno === archivoTurno) mostrarArchivo(r, f.name); });
+});
+$('btn-archivo-cerrar').addEventListener('click', function () { $('dlg-archivo').close(); });
+$('dlg-archivo').addEventListener('close', function () { if (!this.open) vaciarArchivo(); });
+$('btn-archivo-aplicar').addEventListener('click', function () {
+if (!archivoDatos) return;
+var r = archivoDatos;
+$('dlg-archivo').close();
+vaciarArchivo();
+if (r.persona) { estado.persona = r.persona; marcarRadio('persona', r.persona); }
+if (r.tasa) { estado.tasa = r.tasa; marcarRadio('tasa', String(r.tasa)); }
+var esEjemplo = [0.16, 0.08].some(function (t) { return JSON.stringify(Motor.ejemplo(t)) === JSON.stringify(r.filas); });
+aplicarFilas(r.filas, todosLosMeses(), esEjemplo);
+var n = r.mesesLeidos.filter(function (i) { var f = r.filas[i]; return f.I !== null || f.A !== null || f.R !== null || f.P !== null; }).length;
+mensaje('Se cargaron ' + n + (n === 1 ? ' mes' : ' meses') + ' del archivo.');
+$('btn-archivo').focus();
+});
+function marcarRadio(nombre, valor) {
+qa('input[name="' + nombre + '"]').forEach(function (rb) { rb.checked = rb.value === valor; });
+}
+cerrableAlClicFuera($('dlg-archivo'));
+/* ---------- Pegar desde Excel ---------- */
 var pegarDatos = null;
 function abrirPegar(texto) {
 $('pegar-texto').value = texto || '';
@@ -3525,14 +3944,7 @@ errores.hidden = !(r.errores && r.errores.length);
 avisos.hidden = !(r.avisos && r.avisos.length);
 var mesesLeidos = r.mesesLeidos || [];
 if (r.ok && (r.errores || []).length === 0 && mesesLeidos.length > 0) {
-mesesLeidos.forEach(function (i) {
-var f = r.filas[i];
-var celdas = [MESES[i], f.I, f.A, f.R, f.P].map(function (v, j) {
-if (j === 0) return el('th', { attr: { scope: 'row' }, txt: v });
-return el('td', { cls: 'num', txt: v === null || v === undefined ? '—' : nf2.format(v) });
-});
-cuerpo.appendChild(el('tr', null, celdas));
-});
+mesesLeidos.forEach(function (i) { cuerpo.appendChild(filaVista(MESES[i], r.filas[i])); });
 pegarDatos = r;
 boton.disabled = false;
 }
