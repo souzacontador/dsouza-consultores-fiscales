@@ -126,6 +126,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .seccion-cab { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
 .seccion-cab h3 { margin: 0; }
 .barra { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+.resultado__cab { margin: 0 0 10px; }
 .boton {
   min-height: 44px; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--teal);
   background: var(--teal); color: #fff; font-weight: 600; cursor: pointer;
@@ -340,7 +341,7 @@ input[aria-invalid="true"], .celda-cuadro input[aria-invalid="true"] { border: 2
   html, body { background: #fff; color: #000; font-size: 10pt; min-height: 0; }
   .cabecera { background: #fff; color: #000; border: 0; padding: 0 0 6px; }
   .cabecera h1 { font-size: 14pt; margin: 0; }
-  .saltar, .cabecera__proposito, .cabecera__fila, .acciones, .informe, .pestanas, .barra, .dialogo, .franja, .mensaje,
+  .saltar, .resultado__botones, .cabecera__proposito, .cabecera__fila, .acciones, .informe, .pestanas, .barra, .dialogo, .franja, .mensaje,
   .detalle, .mes-datos, .casos, .segmentado-grande, .segmentado, .campo, .formulario-grid, .nota.leyenda, #panel-anio > .resultado .aviso-fijo ~ .nota,
   #panel-mes > .segmentado-grande, #panel-mes > .campo, #panel-optar .formulario-grid, #panel-optar .barra, #panel-optar > .nota,
   #panel-mes > .mes-datos, .mes-resultado .resultado__frase ~ .que-cambio, .cuadro-wrap .conc, .mes-btn::after,
@@ -447,7 +448,13 @@ input[aria-invalid="true"], .celda-cuadro input[aria-invalid="true"] { border: 2
     </fieldset>
 
     <section class="resultado" id="resultado" aria-labelledby="res-titulo">
-      <h3 id="res-titulo">Resultado con sus datos</h3>
+      <div class="seccion-cab resultado__cab">
+        <h3 id="res-titulo">Resultado con sus datos</h3>
+        <div class="resultado__botones">
+          <button type="button" class="boton boton--sec boton--chico" id="btn-limpiar-res" disabled>Limpiar resultados</button>
+          <button type="button" class="boton boton--chico" id="btn-calcular" hidden>Calcular</button>
+        </div>
+      </div>
       <p class="sr" id="res-voz" role="status"></p>
       <p class="resultado__frase" id="res-vacio"></p>
       <p class="aviso" id="aviso-vigencia" hidden></p>
@@ -464,7 +471,7 @@ input[aria-invalid="true"], .celda-cuadro input[aria-invalid="true"] { border: 2
         <button type="button" class="boton" id="btn-archivo" aria-haspopup="dialog">Cargar archivo de Excel</button>
         <button type="button" class="boton boton--sec" id="btn-ejemplo">Cargar ejemplo</button>
         <button type="button" class="boton boton--sec" id="btn-pegar">Pegar desde Excel</button>
-        <button type="button" class="boton boton--sec" id="btn-limpiar">Limpiar</button>
+        <button type="button" class="boton boton--sec" id="btn-limpiar">Nuevo cálculo</button>
       </div>
       <p class="mensaje" id="cuadro-msg" role="status"></p>
       <p class="nota">Capture importes sin IVA, en pesos. Una celda vacía cuenta como cero. Enter baja al mes siguiente. También puede pegar directamente un bloque copiado de Excel en cualquier celda.</p>
@@ -733,6 +740,11 @@ input[aria-invalid="true"], .celda-cuadro input[aria-invalid="true"] { border: 2
       <li>Al aplicar, el cuadro completo se reemplaza con los datos del archivo.</li>
       <li>También puede cargar el cuadro en Excel que descarga esta página, para continuar otro día.</li>
     </ul>
+    <h3>Limpiar o empezar de nuevo</h3>
+    <ul class="lista-simple">
+      <li><strong>Limpiar resultados</strong> oculta los resultados y conserva los importes capturados. Pulse <strong>Calcular</strong> para verlos otra vez.</li>
+      <li><strong>Nuevo cálculo</strong> borra los importes, el nombre y el RFC. Conserva la tasa y el tipo de contribuyente.</li>
+    </ul>
     <h3>Teclado</h3>
     <ul class="lista-simple">
       <li>Enter baja al mes siguiente en la misma columna.</li>
@@ -803,8 +815,8 @@ input[aria-invalid="true"], .celda-cuadro input[aria-invalid="true"] { border: 2
 
 <dialog id="dlg-limpiar" class="dialogo" aria-labelledby="limpiar-titulo">
   <div class="dialogo__cuerpo">
-    <h2 id="limpiar-titulo">¿Borrar el cuadro?</h2>
-    <p>Se borrarán los importes capturados en el cuadro. Esta acción no se puede deshacer.</p>
+    <h2 id="limpiar-titulo">¿Empezar un nuevo cálculo?</h2>
+    <p>Se borrarán los importes, el nombre y el RFC. Esta acción no se puede deshacer.</p>
     <div class="barra">
       <button type="button" class="boton boton--sec" id="btn-limpiar-no">Cancelar</button>
       <button type="button" class="boton boton--peligro" id="btn-limpiar-si">Borrar</button>
@@ -3287,6 +3299,7 @@ var P = Motor.PARAM;
 var nfMax2 = new Intl.NumberFormat('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
 var nf2 = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 var TXT_VACIO = 'Capture sus importes en el cuadro, cargue o pegue sus datos de Excel, o cargue el ejemplo para ver el resultado.';
+var TXT_OCULTO = 'Resultados limpios; sus datos se conservan. Pulse «Calcular» para verlos otra vez.';
 var TXT_BLOQUEADO = 'Corrija los datos marcados en rojo para ver el resultado.';
 var TXT_OBLIGATORIO = 'Capture este dato; si no aplica, escriba 0.';
 function dinero(v) { return Motor.dinero(v); }
@@ -3390,6 +3403,7 @@ tasa: P.general,
 filas: filasVacias(),
 errores: {},          // 'i-K' → mensaje
 hipotetico: false,
+oculto: false,        // true tras «Limpiar resultados», hasta «Calcular»
 instructor: false,
 caso: 0,
 escenario: null,
@@ -3726,8 +3740,9 @@ caja.hidden = !m;
 vig.hidden = estado.tasa !== P.frontera;
 vig.textContent = Informe.avisoVigencia;
 if (!m) {
-vacio.textContent = cu ? TXT_VACIO : TXT_BLOQUEADO;
-txt('res-voz', cu ? '' : TXT_BLOQUEADO);
+var aviso = cu ? TXT_VACIO : (Object.keys(estado.errores).length > 0 ? TXT_BLOQUEADO : TXT_OCULTO);
+vacio.textContent = aviso;
+txt('res-voz', cu ? '' : aviso);
 return;
 }
 m.escenarios.forEach(function (e, i) {
@@ -3755,11 +3770,15 @@ txt('inf-rfc-aviso', bien ? '' : 'Revise el RFC: el de una persona ' + (estado.p
 /** Recalcula todo lo de «Mi año». No recrea ningún campo de captura. */
 function refrescar() {
 var hayError = Object.keys(estado.errores).length > 0;
-var cu = hayError ? null : Motor.cuadro(estado.filas, estado.tasa);
+if (!hayAlgo()) estado.oculto = false;
+var cu = hayError || estado.oculto ? null : Motor.cuadro(estado.filas, estado.tasa);
 pintarCuadro(cu);
 pintarEscenarios(cu);
 pintarPersona();
-$('marca-hipotetico').hidden = !(estado.hipotetico && cu && cu.hayDatos);
+$('marca-hipotetico').hidden = !(estado.hipotetico && (estado.oculto || cu && cu.hayDatos));
+$('btn-limpiar-res').disabled = !(cu && cu.hayDatos);
+$('btn-limpiar-res').hidden = estado.oculto;
+$('btn-calcular').hidden = !estado.oculto;
 var m = $('cuadro-msg');
 if (hayError) {
 m.textContent = 'Hay datos marcados en rojo: corríjalos para ver el resultado.';
@@ -3771,7 +3790,7 @@ m.dataset.auto = '';
 }
 function mensaje(t) {
 var m = $('cuadro-msg');
-m.textContent = t;
+m.textContent = t + (estado.oculto ? ' Pulse «Calcular» para ver el resultado.' : '');
 m.dataset.auto = 'si';
 }
 function aplicarFilas(filas, meses, hipotetico) {
@@ -3789,21 +3808,35 @@ function cargarEjemplo() {
 aplicarFilas(Motor.ejemplo(estado.tasa), todosLosMeses(), true);
 mensaje('Se cargó el ejemplo con datos hipotéticos. Al editar cualquier importe, la marca desaparece.');
 }
-function limpiarCuadro() {
+function nuevoCalculo() {
 estado.filas = filasVacias();
 estado.errores = {};
 estado.hipotetico = false;
+estado.oculto = false;
+$('inf-nombre').value = '';
+$('inf-rfc').value = '';
+txt('informe-msg', '');
 sincronizarCeldas(todosLosMeses());
 refrescar();
-mensaje('Cuadro borrado.');
+mensaje('Listo para un nuevo cálculo.');
 }
+/** Oculta los resultados sin tocar lo capturado; «Calcular» los devuelve. */
+function mostrarResultados(si) {
+estado.oculto = !si;
+txt('informe-msg', '');
+refrescar();
+var b = $(si ? 'btn-limpiar-res' : 'btn-calcular');
+if (!b.disabled) b.focus();
+}
+$('btn-limpiar-res').addEventListener('click', function () { mostrarResultados(false); });
+$('btn-calcular').addEventListener('click', function () { mostrarResultados(true); });
 $('btn-ejemplo').addEventListener('click', function () {
 if (hayAlgo()) pedirConfirmacion('¿Reemplazar el cuadro con el ejemplo?', 'Los importes capturados se reemplazarán con datos hipotéticos.', 'Reemplazar', cargarEjemplo);
 else cargarEjemplo();
 });
 $('btn-limpiar').addEventListener('click', function () {
-if (hayAlgo()) pedirConfirmacion('¿Borrar el cuadro?', 'Se borrarán los importes capturados en el cuadro. Esta acción no se puede deshacer.', 'Borrar', limpiarCuadro);
-else limpiarCuadro();
+if (hayAlgo() || $('inf-nombre').value.trim() || $('inf-rfc').value.trim()) pedirConfirmacion('¿Empezar un nuevo cálculo?', 'Se borrarán los importes, el nombre y el RFC. Esta acción no se puede deshacer.', 'Borrar', nuevoCalculo);
+else nuevoCalculo();
 });
 function descargar(blob, nombre) {
 var url = URL.createObjectURL(blob);
@@ -3824,6 +3857,7 @@ Object.keys(DESCARGAS).forEach(function (id) {
 $(id).addEventListener('click', function () {
 if (Object.keys(estado.errores).length > 0) { txt('informe-msg', 'Corrija los datos marcados en rojo antes de descargar.'); return; }
 if (!hayAlgo()) { txt('informe-msg', 'Capture sus datos o cargue el ejemplo antes de descargar.'); return; }
+if (estado.oculto) { txt('informe-msg', 'Pulse «Calcular» para ver el resultado antes de descargar.'); return; }
 var d = DESCARGAS[id], nombre;
 try {
 nombre = d.ext === 'xlsx' ? Motor.nombreArchivo(estado.tasa) : Informe.nombreArchivo(estado.tasa, d.ext);
