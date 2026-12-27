@@ -3885,6 +3885,7 @@ $('archivo-input').value = '';
 $('dlg-archivo').showModal();
 $('archivo-input').focus();
 });
+$('archivo-input').addEventListener('click', function () { this.value = ''; });
 $('archivo-input').addEventListener('change', function () {
 var f = this.files && this.files[0];
 vaciarArchivo();
