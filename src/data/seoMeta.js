@@ -46,7 +46,7 @@ export const SEO_META = {
   '/calculadoras-premium': {
     title: 'Calculadoras premium | DSouza Consultores',
     description:
-      'Clasifica y valida las claves del SAT para tu CFDI 4.0: producto o servicio, unidad y descripción. Un concepto o una lista de hasta 500.',
+      'Clasifica y valida las claves del SAT para tu CFDI 4.0 y compara el IVA del régimen normal contra la opción del 7% en RESICO 2027.',
   },
   '/contacto': {
     title: 'Contacto | DSouza Consultores Fiscales Mexicali',
