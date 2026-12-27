@@ -23,15 +23,15 @@ body {
   margin: 0; min-height: 100vh; display: flex; flex-direction: column; font-family: 'Inter', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: 16px; line-height: 1.5; color: var(--azul); background: var(--fondo); overflow-wrap: anywhere;
 }
-h1, h2, h3, .marca { font-family: 'Lora', Georgia, serif; }
+h1, h2, h3, .firma { font-family: 'Lora', Georgia, serif; }
 h1, h2, h3 { line-height: 1.25; margin: 0; }
-.marca { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 1.1rem; font-weight: 700; line-height: 1.25; color: #fff; text-decoration: none; }
-.marca-sub { color: #D5E1EC; }
-.mono { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 10px; background: rgba(255, 255, 255, 0.1); color: var(--cian); font-size: 1rem; }
-.cabecera .marca { margin-bottom: 6px; }
-.pie .marca { color: var(--azul); }
-.pie .marca-sub { color: var(--gris); }
-.pie .mono { background: var(--azul); }
+.firma { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 1.1rem; font-weight: 700; line-height: 1.25; color: #fff; text-decoration: none; }
+.firma-sub { color: #D5E1EC; }
+.firma-d { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 10px; background: rgba(255, 255, 255, 0.1); color: var(--cian); font-size: 1rem; }
+.cabecera .firma { margin-bottom: 6px; }
+.pie .firma { color: var(--azul); }
+.pie .firma-sub { color: var(--gris); }
+.pie .firma-d { background: var(--azul); }
 h2 { font-size: 1.2rem; }
 h3 { font-size: 1.02rem; }
 p { margin: 0; }
@@ -153,8 +153,8 @@ details[open] > summary::before { content: "▾"; }
   body.imprime-ficha .no-ficha, .no-imprimir, .pestanas { display: none !important; }
   .tarjeta { border: 0; padding: 0; }
   .cabecera { background: #fff; color: #000; padding: 0 0 8px; }
-  .cabecera p, .cabecera .marca, .cabecera .marca-sub { color: #000; }
-  .cabecera .mono { background: none; border: 1px solid #000; color: #000; }
+  .cabecera p, .cabecera .firma, .cabecera .firma-sub { color: #000; }
+  .cabecera .firma-d { background: none; border: 1px solid #000; color: #000; }
 }
 </style>
 <meta property="og:type" content="website">
@@ -173,7 +173,7 @@ details[open] > summary::before { content: "▾"; }
 
 <header class="cabecera">
   <div class="ancho">
-    <a class="marca" href="https://dsouzaconsultores.mx/"><span class="mono" aria-hidden="true">D</span><span>DSouza <span class="marca-sub">Consultores Fiscales</span></span></a>
+    <a class="firma" href="https://dsouzaconsultores.mx/"><span class="firma-d" aria-hidden="true">D</span><span>DSouza <span class="firma-sub">Consultores Fiscales</span></span></a>
     <h1>Clasificador de claves SAT · CFDI 4.0</h1>
     <p>Encuentra y valida la clave de producto o servicio, la unidad y la descripción de tu factura.</p>
   </div>
@@ -292,7 +292,7 @@ details[open] > summary::before { content: "▾"; }
 
 <footer class="pie no-ficha">
   <div class="ancho">
-    <p class="marca"><span class="mono" aria-hidden="true">D</span><span>DSouza <span class="marca-sub">Consultores Fiscales</span></span></p>
+    <p class="firma"><span class="firma-d" aria-hidden="true">D</span><span>DSouza <span class="firma-sub">Consultores Fiscales</span></span></p>
     <p id="pie-version"></p>
     <p>Lo que escribes o cargas se queda en tu equipo: no se envía ni se guarda. La herramienta compara palabras, no significados.</p>
     <p>¿Necesitas ayuda? <a href="mailto:daniel@dsouzaconsultores.mx">daniel@dsouzaconsultores.mx</a> · <a href="https://wa.me/526862567293" target="_blank" rel="noopener">WhatsApp</a></p>
@@ -925,8 +925,9 @@ if (typeof module !== 'undefined') module.exports = Motor;
   'use strict';
   var datos = JSON.parse(document.getElementById('datos').textContent);
   var META = datos.meta, M = null, ficha = null, lote = null, cancelar = false;
-  // Respuestas de «Afinar la búsqueda» (PRD 4.10). El giro dura la sesión; lo demás, una consulta.
-  var afin = { tipo: '', giro: '', mat: '' }, afinAbierto = false, conservar = false;
+  // Respuestas de «Responde para afinar» (PRD 4.10). El giro dura la sesión; lo demás, una consulta.
+  // El panel sale abierto; si el usuario lo pliega, se queda plegado.
+  var afin = { tipo: '', giro: '', mat: '' }, afinAbierto = true, conservar = false;
 
   /* ---------- Utilerías: los textos entran siempre como texto, nunca como HTML ---------- */
   function $(id) { return document.getElementById(id); }
@@ -1059,7 +1060,7 @@ if (typeof module !== 'undefined') module.exports = Motor;
       el('option', { value: '', texto: 'Sin elegir' }), datos.giros.map(function (g, i) { return el('option', { value: String(i), texto: g[0] }); }));
     giro.value = afin.giro;
     return el('details', { clase: 'tarjeta', id: 'afinar', open: afinAbierto, ontoggle: function (e) { afinAbierto = e.target.open; } },
-      el('summary', { texto: 'Afinar la búsqueda con preguntas' }),
+      el('summary', { texto: 'Responde para afinar' }),
       radios('a-tipo', '¿Vendiste un bien o prestaste un servicio?', [['bien', 'Un bien'], ['servicio', 'Un servicio'], ['', 'No estoy seguro']], afin.tipo,
         function (v) { afin.tipo = v; reBuscar(consulta, 'input[name="a-tipo"]:checked'); }, 'Tu respuesta agrupa los resultados; no oculta ninguno.'),
       afin.tipo !== 'bien' && trabajos.length > 0 && el('div', { clase: 'campo' }, el('span', { clase: 'rotulo', texto: 'Si fue un servicio, ¿qué tipo de trabajo?' }),
