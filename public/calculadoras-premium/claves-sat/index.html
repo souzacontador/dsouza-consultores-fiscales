@@ -5,7 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Clasificador de claves SAT · CFDI 4.0</title>
 <meta name="description" content="Encuentra y valida la clave de producto o servicio, la unidad y la descripción de tu factura con el catálogo del SAT.">
+<meta name="theme-color" content="#0A2540">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230A2540'/%3E%3Cpath d='M20 16h13c9.4 0 16 6.3 16 16s-6.6 16-16 16H20V16Zm9 9v14h3.4c4.6 0 7.7-2.9 7.7-7s-3.1-7-7.7-7H29Z' fill='%2300B8D9'/%3E%3C/svg%3E">
 <style>
+/* Imagen del despacho (PRD 9): Inter y Lora son las fuentes del sitio y se piden a su carpeta
+   /fonts. Fuera del sitio no existen: el texto usa la fuente del sistema y los títulos, Georgia. */
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 400 700; font-display: swap; src: url('/fonts/inter-latin-var.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Lora'; font-style: normal; font-weight: 500 700; font-display: swap; src: url('/fonts/lora-latin-var.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 [hidden] { display: none !important; }
 *, *::before, *::after { box-sizing: border-box; }
 :root {
@@ -14,10 +20,18 @@
 }
 html { -webkit-text-size-adjust: 100%; }
 body {
-  margin: 0; min-height: 100vh; display: flex; flex-direction: column; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  margin: 0; min-height: 100vh; display: flex; flex-direction: column; font-family: 'Inter', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: 16px; line-height: 1.5; color: var(--azul); background: var(--fondo); overflow-wrap: anywhere;
 }
+h1, h2, h3, .marca { font-family: 'Lora', Georgia, serif; }
 h1, h2, h3 { line-height: 1.25; margin: 0; }
+.marca { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 1.1rem; font-weight: 700; line-height: 1.25; color: #fff; text-decoration: none; }
+.marca-sub { color: #D5E1EC; }
+.mono { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 10px; background: rgba(255, 255, 255, 0.1); color: var(--cian); font-size: 1rem; }
+.cabecera .marca { margin-bottom: 6px; }
+.pie .marca { color: var(--azul); }
+.pie .marca-sub { color: var(--gris); }
+.pie .mono { background: var(--azul); }
 h2 { font-size: 1.2rem; }
 h3 { font-size: 1.02rem; }
 p { margin: 0; }
@@ -104,6 +118,8 @@ progress { width: 100%; height: 14px; accent-color: var(--teal); }
 details > summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; color: var(--teal); }
 details > summary::before { content: "▸"; margin-right: 8px; }
 details[open] > summary::before { content: "▾"; }
+#afinar { display: block; }
+#afinar > * + * { margin-top: 12px; }
 .pie { background: #fff; border-top: 1px solid var(--borde); padding: 16px; font-size: 0.9rem; color: var(--gris); }
 .pie .ancho { display: grid; gap: 8px; }
 .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--azul); color: #fff; padding: 12px 18px; border-radius: 8px; max-width: calc(100vw - 32px); z-index: 10; }
@@ -137,7 +153,8 @@ details[open] > summary::before { content: "▾"; }
   body.imprime-ficha .no-ficha, .no-imprimir, .pestanas { display: none !important; }
   .tarjeta { border: 0; padding: 0; }
   .cabecera { background: #fff; color: #000; padding: 0 0 8px; }
-  .cabecera p { color: #000; }
+  .cabecera p, .cabecera .marca, .cabecera .marca-sub { color: #000; }
+  .cabecera .mono { background: none; border: 1px solid #000; color: #000; }
 }
 </style>
 <meta property="og:type" content="website">
@@ -156,6 +173,7 @@ details[open] > summary::before { content: "▾"; }
 
 <header class="cabecera">
   <div class="ancho">
+    <a class="marca" href="https://dsouzaconsultores.mx/"><span class="mono" aria-hidden="true">D</span><span>DSouza <span class="marca-sub">Consultores Fiscales</span></span></a>
     <h1>Clasificador de claves SAT · CFDI 4.0</h1>
     <p>Encuentra y valida la clave de producto o servicio, la unidad y la descripción de tu factura.</p>
   </div>
@@ -274,6 +292,7 @@ details[open] > summary::before { content: "▾"; }
 
 <footer class="pie no-ficha">
   <div class="ancho">
+    <p class="marca"><span class="mono" aria-hidden="true">D</span><span>DSouza <span class="marca-sub">Consultores Fiscales</span></span></p>
     <p id="pie-version"></p>
     <p>Lo que escribes o cargas se queda en tu equipo: no se envía ni se guarda. La herramienta compara palabras, no significados.</p>
     <p>¿Necesitas ayuda? <a href="mailto:daniel@dsouzaconsultores.mx">daniel@dsouzaconsultores.mx</a> · <a href="https://wa.me/526862567293" target="_blank" rel="noopener">WhatsApp</a></p>
@@ -473,9 +492,55 @@ var Motor = (function () {
     return salida.sort(function (a, b) { return b.puntaje - a.puntaje || comparar(a.r.clave, b.r.clave); });
   }
 
+  // Resultados con el mismo puntaje que el primero: el motor no puede preferir uno.
+  function empatadas(resultados) {
+    return resultados.filter(function (x) { return x.puntaje === resultados[0].puntaje; });
+  }
+
   function noFacturable(consulta) {
     var t = tokenizar(consulta);
     return t.length > 0 && t.every(function (x) { return ENVASES.has(x); });
+  }
+
+  /* ---------- Ayudas que solo existen en la web (PRD 4.9): avisan, no cambian resultados ---------- */
+  // Palabras con contenido de la consulta, tal como las escribió el usuario: [palabra, raíz].
+  function palabrasDe(consulta) {
+    var vistos = new Set(), salida = [];
+    String(consulta).split(/[^\p{L}\p{N}]+/u).forEach(function (w) {
+      var n = normalizar(w);
+      if (!n || n.indexOf(' ') >= 0 || VACIAS.has(n)) return;
+      var t = raiz(n);
+      if (!vistos.has(t)) { vistos.add(t); salida.push([w, t]); }
+    });
+    return salida;
+  }
+  // Cuáles palabras de la consulta aparecen en el registro y cuáles no.
+  function cobertura(consulta, r) {
+    var si = [], no = [];
+    palabrasDe(consulta).forEach(function (p) { (r.td.indexOf(p[1]) >= 0 || r.ts.indexOf(p[1]) >= 0 ? si : no).push(p[0]); });
+    return { si: si, no: no };
+  }
+
+  // Concepto mixto (CLAUDE.md 7.1). Medido: ninguna descripción oficial activa el patrón.
+  var EXTRA = '(instalacion|flete|envio|soporte|mano de obra|materiales?|colocacion|montaje|capacitacion)';
+  var MIXTO = new RegExp('\\b(suministro (e|y) (instalacion|colocacion|montaje)' +
+    '|(con|incluye|incluyendo|mas) (la |el |su )?' + EXTRA +
+    '|(y|e) (flete|envio|instalacion|colocacion|mano de obra)$|materiales? y mano de obra)\\b');
+  function mixto(consulta) { return MIXTO.test(normalizar(consulta)); }
+
+  // Trampas del habla comercial (Glosario_habla_comercial.txt, cotejado con el catálogo).
+  // con: palabras seguidas que la activan; sin: palabras que la desactivan.
+  var TRAMPAS = [
+    ['celular', 'celular', 'teléfono móvil'], ['hospedaje', 'hospedaje', 'web sitio página hosting'],
+    ['software', 'desarrollo de software', ''], ['honorarios', 'honorarios', ''], ['nube', 'nube', ''], ['nube', 'cloud', ''],
+    ['obracivil', 'obra civil', ''], ['abarrotes', 'abarrotes', '']
+  ].map(function (t) { return { id: t[0], con: tokenizar(t[1]), sin: tokenizar(t[2]) }; });
+  function trampas(consulta) {
+    var tokens = tokenizar(consulta), salida = [];
+    TRAMPAS.forEach(function (t) {
+      if (salida.indexOf(t.id) < 0 && tieneTokens(tokens, t.con) && !t.sin.some(function (s) { return tokens.indexOf(s) >= 0; })) salida.push(t.id);
+    });
+    return salida;
   }
 
   /* ---------- Instancia ---------- */
@@ -587,14 +652,16 @@ var Motor = (function () {
 
   /* ---------- Clasificar y validar (lote.py) ---------- */
   Instancia.prototype.clasificarUno = function (concepto) {
-    var f = { concepto: concepto, clave: '', estado: '', nivel: '', oficial: '', unidad: '', alertas: [], alternativas: [], clases: 0, reformulada: null };
+    var f = { concepto: concepto, clave: '', estado: '', nivel: '', oficial: '', unidad: '', alertas: [], alternativas: [], clases: 0, reformulada: null, motivo: '', empate: 0 };
     if (noFacturable(concepto)) { f.estado = 'nofac'; return f; }
-    var b = this.buscar(concepto, 5);
+    var b = this.buscar(concepto, 200);
     var amb = this.ambiguedad(b.reformulada || concepto, b.resultados);
     if (amb) { f.estado = 'ambigua'; f.clases = amb.clases; return f; }
     if (!b.resultados.length) { f.estado = 'noloc'; return f; }
     var x = b.resultados[0], r = x.r;
     f.clave = r.clave; f.nivel = x.nivel; f.oficial = r.descripcion;
+    // Solo para la pantalla: por qué coincidió y cuántas claves más tienen el mismo puntaje.
+    f.motivo = x.motivo; f.empate = empatadas(b.resultados).length - 1;
     f.estado = x.nivel === ALTA ? 'exacta' : 'aproximada';
     f.unidad = esServicio(r) ? 'E48' : '';
     f.reformulada = b.legible || null;
@@ -849,7 +916,7 @@ var Motor = (function () {
   return { ALTA: ALTA, MEDIA: MEDIA, BAJA: BAJA, MAX_LOTE: MAX_LOTE, crear: crear, normalizar: normalizar, tokenizar: tokenizar,
     noFacturable: noFacturable, esServicio: esServicio, unidadIncongruente: unidadIncongruente, alertas: alertas, estadoUnidad: estadoUnidad,
     riesgo: riesgo, importar: importar, pareceEncabezado: pareceEncabezado, columna: columna, decodificar: decodificar, csv: csv, xlsx: xlsx,
-    catalogoAntiguo: catalogoAntiguo, buscarEn: buscar };
+    catalogoAntiguo: catalogoAntiguo, buscarEn: buscar, cobertura: cobertura, mixto: mixto, trampas: trampas, empatadas: empatadas, tipoDivision: tipoDivision };
 })();
 if (typeof module !== 'undefined') module.exports = Motor;
 </script>
@@ -858,6 +925,8 @@ if (typeof module !== 'undefined') module.exports = Motor;
   'use strict';
   var datos = JSON.parse(document.getElementById('datos').textContent);
   var META = datos.meta, M = null, ficha = null, lote = null, cancelar = false;
+  // Respuestas de «Afinar la búsqueda» (PRD 4.10). El giro dura la sesión; lo demás, una consulta.
+  var afin = { tipo: '', giro: '', mat: '' }, afinAbierto = false, conservar = false;
 
   /* ---------- Utilerías: los textos entran siempre como texto, nunca como HTML ---------- */
   function $(id) { return document.getElementById(id); }
@@ -928,7 +997,8 @@ if (typeof module !== 'undefined') module.exports = Motor;
   var IVA_FIJO = 'Requiere confirmación con tu Contador';
   var ESTADOS = {
     exacta: ['✅', 'Exacta'], aproximada: ['🟡', 'Aproximada'], ambigua: ['🔶', 'Falta precisar'],
-    noloc: ['⚠️', 'No localizada'], nofac: ['🚫', 'No describe nada'], elegida: ['☑️', 'Elegida por ti'], giro: ['💡', 'Pista por giro']
+    noloc: ['⚠️', 'No localizada'], nofac: ['🚫', 'No describe nada'], elegida: ['☑️', 'Elegida por ti'], giro: ['💡', 'Pista por giro'],
+    parcial: ['🟡', 'Coincidencia parcial'], empate: ['✅', 'Varias claves coinciden'], empateaprox: ['🟡', 'Varias claves aproximadas']
   };
   var DICTAMENES = {
     correcta: ['✅', 'Correcta'], observacion: ['🟡', 'Correcta con observación'], mejorable: ['🟡', 'Aceptable pero mejorable'],
@@ -952,6 +1022,83 @@ if (typeof module !== 'undefined') module.exports = Motor;
     unidadnorecomendada: 'El catálogo marca esa unidad como no recomendada por la BIPM. Conviene usar otra.',
     unidadincongruente: 'Es un servicio facturado con una unidad física (peso, volumen o longitud). Lo usual es E48, ACT o HUR.'
   };
+  var TEXTO_MIXTO = 'Parece un concepto mixto. Si cobraste juntas dos cosas distintas (un bien y su instalación, un servicio y sus materiales, flete o soporte), sepáralas en la factura: cada una con su clave, unidad e importe. Busca cada parte por separado.';
+  // id: [aviso, término del catálogo que conviene buscar o '']. Sin claves, a propósito.
+  var TRAMPAS = {
+    celular: ['En el catálogo, «celular» a secas aparece sobre todo en biología celular. Si vendiste un teléfono, búscalo como «teléfonos móviles».', 'teléfonos móviles'],
+    hospedaje: ['En el catálogo, «hospedaje» se refiere al hospedaje de sitios web y a «Hospedajes de cama y desayuno». Si alojaste personas en un hotel, búscalo como «hotel».', 'hotel'],
+    software: ['«Desarrollo de software» lleva a claves de personal (desarrolladores temporales o permanentes). Si prestaste el servicio de programar, búscalo como «ingeniería de software». Si proporcionaste programadores, confirma con tu Contador si aplica el REPSE.', 'ingeniería de software'],
+    honorarios: ['«Honorarios» dice cómo se cobró, no qué servicio se prestó. Busca el servicio prestado.', ''],
+    nube: ['El catálogo no usa «nube» para servicios de cómputo: la palabra aparece en flores y aparatos. Busca el servicio concreto: hospedaje, procesamiento de datos o licencias.', ''],
+    obracivil: ['El catálogo no tiene la frase «obra civil». Busca el trabajo concreto: construcción, edificación o instalación.', ''],
+    abarrotes: ['El catálogo no tiene la palabra «abarrotes». Busca cada producto por su nombre: alimentos, bebidas, comida.', '']
+  };
+  var MAT = {
+    con: 'Factura los materiales en conceptos separados, cada uno con su clave, unidad y el importe de tu cotización. Este concepto queda para la mano de obra.',
+    sin: 'Lo indicado es separar materiales y mano de obra. Si no tienes los importes por separado y facturas un solo concepto, conserva la cotización o el contrato que lo respalde.',
+    solo: 'Si el cliente puso los materiales, la descripción no debe decir «suministro» ni «incluye materiales».'
+  };
+  var MATERIALES = [['', 'No aplica'], ['con', 'Sí, con importes separados'], ['sin', 'Sí, en un solo precio'], ['solo', 'No: solo mano de obra']];
+  var TRABAJOS = ['instalación', 'mantenimiento', 'reparación', 'alquiler'];
+  var TITULOS_TIPO = { servicio: 'Servicios', bien: 'Bienes', otro: 'Seguros, inmuebles y otros' };
+  function mayuscula(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
+  function radios(nombre, leyenda, opciones, valor, alCambiar, nota) {
+    return el('fieldset', {}, el('legend', { texto: leyenda }), el('div', { clase: 'opciones' }, opciones.map(function (o) {
+      return el('label', { clase: 'marca' }, el('input', { type: 'radio', name: nombre, value: o[0], checked: o[0] === valor, onchange: function () { alCambiar(o[0]); } }), o[1]);
+    })), nota && p(nota, 'nota'));
+  }
+  // Repite la búsqueda conservando las respuestas y devuelve el foco al control usado.
+  function reBuscar(consulta, foco) {
+    conservar = true; $('q').value = consulta; buscarConcepto(consulta);
+    var e = foco && document.querySelector(foco); if (e) e.focus();
+  }
+  function panelAfinar(consulta) {
+    var tokens = Motor.tokenizar(consulta);
+    var trabajos = TRABAJOS.filter(function (t) { return tokens.indexOf(Motor.tokenizar(t)[0]) < 0; });
+    var giro = el('select', { id: 'a-giro', onchange: function (e) { afin.giro = e.target.value; reBuscar(consulta, '#a-giro'); } },
+      el('option', { value: '', texto: 'Sin elegir' }), datos.giros.map(function (g, i) { return el('option', { value: String(i), texto: g[0] }); }));
+    giro.value = afin.giro;
+    return el('details', { clase: 'tarjeta', id: 'afinar', open: afinAbierto, ontoggle: function (e) { afinAbierto = e.target.open; } },
+      el('summary', { texto: 'Afinar la búsqueda con preguntas' }),
+      radios('a-tipo', '¿Vendiste un bien o prestaste un servicio?', [['bien', 'Un bien'], ['servicio', 'Un servicio'], ['', 'No estoy seguro']], afin.tipo,
+        function (v) { afin.tipo = v; reBuscar(consulta, 'input[name="a-tipo"]:checked'); }, 'Tu respuesta agrupa los resultados; no oculta ninguno.'),
+      afin.tipo !== 'bien' && trabajos.length > 0 && el('div', { clase: 'campo' }, el('span', { clase: 'rotulo', texto: 'Si fue un servicio, ¿qué tipo de trabajo?' }),
+        el('div', { clase: 'fichas' }, trabajos.map(function (t) {
+          return el('button', { type: 'button', clase: 'ficha-btn', texto: mayuscula(t), onclick: function () { reBuscar(t + ' de ' + consulta, '#q'); } });
+        })), p('Vuelve a buscar con esa palabra antes de lo que escribiste.', 'nota')),
+      radios('a-mat', '¿El precio incluye materiales además de la mano de obra?', MATERIALES, afin.mat, function (v) { afin.mat = v; reBuscar(consulta, 'input[name="a-mat"]:checked'); }),
+      el('div', { clase: 'campo' }, el('label', { for: 'a-giro', texto: 'Giro de quien factura' }), giro,
+        p('Marca las claves que están en las sugerencias de ese giro. Es una pista, no una fuente.', 'nota')));
+  }
+  function notaGiro(r) {
+    return afin.giro !== '' && datos.giros[afin.giro][1].indexOf(r.clave) >= 0 && p('💡 Aparece en las sugerencias del giro que elegiste. Es una pista, no una fuente.', 'nota');
+  }
+  function notaTipo(r) {
+    var t = Motor.tipoDivision(r.clave);
+    return afin.tipo && t !== 'otro' && t !== afin.tipo && p('Indicaste ' + (afin.tipo === 'bien' ? 'un bien' : 'un servicio') + ' y esta clave está en una división de ' +
+      (t === 'bien' ? 'bienes' : 'servicios') + ' del catálogo. Compárala con cuidado.', 'aviso');
+  }
+  // Lista de resultados; si se respondió bien o servicio, agrupada por división sin ocultar nada.
+  function listaAgrupada(items, hacer) {
+    if (!afin.tipo) return el('ul', { clase: 'lista partida' }, items.map(hacer));
+    return (afin.tipo === 'servicio' ? ['servicio', 'bien', 'otro'] : ['bien', 'servicio', 'otro']).map(function (o) {
+      var de = items.filter(function (y) { return Motor.tipoDivision(y.r.clave) === o; });
+      return de.length ? [el('h3', { texto: TITULOS_TIPO[o] + ' (' + de.length + ')' }), el('ul', { clase: 'lista partida' }, de.map(hacer))] : null;
+    });
+  }
+  function textoPalabras(consulta, r) {
+    var c = Motor.cobertura(consulta, r);
+    return (c.si.length ? 'Coincide: ' + c.si.join(', ') + '. ' : '') + (c.no.length ? 'No aparece: ' + c.no.join(', ') + '.' : '');
+  }
+  function esParcial(motivo) { return /^parcial/.test(motivo || ''); }
+  // Avisos que van antes del resultado: concepto mixto y trampas del habla comercial.
+  function avisosDe(consulta) {
+    return [Motor.mixto(consulta) && p(TEXTO_MIXTO, 'aviso'), afin.mat && p(MAT[afin.mat], 'aviso')].concat(Motor.trampas(consulta).map(function (id) {
+      var t = TRAMPAS[id];
+      return el('div', { clase: 'aviso info panel' }, p(t[0]), t[1] && el('div', { clase: 'barra' },
+        boton('Buscar «' + t[1] + '»', function () { $('q').value = t[1]; buscarConcepto(t[1]); $('q').focus(); }, true)));
+    }));
+  }
   function textoMotivo(m) {
     var x = m.split(':');
     return { identica: 'Coincide con la descripción oficial completa.', frase: 'La descripción oficial contiene lo que escribiste.',
@@ -989,7 +1136,8 @@ if (typeof module !== 'undefined') module.exports = Motor;
     return el('li', {},
       el('div', {}, el('p', { clase: 'clave chica', texto: r.clave }), literal(r.descripcion),
         x.motivo && p((x.nivel ? 'Coincidencia ' + x.nivel.toLowerCase() + '. ' : '') + textoMotivo(x.motivo), 'nota'),
-        similar && p('Palabras similares: ' + r.similares, 'nota'),
+        esParcial(x.motivo) && (x.q || consulta) && p(textoPalabras(x.q || consulta, r), 'nota'),
+        similar && p('Palabras similares: ' + r.similares, 'nota'), x.afin && notaGiro(r),
         r.clave === '01010101' && p(ALERTAS['01010101'], 'aviso'), r.esClase && p(ALERTAS.clase, 'nota')),
       acciones(r, estadoFicha || (x.nivel === Motor.ALTA ? 'exacta' : 'aproximada'), consulta, unidad));
   }
@@ -1001,34 +1149,60 @@ if (typeof module !== 'undefined') module.exports = Motor;
 
   function buscarConcepto(consulta, segundaRonda) {
     consulta = consulta.trim();
+    if (!conservar) { afin.tipo = ''; afin.mat = ''; }
+    conservar = false;
     cerrarFicha();
     if (!consulta) { pintar('r-buscar', p('Escribe qué vendiste o qué servicio prestaste.', 'aviso')); $('q').focus(); return; }
-    var c = M.clasificarUno(consulta), b = M.buscar(consulta, 10);
+    var c = M.clasificarUno(consulta), b = M.buscar(consulta, 200), previos = [avisosDe(consulta), c.estado !== 'nofac' && c.estado !== 'ambigua' && panelAfinar(consulta)];
     var reform = b.reformulada && el('p', { clase: 'aviso info' }, 'Busqué «' + b.legible + '», que es como lo nombra el catálogo. Confirma que sea lo que entregaste.');
     if (c.estado === 'nofac') {
-      pintar('r-buscar', el('div', { clase: 'tarjeta' }, estado(ESTADOS.nofac),
+      pintar('r-buscar', [previos, el('div', { clase: 'tarjeta' }, estado(ESTADOS.nofac),
         p('«' + consulta + '» no dice qué se entregó, así que no hay nada que clasificar.'),
-        p('Escribe qué entregaste. Por ejemplo, en lugar de «servicios varios»: «mantenimiento de aire acondicionado».')));
+        p('Escribe qué entregaste. Por ejemplo, en lugar de «servicios varios»: «mantenimiento de aire acondicionado».'))]);
       anunciar('No describe nada. Escribe qué entregaste.');
     } else if (c.estado === 'ambigua') {
       pintarAmbigua(consulta, b, segundaRonda);
     } else if (c.estado === 'noloc') {
-      pintar('r-buscar', el('div', { clase: 'tarjeta' }, estado(ESTADOS.noloc), p('No localicé «' + consulta + '» en el catálogo del SAT.'),
+      pintar('r-buscar', [previos, el('div', { clase: 'tarjeta' }, estado(ESTADOS.noloc), p('No localicé «' + consulta + '» en el catálogo del SAT.'),
         p('Prueba así:'), lista(['Usa el nombre genérico del producto o servicio, no la marca.', 'Escribe una o dos palabras en lugar de una frase larga.',
           'Prueba un sinónimo o la categoría a la que pertenece.', 'Revisa la pestaña Giros para ver cómo nombra el catálogo tu actividad.']),
-        p('Si no aparece, confírmalo en el portal del SAT y con tu Contador antes de facturar.', 'nota')));
+        p('Si no aparece, confírmalo en el portal del SAT y con tu Contador antes de facturar.', 'nota'))]);
       anunciar('No localizada. Prueba con otras palabras.');
     } else {
-      var x = b.resultados[0], r = x.r;
-      pintar('r-buscar', [el('div', { clase: 'tarjeta' }, estado(ESTADOS[c.estado]), reform,
+      var res = b.resultados, x = res[0], r = x.r, emp = Motor.empatadas(res), TOPE = 20;
+      function fila(y) { if (b.legible) y.q = b.legible; y.afin = true; return renglon(y, null, consulta); }
+      function otros(desde) {
+        var o = res.slice(desde, desde + 9);
+        return o.length > 0 && el('div', { clase: 'tarjeta' }, el('h2', { texto: 'Otros resultados' }), listaAgrupada(o, fila));
+      }
+      if (esParcial(x.motivo)) {
+        // Ninguna clave trae todas las palabras: no se destaca ninguna (PRD 4.2).
+        pintar('r-buscar', [previos, el('div', { clase: 'tarjeta' }, estado(ESTADOS.parcial),
+          el('h2', { texto: 'Ninguna clave contiene todas tus palabras' }),
+          p('Estas coinciden solo en parte. Compáralas con lo que realmente entregaste antes de usar alguna.', 'aviso'),
+          listaAgrupada(res.slice(0, 10), fila),
+          p('Prueba con menos palabras o con otro nombre. También puedes revisar la pestaña Giros.', 'nota'))]);
+        anunciar('Coincidencia parcial. Ninguna clave contiene todas tus palabras.');
+        return;
+      }
+      if (emp.length > 1) {
+        // Varias claves con el mismo puntaje: el motor no puede preferir una.
+        pintar('r-buscar', [previos, el('div', { clase: 'tarjeta' }, estado(ESTADOS[x.nivel === Motor.ALTA ? 'empate' : 'empateaprox']), reform,
+          el('h2', { texto: plural(emp.length, 'clave coincide', 'claves coinciden') + ' igual con lo que escribiste' }),
+          p('La herramienta compara palabras y no puede saber cuál es la tuya. Elige la que describa lo que entregaste.', 'aviso info'),
+          listaAgrupada(emp.slice(0, TOPE), fila),
+          emp.length > TOPE && p('Se muestran ' + TOPE + ' de ' + emp.length + '. Agrega una palabra para reducirlas.', 'nota')),
+        emp.length <= TOPE && otros(emp.length)]);
+        anunciar(plural(emp.length, 'clave coincide', 'claves coinciden') + ' igual. Elige la que describa lo que entregaste.');
+        return;
+      }
+      pintar('r-buscar', [previos, el('div', { clase: 'tarjeta' }, estado(ESTADOS[c.estado]), reform,
         el('p', { clase: 'clave', texto: r.clave }), literal(r.descripcion),
         p(textoMotivo(x.motivo), 'nota'),
         /similar/.test(x.motivo) && p('Palabras similares: ' + r.similares, 'nota'),
-        p(c.estado === 'exacta' ? 'Coinciden las palabras; confirma que sea lo que vendiste.' : ALERTAS.nivel),
+        p(c.estado === 'exacta' ? 'Coinciden las palabras; confirma que sea lo que vendiste.' : ALERTAS.nivel), notaTipo(r), notaGiro(r),
         c.alertas.filter(function (a) { return ['reformulada', 'nivel'].indexOf(a) < 0; }).map(function (a) { return p(ALERTAS[a], 'aviso'); }),
-        acciones(r, c.estado, consulta)),
-      b.resultados.length > 1 && el('div', { clase: 'tarjeta' }, el('h2', { texto: 'Otros resultados' }),
-        el('ul', { clase: 'lista partida' }, b.resultados.slice(1).map(function (y) { return renglon(y, null, consulta); })))]);
+        acciones(r, c.estado, consulta)), otros(1)]);
       anunciar(ESTADOS[c.estado][1] + '. Clave ' + r.clave + ', ' + r.descripcion);
     }
   }
@@ -1044,7 +1218,7 @@ if (typeof module !== 'undefined') module.exports = Motor;
       var t = el('h2', { texto: nombre(g), tabindex: '-1' });
       pintar('r-buscar', el('div', { clase: 'tarjeta' }, t, p('Tú elegiste esta clase; la herramienta no la asignó.', 'aviso info'),
         el('ul', { clase: 'lista partida' }, res.map(function (x) { return renglon({ r: x.r }, 'elegida', consulta); })),
-        el('div', { clase: 'barra' }, boton('Volver a las clases', function () { pintarAmbigua(consulta, b, segundaRonda); $('r-buscar').querySelector('h2').focus(); }, true))));
+        el('div', { clase: 'barra' }, boton('Volver a las clases', function () { pintarAmbigua(consulta, b, segundaRonda); $('r-buscar').querySelector('h2[tabindex]').focus(); }, true))));
       t.focus(); cerrarFicha();
       anunciar(plural(res.length, 'clave coincide', 'claves coinciden') + ' en la clase elegida.');
     }
@@ -1065,7 +1239,7 @@ if (typeof module !== 'undefined') module.exports = Motor;
     }
     var mas = el('input', { type: 'text', id: 'mas', maxlength: '100', placeholder: 'acero, para drenaje, de laboratorio…' });
     var nota = el('p', { clase: 'aviso info', texto: segundaRonda ? 'Con esas palabras todavía hay varias opciones. Elige la clase que describa lo que entregaste.' : 'Para no darte una clave equivocada, necesito saber un poco más.' });
-    pintar('r-buscar', el('div', { clase: 'tarjeta' }, estado(ESTADOS.ambigua),
+    pintar('r-buscar', [avisosDe(consulta), el('div', { clase: 'tarjeta' }, estado(ESTADOS.ambigua),
       el('h2', { tabindex: '-1', texto: '«' + consulta + '» aparece en ' + plural(amb.clases, 'clase distinta', 'clases distintas') }), nota,
       !segundaRonda && el('form', { clase: 'campo', autocomplete: 'off', onsubmit: function (e) {
         e.preventDefault();
@@ -1079,21 +1253,31 @@ if (typeof module !== 'undefined') module.exports = Motor;
           return el('label', { clase: 'marca' }, el('input', { type: 'radio', name: 'tipo', value: o[0], checked: o[0] === '', onchange: function () { tipo = o[0]; dibujar(); caja.scrollTop = 0; } }), o[1]);
         })), p('Tu respuesta ordena la lista; no oculta ninguna clase.', 'nota')),
       el('div', { clase: 'campo' }, el('label', { for: 'filtro', texto: 'O elige la clase que lo describe' }),
-        el('input', { type: 'search', id: 'filtro', placeholder: 'Filtrar por nombre', oninput: function (e) { filtro = e.target.value; dibujar(); } }), cuenta), caja));
+        el('input', { type: 'search', id: 'filtro', placeholder: 'Filtrar por nombre', oninput: function (e) { filtro = e.target.value; dibujar(); } }), cuenta), caja)]);
     dibujar();
     anunciar('Falta precisar. ' + consulta + ' aparece en ' + amb.clases + ' clases.');
   }
 
   /* ---------- Ficha del concepto ---------- */
-  var TRAZAS = [['modelo', 'Modelo o características', '[modelo]', 'modelo '], ['cantidad', 'Cantidad', '[cantidad]', 'cantidad: '],
-    ['periodo', 'Periodo', '[periodo]', 'periodo: '], ['orden', 'No. de orden o contrato', '[No. de orden]', 'orden ']];
+  var TRAZAS = [['modelo', 'Modelo o características', '[modelo]', 'modelo '], ['cantidad', 'Cantidad', '[cantidad]', 'cantidad: '], ['periodo', 'Periodo', '[periodo]', 'periodo: ']];
+  // Preguntas de la descripción (PRD 4.10). Lo que no se responde no se escribe o queda como marcador.
+  var OBRA = { nueva: 'instalación nueva', ampliacion: 'ampliación de una existente', modificacion: 'modificación de una existente' };
+  var OBRAS = [['nueva', 'Nueva'], ['ampliacion', 'Ampliación'], ['modificacion', 'Modificación'], ['reparacion', 'Reparación o mantenimiento'], ['', 'No aplica']];
+  var PATRON_OBRA = /\b(instalacion|instalaciones|construccion|edificacion|montaje|tendido|remodelacion|ampliacion)\b/;
+  var LUGARES = [['', 'No incluir'], ['planta industrial', 'Planta industrial o nave'], ['taller', 'Taller'], ['local comercial u oficina', 'Comercio u oficina'], ['casa habitación', 'Casa habitación'], ['otro', 'Otro (escríbelo)']];
+  var DOCUMENTOS = ['cotización', 'contrato', 'orden de compra'];
+  function trazasDe(servicio) { return TRAZAS.filter(function (t) { return !(servicio && t[0] === 'modelo'); }); }
+  function limpio(v) { return String(v || '').trim().replace(/\s+/g, ' '); }
 
   function cerrarFicha() { ficha = null; $('ficha').hidden = true; $('zona-buscar').classList.remove('con-ficha'); }
 
   function abrirFicha(r, est, consulta, unidad) {
     var servicio = Motor.esServicio(r);
-    ficha = { r: r, estado: est, entregado: consulta || '', unidad: M.UN.porClave(unidad || '') || (servicio ? M.UN.porClave('E48') : null), mixto: false, salud: ['', ''], traza: {}, incluye: {} };
-    TRAZAS.forEach(function (t) { ficha.traza[t[0]] = ''; ficha.incluye[t[0]] = t[0] === 'orden' || (servicio ? t[0] === 'periodo' : t[0] !== 'periodo'); });
+    // Las respuestas de Buscar solo se heredan si la ficha se abre desde Buscar.
+    var deBuscar = !$('p-buscar').hidden;
+    ficha = { r: r, estado: est, entregado: consulta || '', unidad: M.UN.porClave(unidad || '') || (servicio ? M.UN.porClave('E48') : null), mixto: Motor.mixto(consulta || ''), salud: ['', ''], traza: {}, incluye: {},
+      servicio: servicio, obra: '', lugar: '', lugarOtro: '', alcance: '', doc: { incluir: true, tipo: DOCUMENTOS[0], num: '', fecha: '' }, mat: servicio && deBuscar ? afin.mat : '', repse: '' };
+    TRAZAS.forEach(function (t) { ficha.traza[t[0]] = ''; ficha.incluye[t[0]] = servicio ? t[0] === 'periodo' && !PATRON_OBRA.test(r.nd) : t[0] !== 'periodo'; });
     abrir('buscar');
     $('ficha').hidden = false; $('zona-buscar').classList.add('con-ficha');
     dibujarFicha();
@@ -1102,18 +1286,32 @@ if (typeof module !== 'undefined') module.exports = Motor;
   }
 
   function describir() {
-    var f = ficha, base = f.entregado.trim().replace(/\s+/g, ' ').replace(/[.,;]+$/, ''), llenos = 0, faltan = 0;
+    var f = ficha, base = limpio(f.entregado).replace(/[.,;]+$/, ''), llenos = 0, faltan = 0;
     var generica = !base || Motor.noFacturable(base) || !Motor.tokenizar(base).length;
-    var partes = [base], conteo = base ? base.split(' ').length : 0;
-    TRAZAS.forEach(function (t) {
+    var partes = [base + (OBRA[f.obra] ? ' (' + OBRA[f.obra] + ')' : '')];
+    if (OBRA[f.obra]) llenos++;
+    if (f.lugar) {
+      var lugar = f.lugar === 'otro' ? limpio(f.lugarOtro) : f.lugar;
+      if (lugar) llenos++; else faltan++;
+      partes.push('en ' + (lugar || '[lugar]'));
+    }
+    var alcance = limpio(f.alcance).replace(/^con\s+/i, '').replace(/[.,;]+$/, '');
+    if (f.servicio && alcance) { partes.push('con ' + alcance); llenos++; }
+    trazasDe(f.servicio).forEach(function (t) {
       if (!f.incluye[t[0]]) return;
-      var v = f.traza[t[0]].trim().replace(/\s+/g, ' ');
+      var v = limpio(f.traza[t[0]]);
       if (v) llenos++; else faltan++;
       partes.push(t[3] + (v || t[2]));
-      conteo += t[3].trim().split(' ').length + (v ? v.split(' ').length : 1);
     });
+    if (f.doc.incluir) {
+      var num = limpio(f.doc.num), fecha = limpio(f.doc.fecha);
+      if (num) llenos++; else faltan++;
+      if (!fecha) faltan++;
+      partes.push('según ' + f.doc.tipo + ' ' + (num || '[No.]') + ' de fecha ' + (fecha || '[fecha]'));
+    }
     if (!generica && base.split(' ').length === 1 && !llenos) generica = true;
-    return { texto: generica ? '' : partes.join(', '), palabras: conteo, faltan: faltan, generica: generica };
+    var texto = partes.join(', ') + (f.mat === 'sin' ? '. Incluye materiales y mano de obra' : f.mat === 'solo' ? '. Solo mano de obra' : '');
+    return { texto: generica ? '' : texto, palabras: texto.split(' ').length, faltan: faltan, generica: generica };
   }
 
   function causas() {
@@ -1123,7 +1321,8 @@ if (typeof module !== 'undefined') module.exports = Motor;
     if (d.generica) c.push('generica');
     if (M.claseConProductos(f.r)) c.push('clase');
     c = c.concat(Motor.alertas(f.r));
-    if (f.mixto) c.push('mixto');
+    if ((f.repse === 'si' || f.repse === 'ns') && c.indexOf('repse') < 0) c.push('repse');
+    if (f.mixto || f.mat === 'sin') c.push('mixto');
     return c;
   }
   var CAUSAS = {
@@ -1141,6 +1340,28 @@ if (typeof module !== 'undefined') module.exports = Motor;
   function dibujarFicha() {
     var f = ficha, r = f.r, al = Motor.alertas(r), servicio = Motor.esServicio(r);
     var zUnidad = el('div', { clase: 'bloque' }), zSalida = el('div', { clase: 'bloque' }), zRiesgo = el('div', { clase: 'bloque' }), zMixto = el('div'), zSalud = el('div');
+    var zObra = el('div'), zMat = el('div'), zRepse = el('div');
+    var conObra = servicio && (PATRON_OBRA.test(r.nd) || PATRON_OBRA.test(Motor.normalizar(f.entregado)));
+    function avisoObra() { pintar(zObra, f.obra === 'reparacion' ? p('Si fue reparación o mantenimiento, puede corresponder otra clave. Conviene volver a buscarla con esa palabra.', 'aviso') : null); }
+    function avisoMat() { pintar(zMat, f.mat ? p(MAT[f.mat], 'aviso') : null); }
+    function avisoRepse() { pintar(zRepse, f.repse === 'si' || f.repse === 'ns' ? p('Confirma con tu Contador si este servicio requiere registro en el REPSE (artículos 13 y 15 de la Ley Federal del Trabajo).', 'aviso') : null); }
+    function campoTexto(id, rotulo, alEscribir, valor, ejemplo) {
+      return el('div', { clase: 'campo' }, el('label', { for: id, texto: rotulo }),
+        el('input', { type: 'text', id: id, maxlength: '100', value: valor, placeholder: ejemplo, oninput: function (e) { alEscribir(e.target.value); refrescar(); } }));
+    }
+    var lugarOtro = campoTexto('f-lugar-otro', '¿Cuál?', function (v) { f.lugarOtro = v; }, f.lugarOtro, 'bodega, escuela…');
+    lugarOtro.hidden = f.lugar !== 'otro';
+    var lugar = el('select', { id: 'f-lugar', onchange: function (e) { f.lugar = e.target.value; lugarOtro.hidden = f.lugar !== 'otro'; refrescar(); } },
+      LUGARES.map(function (o) { return el('option', { value: o[0], texto: o[1] }); }));
+    lugar.value = f.lugar;
+    var docTipo = el('select', { id: 'f-doc-tipo', onchange: function (e) { f.doc.tipo = e.target.value; refrescar(); } },
+      DOCUMENTOS.map(function (d) { return el('option', { value: d, texto: mayuscula(d) }); }));
+    docTipo.value = f.doc.tipo;
+    var docNum = campoTexto('f-doc-num', 'Número', function (v) { f.doc.num = v; }, f.doc.num, ''), docFecha = campoTexto('f-doc-fecha', 'Fecha', function (v) { f.doc.fecha = v; }, f.doc.fecha, 'dd/mm/aaaa');
+    function activarDoc() { [docTipo, docNum.querySelector('input'), docFecha.querySelector('input')].forEach(function (c) { c.disabled = !f.doc.incluir; }); }
+    var bloqueDoc = el('fieldset', {}, el('legend', { texto: 'Documento que respalda la operación' }),
+      el('div', { clase: 'trazas' }, el('div', { clase: 'campo' }, el('label', { for: 'f-doc-tipo', texto: 'Tipo' }), docTipo), docNum, docFecha),
+      el('label', { clase: 'marca' }, el('input', { type: 'checkbox', checked: f.doc.incluir, 'aria-label': 'Incluir el documento de respaldo', onchange: function (e) { f.doc.incluir = e.target.checked; activarDoc(); refrescar(); } }), 'Incluir en la descripción'));
 
     function refrescar() {
       var d = describir();
@@ -1197,13 +1418,18 @@ if (typeof module !== 'undefined') module.exports = Motor;
       zUnidad,
       el('div', { clase: 'bloque no-imprimir' }, el('h3', { texto: 'Datos para la descripción' }),
         el('div', { clase: 'campo' }, el('label', { for: 'f-que', texto: '¿Qué entregaste?' }), el('textarea', { id: 'f-que', rows: '2', maxlength: '400', value: f.entregado, oninput: function (e) { f.entregado = e.target.value; refrescar(); } })),
-        el('div', { clase: 'trazas' }, TRAZAS.map(function (t) {
+        conObra && [radios('f-obra', '¿Es una instalación nueva o se hizo sobre una que ya existía?', OBRAS, f.obra, function (v) { f.obra = v; avisoObra(); refrescar(); }), zObra],
+        servicio && [el('div', { clase: 'campo' }, el('label', { for: 'f-lugar', texto: 'Lugar o tipo de inmueble' }), lugar), lugarOtro,
+          campoTexto('f-alcance', 'Alcance o medidas (opcional)', function (v) { f.alcance = v; }, f.alcance, '30 salidas y 2 bajadas')],
+        el('div', { clase: 'trazas' }, trazasDe(servicio).map(function (t) {
           var campo = el('input', { type: 'text', id: 'f-' + t[0], maxlength: '100', value: f.traza[t[0]], oninput: function (e) { f.traza[t[0]] = e.target.value; refrescar(); } });
           campo.disabled = !f.incluye[t[0]];
           return el('div', { clase: 'campo' }, el('label', { for: 'f-' + t[0], texto: t[1] }), campo,
             el('label', { clase: 'marca' }, el('input', { type: 'checkbox', checked: f.incluye[t[0]], 'aria-label': 'Incluir ' + t[1].toLowerCase(), onchange: function (e) { f.incluye[t[0]] = e.target.checked; campo.disabled = !e.target.checked; refrescar(); } }), 'Incluir'));
         })),
-        el('label', { clase: 'marca' }, el('input', { type: 'checkbox', id: 'f-mixto', onchange: function (e) { f.mixto = e.target.checked; dibujarMixto(); refrescar(); } }), '¿También cobraste instalación, flete o soporte?')),
+        bloqueDoc,
+        servicio && [radios('f-mat', '¿El precio incluye materiales además de la mano de obra?', MATERIALES, f.mat, function (v) { f.mat = v; avisoMat(); refrescar(); }), zMat],
+        el('label', { clase: 'marca' }, el('input', { type: 'checkbox', id: 'f-mixto', checked: f.mixto, onchange: function (e) { f.mixto = e.target.checked; dibujarMixto(); refrescar(); } }), '¿También cobraste instalación, flete, soporte o materiales?')),
       zMixto, zSalida,
       el('div', { clase: 'bloque' }, el('h3', { texto: 'Impuestos' }),
         p('IVA: ' + IVA_FIJO + (r.iva === 'Sí' ? '. El catálogo marca «Incluir IVA trasladado: Sí».' : '')), p('IEPS: ' + IVA_FIJO), p('Complemento: el catálogo no señala complemento para esta clave'),
@@ -1213,12 +1439,14 @@ if (typeof module !== 'undefined') module.exports = Motor;
           pregunta(0, '¿El servicio requiere título de médico, médico veterinario o cirujano dentista, y quien lo presta lo tiene?'),
           pregunta(1, '¿Lo presta una persona física, sola o por conducto de una sociedad civil o de una institución de asistencia o beneficencia privada autorizada?'),
           zSalud, p('Art. 15, fracción XIV de la Ley del IVA y art. 41 de su Reglamento.', 'nota')]),
+      servicio && el('div', { clase: 'bloque' }, el('h3', { texto: 'Personal en el servicio' }),
+        radios('f-repse', '¿Tus trabajadores prestaron el servicio en las instalaciones del cliente o quedaron a su disposición?', [['si', 'Sí'], ['no', 'No'], ['ns', 'No sé']], f.repse, function (v) { f.repse = v; avisoRepse(); refrescar(); }), zRepse),
       zRiesgo,
       el('div', { clase: 'barra no-imprimir' }, boton('Copiar ficha', function () { copiar(textoFicha(), 'Ficha copiada.'); }),
         boton('Imprimir', function () { document.body.classList.add('imprime-ficha'); window.print(); }, true),
         boton('Cerrar ficha', function () { cerrarFicha(); $('q').focus(); }, true)),
       p('Verifica la clave en el portal del SAT antes de timbrar. Esta orientación no sustituye la asesoría de tu Contador.', 'nota')]);
-    dibujarUnidad(); dibujarMixto(); if (al.indexOf('salud') >= 0) dibujarSalud(); refrescar();
+    dibujarUnidad(); dibujarMixto(); avisoObra(); avisoMat(); avisoRepse(); activarDoc(); if (al.indexOf('salud') >= 0) dibujarSalud(); refrescar();
   }
   window.addEventListener('afterprint', function () { document.body.classList.remove('imprime-ficha'); });
 
@@ -1248,6 +1476,7 @@ if (typeof module !== 'undefined') module.exports = Motor;
       manualbaja: 'La comparación por palabras no alcanza para dictaminar. Compáralas con lo que entregaste.'
     }[f.dictamen];
     var extra = f.motivos.map(function (m) { return m === 'sinalternativa' ? 'Lo que entregaste aparece en ' + f.clases + ' clases, así que no propongo otra clave sin saber material, industria o uso.' : ALERTAS[m]; });
+    if (f.concepto && Motor.mixto(f.concepto)) extra.push(TEXTO_MIXTO);
     return [t].concat(extra);
   }
   function causasValidar(f) {
@@ -1258,6 +1487,7 @@ if (typeof module !== 'undefined') module.exports = Motor;
     if (f.motivos.indexOf('unidadincongruente') >= 0) c.push('unidadincongruente');
     if (f.registro && f.dictamen !== 'cero1' && M.claseConProductos(f.registro)) c.push('clase');
     ['salud', 'repse'].forEach(function (x) { if (f.motivos.indexOf(x) >= 0) c.push(x); });
+    if (f.concepto && Motor.mixto(f.concepto)) c.push('mixto');
     return c;
   }
   function validarClave() {
@@ -1322,7 +1552,22 @@ if (typeof module !== 'undefined') module.exports = Motor;
 
   function parDe(f) { return lote.modo === 'clasificar' ? ESTADOS[f.estado] : DICTAMENES[f.dictamen]; }
   function etiqueta(f) { return parDe(f).join(' '); }
-  function alertasFila(f) { return f.alertas.map(function (a) { return a === 'reformulada' ? 'Se buscó como «' + f.reformulada + '». Confirma que corresponda.' : ALERTAS[a]; }); }
+  function alertasFila(f) {
+    var parcial = esParcial(f.motivo), n = (f.motivo || '').split(':');
+    var a = f.alertas.map(function (a) {
+      if (a === 'reformulada') return 'Se buscó como «' + f.reformulada + '». Confirma que corresponda.';
+      if (a === 'nivel' && parcial) return 'Coinciden ' + n[1] + ' de ' + n[2] + ' palabras. ' + textoPalabras(f.concepto, M.PS.porClave(f.clave)) + ' Compárala con lo que realmente entregaste.';
+      return ALERTAS[a];
+    });
+    if (f.empate > 0 && !parcial) a.push('Empata con ' + plural(f.empate, 'clave más', 'claves más') + ': la herramienta no puede preferir una. Revisa cuál describe lo que entregaste.');
+    return a;
+  }
+  // Lo que hay que revisar en un renglón al clasificar; vacío si no hay nada que señalar.
+  function revisar(f) {
+    var pend = pendiente(f), a = pend ? [pend] : alertasFila(f);
+    if (Motor.mixto(f.concepto)) a.push(TEXTO_MIXTO);
+    return a.concat(Motor.trampas(f.concepto).map(function (id) { return TRAMPAS[id][0]; }));
+  }
   function pendiente(f) {
     return { ambigua: 'Aparece en ' + f.clases + ' clases. Falta material, industria o uso.', noloc: 'No se localizó. Prueba con otras palabras.', nofac: 'No dice qué se entregó. Pregúntalo a quien lo vendió.' }[f.estado];
   }
@@ -1333,7 +1578,7 @@ if (typeof module !== 'undefined') module.exports = Motor;
   function valores(f) {
     if (lote.modo === 'validar') return [f.n, f.clave, f.concepto, f.unidad, etiqueta(f), f.oficial, f.mejor ? f.mejor.clave + ' — ' + f.mejor.descripcion : '', motivoDictamen(f).join(' ')];
     return [f.n, f.concepto, f.clave, etiqueta(f), f.nivel, f.oficial, f.unidad, !f.clave ? '' : f.unidad ? 'Servicio: unidad de servicio' : 'Elígela según lo que entregaste',
-      pendiente(f) || alertasFila(f).join(' '), f.alternativas.map(function (r) { return r.clave + ' ' + r.descripcion; }).join(' | ')];
+      revisar(f).join(' '), f.alternativas.map(function (r) { return r.clave + ' ' + r.descripcion; }).join(' | ')];
   }
   function resumen() {
     var c = new Map();
@@ -1370,9 +1615,10 @@ if (typeof module !== 'undefined') module.exports = Motor;
         res.map(function (x) { return chip(x[0] + ' (' + x[1] + ')', x[0]); })),
       el('table', { clase: 'tabla' }, el('caption', { clase: 'oculto', texto: 'Resultado de la lista' }), el('thead', {}, el('tr', {}, cab.map(function (c) { return el('th', { scope: 'col', texto: c }); }))),
         el('tbody', {}, ver.map(function (f) {
+          var rev = clas ? revisar(f) : null;
           if (clas) return el('tr', {}, td('Renglón', String(f.n), 'num'), td('Concepto', f.concepto), td('Estado', etiqueta(f)),
             td('Clave y descripción oficial', f.clave ? [el('div', { clase: 'c-clave', texto: f.clave }), literal(f.oficial)] : null),
-            td('Unidad', f.clave ? (f.unidad || 'Por elegir') : null), td('Qué revisar', pendiente(f) || (f.alertas.length ? lista(alertasFila(f)) : 'Confirma que sea lo que vendiste.')));
+            td('Unidad', f.clave ? (f.unidad || 'Por elegir') : null), td('Qué revisar', rev.length > 1 ? lista(rev) : rev[0] || 'Confirma que sea lo que vendiste.'));
           var m = motivoDictamen(f);
           return el('tr', {}, td('Renglón', String(f.n), 'num'), td('Clave usada', f.clave ? [el('div', { clase: 'c-clave', texto: f.clave }), f.oficial && literal(f.oficial)] : null), td('Concepto', f.concepto + (f.unidad ? ' (unidad ' + f.unidad + ')' : '')),
             td('Dictamen', etiqueta(f)), td('Qué revisar', m.length > 1 ? lista(m) : m[0]), td('Mejor alternativa', f.mejor ? [el('div', { clase: 'c-clave', texto: f.mejor.clave }), literal(f.mejor.descripcion)] : null));
