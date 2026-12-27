@@ -27,7 +27,7 @@ Sitio de conversión del despacho **DSouza Consultores Fiscales** (Mexicali, B.C
 
 ## Páginas
 
-`/` Inicio · `/servicios` · `/nosotros` · `/testimonios` (noindex, ilustrativa) · `/recursos` · `/calculadoras` · `/calculadoras-premium` (noindex, en construcción) · `/contacto` · más `/aviso-de-privacidad` (noindex hasta validación legal) y 404 real (`dist/404.html`).
+`/` Inicio · `/servicios` · `/nosotros` · `/testimonios` (noindex, ilustrativa) · `/recursos` · `/calculadoras` · `/calculadoras-premium` · `/contacto` · más `/aviso-de-privacidad` (noindex hasta validación legal) y 404 real (`dist/404.html`).
 
 ## Instalación y uso
 
@@ -91,6 +91,14 @@ carga y no se mide nada.
   publicado queda anotado en `local.fuente` de esa entrada en
   `scripts/sync-calculadoras.mjs` (hoy `c9a4e01`): actualizarlo al republicar.
   Esta página oculta la barra del sitio al imprimir/guardar PDF.
+  `npm run calculadoras -- <slug>` procesa solo esa calculadora y no toca las demás.
+  **Premium:** `claves-sat` se publica en `public/calculadoras-premium/` y se lista en
+  `src/data/calculadorasPremium.json`. Es de acceso abierto: «premium» es el nombre de la
+  sección, no un control de acceso. Su HTML se genera en el proyecto CLAVESAT
+  (`python HERRAMIENTAS/generar_web.py`) e incluye los catálogos del SAT. Para actualizarla:
+  `CLAVES_SAT_HTML=<ruta>/WEB/claves-sat.html npm run calculadoras -- claves-sat`, y ajustar
+  la fecha del catálogo en `local.fuente`. La página avisa sola cuando su catálogo cumple
+  60 días.
 
 ## Pre-render del cuerpo (HTML completo sin JavaScript)
 
@@ -122,7 +130,8 @@ hidratación (#418/#425) que NO ocurren en Vercel, donde `/recursos` sirve
 3. `git commit` + `git push` → Vercel publica y aparece en `/recursos`.
 
 El `sitemap.xml` se genera solo en cada build (`scripts/generate-sitemap.mjs`)
-a partir de las rutas indexables, `boletines.json` y `calculadoras.json`; no
+a partir de las rutas indexables, `boletines.json`, `calculadoras.json` y
+`calculadorasPremium.json`; no
 existe un sitemap manual que actualizar.
 
 Nombres fuera de la convención se mapean en `RENAME`/`DATE_OVERRIDE` dentro de
@@ -147,9 +156,7 @@ algunos boletines y calculadoras reconstruyen el documento al cargar.
       `SITE_URL` al conectar dominio propio.
 - [ ] Conectar **backend real del formulario** (hoy compone el mensaje hacia
       WhatsApp; correo visible como vía secundaria) — `TODO` en `Contacto.jsx`.
-- [ ] Quitar `noindex` de **Calculadoras Premium** (en `src/data/seoMeta.js`)
-      cuando publique contenido real; el sitemap la incluirá solo.
-      (Recursos y Calculadoras ya están indexadas y con contenido.)
+- [x] Quitar `noindex` de **Calculadoras Premium**: ya publica el Clasificador de claves SAT.
 
 ## Notas de contenido (reglas del proyecto)
 

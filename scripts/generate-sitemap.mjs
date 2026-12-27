@@ -2,7 +2,8 @@
 //   - las rutas indexables de src/data/seoMeta.js (sin noindex, sin excluidas)
 //   - src/data/boletines.json   (una URL por boletín, con lastmod)
 //   - src/data/blog.json        (una URL por publicación del blog, con lastmod)
-//   - src/data/calculadoras.json (una URL por calculadora, con barra final)
+//   - src/data/calculadoras.json y calculadorasPremium.json (una URL por calculadora,
+//     con barra final)
 // No hay sitemap manual: al publicar un boletín o calculadora nuevos basta
 // con correr el sync correspondiente y hacer push.
 import { readFileSync, writeFileSync } from 'node:fs'
@@ -25,6 +26,7 @@ const ROUTES = {
   '/capacitacion': { priority: 0.8, changefreq: 'weekly' },
   '/recursos': { priority: 0.8, changefreq: 'weekly' },
   '/calculadoras': { priority: 0.8, changefreq: 'monthly' },
+  '/calculadoras-premium': { priority: 0.8, changefreq: 'monthly' },
   '/contacto': { priority: 0.8, changefreq: 'monthly' },
   '/testimonios': { priority: 0.6, changefreq: 'monthly' },
 }
@@ -37,7 +39,7 @@ for (const [path, meta] of Object.entries(SEO_META)) {
   entries.push({ loc: `${SITE_URL}${path === '/' ? '/' : path}`, ...cfg })
 }
 
-for (const c of read('src/data/calculadoras.json')) {
+for (const c of [...read('src/data/calculadoras.json'), ...read('src/data/calculadorasPremium.json')]) {
   entries.push({ loc: `${SITE_URL}${c.path}`, priority: 0.7, changefreq: 'monthly' })
 }
 

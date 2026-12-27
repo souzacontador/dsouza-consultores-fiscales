@@ -29,9 +29,9 @@ export const CONTACT = {
     'https://maps.google.com/maps?q=Av.%20Molino%20del%20Rey%20311%2C%20Insurgentes%20Este%2C%2021280%20Mexicali%2C%20B.C.&z=15&output=embed',
 }
 
-// Navegación principal (navbar). Testimonios y Calculadoras Premium salen
-// del navbar hasta tener testimonios reales / contenido: siguen accesibles
-// vía footer, /calculadoras y URL directa.
+// Navegación principal (navbar). Testimonios sale del navbar hasta tener
+// testimonios reales. Calculadoras premium se enlaza desde el footer y
+// /calculadoras, no desde el navbar.
 export const NAV_LINKS = [
   { label: 'Inicio', to: '/' },
   { label: 'Servicios', to: '/servicios' },
@@ -43,8 +43,8 @@ export const NAV_LINKS = [
 ]
 
 // Enlaces rápidos del footer — solo páginas con contenido real publicado.
-// Testimonios (ilustrativos) y Calculadoras Premium (en construcción) vuelven
-// al footer cuando tengan contenido; siguen accesibles por URL directa (noindex).
+// Testimonios (ilustrativos) vuelve al footer cuando tenga contenido; sigue
+// accesible por URL directa (noindex).
 export const FOOTER_LINKS = [
   { label: 'Inicio', to: '/' },
   { label: 'Servicios', to: '/servicios' },
@@ -52,6 +52,7 @@ export const FOOTER_LINKS = [
   { label: 'Capacitación', to: '/capacitacion' },
   { label: 'Recursos', to: '/recursos' },
   { label: 'Calculadoras', to: '/calculadoras' },
+  { label: 'Calculadoras premium', to: '/calculadoras-premium' },
   { label: 'Contacto', to: '/contacto' },
 ]
 

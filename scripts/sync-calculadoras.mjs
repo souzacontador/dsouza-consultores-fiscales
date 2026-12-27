@@ -7,7 +7,10 @@
 //         (ver scripts/lib/site-inject.mjs: estas páginas reconstruyen el documento al cargar)
 //   - genera src/data/calculadoras.json con el título/descripción que el propio
 //     repo usa en su página menú (index.html raíz) — nada se inventa.
+//   - las marcadas `premium` van a public/calculadoras-premium/ y a su propio
+//     manifiesto, src/data/calculadorasPremium.json
 // Uso: npm run calculadoras   → luego commit + push.
+//      npm run calculadoras -- <slug>   procesa solo esa; las demás no se tocan.
 import { mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
@@ -69,9 +72,28 @@ const CALCULADORAS = [
     local: { archivo: 'content/calculadoras/aguinaldo-2026.html' },
     ocultarBarraAlImprimir: true,
   },
+  // Clasificador de claves SAT: se genera en el proyecto CLAVESAT con
+  // `python HERRAMIENTAS/generar_web.py` (4 MB: incluye los catálogos del SAT).
+  //   CLAVES_SAT_HTML=<ruta a WEB/claves-sat.html> npm run calculadoras -- claves-sat
+  // Sin esa variable se conserva el archivo ya publicado en public/.
+  {
+    slug: 'claves-sat',
+    premium: true,
+    title: 'Clasificador de claves SAT · CFDI 4.0',
+    description:
+      'Encuentra y valida la clave de producto o servicio, la unidad y la descripción de tu factura con el catálogo del SAT. Revisa un concepto o una lista de hasta 500.',
+    icon: 'sparkles',
+    local: { env: 'CLAVES_SAT_HTML', fuente: 'proyecto CLAVESAT, catálogos del SAT del 18/12/2026' },
+    ocultarBarraAlImprimir: true,
+  },
 ]
 
-const BACK = { href: `${SITE_URL}/calculadoras`, label: 'Volver a Calculadoras' }
+const SECCIONES = {
+  calculadoras: { href: `${SITE_URL}/calculadoras`, label: 'Volver a Calculadoras' },
+  'calculadoras-premium': { href: `${SITE_URL}/calculadoras-premium`, label: 'Volver a Calculadoras premium' },
+}
+const SOLO = process.argv[2]
+if (SOLO && !CALCULADORAS.some((c) => c.slug === SOLO)) throw new Error(`No existe la calculadora "${SOLO}"`)
 const esc = (s) => String(s).replaceAll('&', '&amp;').replaceAll('"', '&quot;')
 const has = (html, re) => re.test(html)
 
@@ -136,19 +158,22 @@ function conEtiquetasEnmascaradas(html, fn) {
   return unmask(fn(mask(html.slice(0, i)) + html.slice(i)))
 }
 
-const manifest = []
+const lf = (t) => t.replace(/\r\n/g, '\n')
+const manifests = { calculadoras: [], 'calculadoras-premium': [] }
 for (const c of CALCULADORAS) {
-  const dir = join(root, 'public', 'calculadoras', c.slug)
+  const seccion = c.premium ? 'calculadoras-premium' : 'calculadoras'
+  const back = SECCIONES[seccion]
+  const dir = join(root, 'public', seccion, c.slug)
   const file = join(dir, 'index.html')
-  const url = `${SITE_URL}/calculadoras/${c.slug}/`
+  const url = `${SITE_URL}/${seccion}/${c.slug}/`
   let html
 
   const envVar = c.local?.env
   // Origen local: un archivo de este repo (`archivo`) o la ruta que da la variable de entorno.
   const origen = c.local?.archivo ? join(root, c.local.archivo) : process.env[envVar]
-  if (c.local && !origen) {
-    if (!existsSync(file)) throw new Error(`Falta ${file}; define ${envVar} con el build de ${c.slug}`)
-    html = readFileSync(file, 'utf8') // ya procesado en una ejecución previa
+  if ((c.local && !origen) || (SOLO && c.slug !== SOLO)) {
+    if (!existsSync(file)) throw new Error(`Falta ${file}` + (envVar ? `; define ${envVar} con el build de ${c.slug}` : ''))
+    html = lf(readFileSync(file, 'utf8')) // ya procesado en una ejecución previa
   } else {
     if (c.local) {
       html = readFileSync(origen, 'utf8')
@@ -162,21 +187,25 @@ for (const c of CALCULADORAS) {
       h = injectLang(h)
       h = injectHead(h, c, url)
       if (c.ocultarBarraAlImprimir) h = injectPrintHide(h)
-      h = injectStaticBar(h, BACK)
-      return injectRuntimeEnsure(h, { canonical: url, back: BACK, description: c.description })
+      h = injectStaticBar(h, back)
+      return injectRuntimeEnsure(h, { canonical: url, back, description: c.description })
     }
     html = c.local ? conEtiquetasEnmascaradas(html, procesar) : procesar(html)
     mkdirSync(dir, { recursive: true })
-    const lf = (t) => t.replace(/\r\n/g, '\n')
     // Evita diffs falsos: git normaliza CRLF/LF; solo se escribe si el contenido cambió.
     if (!existsSync(file) || lf(readFileSync(file, 'utf8')) !== lf(html)) writeFileSync(file, html)
   }
 
   const pageTitle = (html.match(/<title>([\s\S]*?)<\/title>/i) || [null, null])[1]?.trim() || null
-  const { local, ocultarBarraAlImprimir, ...meta } = c
-  manifest.push({ ...meta, path: `/calculadoras/${c.slug}/`, pageTitle, sizeKB: Math.round(html.length / 1024) })
+  const { local, ocultarBarraAlImprimir, premium, ...meta } = c
+  manifests[seccion].push({ ...meta, path: `/${seccion}/${c.slug}/`, pageTitle, sizeKB: Math.round(html.length / 1024) })
   console.log(`✓ ${c.slug} (${Math.round(html.length / 1024)} KB)`)
 }
 
-writeFileSync(join(root, 'src', 'data', 'calculadoras.json'), JSON.stringify(manifest, null, 2) + '\n')
-console.log(`OK → ${manifest.length} calculadoras en public/calculadoras/ y src/data/calculadoras.json`)
+for (const [archivo, lista] of [
+  ['calculadoras.json', manifests.calculadoras],
+  ['calculadorasPremium.json', manifests['calculadoras-premium']],
+]) {
+  writeFileSync(join(root, 'src', 'data', archivo), JSON.stringify(lista, null, 2) + '\n')
+  console.log(`OK → ${lista.length} en src/data/${archivo}`)
+}

@@ -46,8 +46,7 @@ export const SEO_META = {
   '/calculadoras-premium': {
     title: 'Calculadoras premium | DSouza Consultores',
     description:
-      'Cálculos fiscales avanzados para clientes y suscriptores, con acompañamiento profesional para interpretar cada resultado. En construcción.',
-    noindex: true, // sin contenido aún
+      'Clasifica y valida las claves del SAT para tu CFDI 4.0: producto o servicio, unidad y descripción. Un concepto o una lista de hasta 500.',
   },
   '/contacto': {
     title: 'Contacto | DSouza Consultores Fiscales Mexicali',
