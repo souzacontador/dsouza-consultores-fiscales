@@ -80,6 +80,7 @@ legend { padding: 0; font-weight: 600; margin-bottom: 4px; }
   color: #fff; font: inherit; font-weight: 600; cursor: pointer; width: 100%;
 }
 .btn.sec { background: #fff; color: var(--teal); }
+a.btn { display: inline-flex; align-items: center; justify-content: center; width: auto; max-width: 100%; text-decoration: none; text-align: center; }
 .btn:disabled { opacity: 0.55; cursor: not-allowed; }
 .barra { display: grid; gap: 8px; }
 .fichas { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -294,6 +295,8 @@ details[open] > summary::before { content: "▾"; }
   <div class="ancho">
     <p class="firma"><span class="firma-d" aria-hidden="true">D</span><span>DSouza <span class="firma-sub">Consultores Fiscales</span></span></p>
     <p id="pie-version"></p>
+    <p id="pie-sat"></p>
+    <p><a class="btn sec" id="btn-sat" href="http://omawww.sat.gob.mx/tramitesyservicios/Paginas/anexo_20.htm" target="_blank" rel="noopener noreferrer">Buscar actualización en el SAT<span class="oculto"> (abre la página del SAT en otra pestaña)</span></a></p>
     <p>Lo que escribes o cargas se queda en tu equipo: no se envía ni se guarda. La herramienta compara palabras, no significados.</p>
     <p>¿Necesitas ayuda? <a href="mailto:daniel@dsouzaconsultores.mx">daniel@dsouzaconsultores.mx</a> · <a href="https://wa.me/526862567293" target="_blank" rel="noopener">WhatsApp</a></p>
   </div>
@@ -1673,6 +1676,8 @@ if (typeof module !== 'undefined') module.exports = Motor;
   }));
   datos.giros.forEach(function (g, i) { $('g-giro').appendChild(el('option', { value: String(i), texto: g[0] })); });
   $('pie-version').textContent = 'Catálogos: c_ClaveProdServ ' + META.version[0] + ' (' + datos.ps.length.toLocaleString('es-MX') + ' claves) y c_ClaveUnidad ' + META.version[1] + ' (' + datos.un.length.toLocaleString('es-MX') + ' unidades). Archivo del SAT del ' + META.publicacion + '.';
+  // La página no consulta al SAT: el botón abre su página oficial y el usuario compara la fecha (PRD 4.11).
+  $('pie-sat').textContent = 'Para saber si el SAT publicó catálogos nuevos de productos y servicios o de unidades, abre su página y busca la fila «Catálogos CFDI versión 4.0». Si su fecha es posterior al ' + META.publicacion + ', hay una actualización: avísanos.';
   if (Motor.catalogoAntiguo(META.carga, new Date())) {
     $('aviso-antiguo').textContent = 'Este catálogo es del ' + META.publicacion + '. Verifica en el portal del SAT si ya hay uno más reciente.';
     $('aviso-antiguo').hidden = false;
