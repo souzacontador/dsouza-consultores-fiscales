@@ -87,13 +87,13 @@ const CALCULADORAS = [
     ocultarBarraAlImprimir: true,
   },
   // IVA al 7% RESICO 2027: su fuente vive en este mismo repo (content/calculadoras/).
-  // Revisar el aviso de vigencia del 8% si se publica una prórroga en el DOF.
+  // El estímulo del 8% vence el 31-12-2027 (DOF 28-12-2026). Revisar el requisito del aviso cuando salga el Anexo 2 de la RMF 2027.
   {
     slug: 'iva-7-resico-2027',
     premium: true,
     title: 'IVA al 7% RESICO 2027: ¿le conviene?',
     description:
-      'Compare mes a mes el IVA del régimen normal, al 16% u 8%, contra la opción de pagar 7% en 2027. Para personas físicas y morales en RESICO.',
+      'Compare mes a mes el IVA de su régimen contra la opción de pagar 7% en 2027, también si aplica el estímulo fronterizo del 8%. Para personas físicas y morales en RESICO.',
     icon: 'calculator',
     local: { archivo: 'content/calculadoras/iva-7-resico-2027.html' },
     ocultarBarraAlImprimir: true,
