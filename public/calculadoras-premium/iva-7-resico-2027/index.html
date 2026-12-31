@@ -75,7 +75,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .panel > h2 { display: none; }
 .panel > h2:not(.sr) { display: block; }
 .panel > .sr { display: block; }
-.resultado, .informe, .acciones, .avisos-persona, .mes-resultado, .requisitos, .mes-datos {
+.resultado, .informe, .fecha-aviso, .acciones, .avisos-persona, .mes-resultado, .requisitos, .mes-datos {
   background: #fff; border: 1px solid var(--borde); border-radius: 10px; padding: 14px 16px; margin: 0 0 14px; min-width: 0;
 }
 .resultado { border-top: 4px solid var(--teal); }
@@ -87,7 +87,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .totales-res dt { font-size: 0.88rem; color: var(--gris); }
 .totales-res dd { margin: 0; font-size: 1.15rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .marca-hipotetico { display: inline-block; margin: 0 0 8px; background: #E8F6F9; color: var(--azul); border: 1px solid var(--teal); border-radius: 999px; padding: 2px 10px; font-weight: 600; font-size: 0.9rem; }
-.resultado > h3:first-child, .acciones > h3:first-child, .informe > h3:first-child, .avisos-persona > h3:first-child, .requisitos > h3:first-child, .mes-resultado > h3:first-child { margin-top: 0; }
+.resultado > h3:first-child, .acciones > h3:first-child, .informe > h3:first-child, .fecha-aviso > h3:first-child, .avisos-persona > h3:first-child, .requisitos > h3:first-child, .mes-resultado > h3:first-child { margin-top: 0; }
 
 /* Escenarios: tarjetas del mismo tamaño y peso */
 .escenarios { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 14px; margin: 0 0 12px; }
@@ -106,13 +106,13 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .cmp__barra { display: block; height: 100%; }
 .cmp__barra.es-normal { background: var(--azul); }
 .cmp__barra.es-opcion { background: var(--teal); }
-.cmp__fila--cuenta { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; border-bottom: 1px dotted var(--borde); padding-bottom: 6px; }
-.cmp__fila--cuenta dd { text-align: right; white-space: nowrap; }
-.cmp__fila--cuenta .cmp__valor { font-size: 1rem; font-weight: 600; }
-.cmp__fila--cuenta.es-total { border-bottom: 0; }
-.cmp__fila--cuenta.es-total dt { color: inherit; font-weight: 700; }
-.cmp__fila--cuenta.es-total .cmp__valor { font-size: 1.12rem; font-weight: 700; }
 .conc-lista > div[hidden] { display: none; }
+.fecha-aviso { margin-top: 14px; scroll-margin-top: 12px; }
+.fecha-aviso__segura { font-size: 1.1rem; margin: 6px 0 8px; }
+.fecha-aviso__lista { margin: 0 0 8px; max-width: 640px; }
+.fecha-aviso__lista > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; padding: 6px 0; border-bottom: 1px solid var(--borde); }
+.fecha-aviso__lista dt { color: inherit; }
+.fecha-aviso__lista dd { margin: 0; font-weight: 600; }
 .efecto-isr { border: 1px solid var(--borde); border-left: 4px solid var(--teal); border-radius: 6px; padding: 10px 14px; margin: 0 0 12px; background: #fff; }
 .efecto-isr h4 { margin: 0 0 4px; font-size: 1rem; }
 .efecto-isr p { margin: 0 0 4px; }
@@ -360,9 +360,9 @@ input[aria-invalid="true"], .celda-cuadro input[aria-invalid="true"] { border: 2
   .detalle, .mes-datos, .casos, .segmentado-grande, .segmentado, .campo, .formulario-grid, .nota.leyenda, #panel-anio > .resultado .aviso-fijo ~ .nota,
   #panel-mes > .segmentado-grande, #panel-mes > .campo, #panel-optar .formulario-grid, #panel-optar .barra, #panel-optar > .nota,
   #panel-mes > .mes-datos, .mes-resultado .resultado__frase ~ .que-cambio, .cuadro-wrap .conc, .mes-btn::after,
-  #cuadro-pie, .tabla-wrap-simple thead { display: none !important; }
+  #cuadro-pie, .fecha-aviso:has(#aviso-fechas[hidden]), .tabla-wrap-simple thead { display: none !important; }
   #panel-anio .avisos-persona .lista-avisos { display: block; }
-  .principal, .panel, .resultado, .acciones, .mes-resultado, .requisitos, .avisos-persona, .informe { padding: 0; border: 0; box-shadow: none; background: #fff; }
+  .principal, .panel, .resultado, .acciones, .mes-resultado, .requisitos, .avisos-persona, .informe, .fecha-aviso { padding: 0; border: 0; box-shadow: none; background: #fff; }
   .panel { display: block !important; }
   .panel[hidden] { display: none !important; }
   .cuadro-wrap { overflow: visible !important; border: 0; }
@@ -454,12 +454,12 @@ input[aria-invalid="true"], .celda-cuadro input[aria-invalid="true"] { border: 2
     <h2 class="sr">Mi año</h2>
 
     <fieldset class="segmentado-grande">
-      <legend>Tasa para el cuadro</legend>
+      <legend>¿Qué quiere comparar?</legend>
       <div class="segmentado">
-        <label><input type="radio" name="tasa" id="tasa-16" value="0.16" checked><span>16%</span></label>
-        <label><input type="radio" name="tasa" id="tasa-08" value="0.08"><span>8%</span></label>
+        <label><input type="radio" name="tasa" id="tasa-16" value="0.16" checked><span>IVA al 16% contra 7%</span></label>
+        <label><input type="radio" name="tasa" id="tasa-08" value="0.08"><span>IVA al 8% contra 7%</span></label>
       </div>
-      <p class="nota">16% es la tasa general. 8% corresponde a la región fronteriza, con el estímulo vigente hasta el 31 de diciembre de 2027. Cambiar la tasa no borra lo capturado.</p>
+      <p class="nota">16% es la tasa general. 8% corresponde a la región fronteriza, con el estímulo vigente hasta el 31 de diciembre de 2027. Cambiar la comparación no borra lo capturado.</p>
     </fieldset>
 
     <section class="resultado" id="resultado" aria-labelledby="res-titulo">
@@ -473,7 +473,6 @@ input[aria-invalid="true"], .celda-cuadro input[aria-invalid="true"] { border: 2
       <p class="sr" id="res-voz" role="status"></p>
       <p class="resultado__frase" id="res-vacio"></p>
       <p class="aviso" id="aviso-vigencia" hidden></p>
-      <p class="nota" id="nota-8" hidden>Los dos resultados dependen de su precio: si el cliente acepta pagar el 16% o si el precio al público no puede subir.</p>
       <div class="escenarios" id="escenarios" hidden></div>
       <div class="efecto-isr" id="efecto-isr" hidden></div>
       <ul class="lista-avisos" id="avisos-datos" hidden></ul>
@@ -481,7 +480,7 @@ input[aria-invalid="true"], .celda-cuadro input[aria-invalid="true"] { border: 2
         <strong>Antes de decidir</strong>
         <ul>
           <li>Pagar 7% no es facturar 7%: siga trasladando la tasa que corresponda.</li>
-          <li>Si opta, no puede cambiar durante 2027. El aviso al SAT se presenta dentro de los 30 días siguientes a su primer cobro del año.</li>
+          <li>Si opta, no puede cambiar durante 2027. El aviso al SAT se presenta dentro de los 30 días siguientes a su primer cobro del año: <a href="#aviso-fecha">calcule su fecha</a>.</li>
           <li>Si tiene saldos a favor de IVA, valore pedir su devolución antes de optar.</li>
         </ul>
       </div>
@@ -543,6 +542,25 @@ input[aria-invalid="true"], .celda-cuadro input[aria-invalid="true"] { border: 2
     </div>
     <p class="nota" id="cuadro-pie"></p>
 
+    <section class="fecha-aviso" id="aviso-fecha" aria-labelledby="avf-titulo">
+      <h3 id="avf-titulo">Si opta, ¿hasta cuándo presentar el aviso?</h3>
+      <div class="campo campo--corto">
+        <label for="aviso-cobro">Fecha de su primer cobro de 2027 (opcional)</label>
+        <input type="date" id="aviso-cobro" min="2027-01-01" max="2027-12-31" autocomplete="off" aria-describedby="aviso-cobro-nota aviso-cobro-msg">
+        <small id="aviso-cobro-nota">El primero por sus actividades con IVA.</small>
+        <small class="campo__error" id="aviso-cobro-msg" role="status"></small>
+      </div>
+      <div id="aviso-fechas" aria-live="polite" hidden>
+        <p class="fecha-aviso__segura">Fecha más segura: <strong id="aviso-segura"></strong></p>
+        <dl class="fecha-aviso__lista">
+          <div><dt>30 días naturales</dt><dd id="aviso-natural"></dd></div>
+          <div><dt>30 días hábiles</dt><dd id="aviso-habil"></dd></div>
+          <div><dt>Declaración de <span id="aviso-declaracion-mes"></span>, donde se elige «SI» a la opción</dt><dd id="aviso-declaracion"></dd></div>
+        </dl>
+        <p class="nota">La Ley de Ingresos no precisa si los 30 días son hábiles o naturales; por eso se sugiere la fecha más temprana. Al corte no se localizó la ficha para presentar el aviso. Los días inhábiles que el SAT publique después pueden mover las fechas.</p>
+      </div>
+    </section>
+
     <section class="informe" id="informe" aria-labelledby="inf-titulo">
       <h3 id="inf-titulo">Lleve su informe para decidir</h3>
       <p class="nota">El nombre y el RFC son opcionales. Solo se escriben en los archivos que descargue; no se guardan ni se envían.</p>
@@ -582,14 +600,15 @@ input[aria-invalid="true"], .celda-cuadro input[aria-invalid="true"] { border: 2
         <li>IVA a cargo, régimen normal = ingresos × la tasa elegida − acreditable − retenido, sin bajar de cero.</li>
         <li>IVA con la opción = ingresos × 7%. Se resta lo retenido: la diferencia es el pago con la opción.</li>
         <li>Ahorro = IVA total del régimen normal − IVA total con la opción. Negativo: cuesta más.</li>
-        <li>Punto de equilibrio: la opción deja de convenir cuando el IVA acreditable del año supera 9% de los ingresos, con IVA al 16% y sin excedente retenido. Al 8% hay dos máximos, uno por cada caso de precio.</li>
+        <li>Punto de equilibrio: la opción deja de convenir cuando el IVA acreditable del año supera 9% de los ingresos, con IVA al 16% y sin excedente retenido. Al 8%, cuando supera 1%.</li>
         <li>Si lo retenido supera el 7% en un mes, la norma no dice si ese excedente se recupera. El escenario prudente supone que no; el favorable, que sí. Ninguno es criterio del SAT. La conclusión sigue al prudente.</li>
         <li>Las ventas a tasa 0%: la Miscelánea no dice si pagan 7%. El escenario prudente supone que sí; el favorable, que no. Las exentas y no objeto no pagan.</li>
         <li>Persona física que rebasa $5,000,000: la opción se calcula hasta ese mes; después, régimen normal.</li>
         <li>Persona moral: el posible efecto en el ISR es 30% del IVA acreditable. Se muestra aparte y no cambia la conclusión.</li>
-        <li>Con el 8%, el resultado es lo que le queda si deja el estímulo: IVA al 16% − IVA de compras − opción del 7% − lo que baja su ingreso si el precio al público no cambia. Seguir con el estímulo es el punto de partida, con $0.00.</li>
+        <li>Con el 8% se compara igual: IVA al 8% − acreditable, contra 7% de los mismos ingresos. Ninguna norma dice de forma expresa que ambos beneficios puedan combinarse.</li>
+        <li>Fecha del aviso: se cuenta desde el día siguiente al primer cobro. Si cae en día inhábil, pasa al siguiente hábil. Se sugiere la más temprana entre 30 días naturales y la primera declaración con la opción.</li>
       </ul>
-      <p class="nota">Fundamento: LIF 2027, art. 25, fr. XVIII; reglas 3.13.38 y 3.13.39 de la Miscelánea 2027; LIVA, arts. 1, 1-A, 2-A, 5o.-D y 6; RLIVA, art. 3; LISR, arts. 9, 28, fr. XV, 113-E, 206 y 208; decretos de la región fronteriza (DOF 31-12-2018 y 30-12-2020; vigencia, DOF 28-12-2026).</p>
+      <p class="nota">Fundamento: LIF 2027, art. 25, fr. XVIII; reglas 3.13.38 y 3.13.39 de la Miscelánea 2027; LIVA, arts. 1, 1-A, 2-A, 5o.-D y 6; RLIVA, art. 3; LISR, arts. 9, 28, fr. XV, 113-E, 206 y 208; CFF, art. 12, y regla 2.1.6 de la Miscelánea 2027; decretos de la región fronteriza (DOF 31-12-2018 y 30-12-2020; vigencia, DOF 28-12-2026).</p>
     </details>
   </section>
 
@@ -753,7 +772,8 @@ input[aria-invalid="true"], .celda-cuadro input[aria-invalid="true"] { border: 2
     <ol class="lista-simple">
       <li><strong>Elija su tipo de contribuyente</strong> arriba: persona física o persona moral.</li>
       <li><strong>En «Mi año»</strong> capture, mes por mes, sin IVA: ingresos cobrados, IVA acreditable, IVA retenido por sus clientes y, si quiere cotejar, el IVA que pagó. Puede cargar un archivo de Excel, pegar un bloque copiado o cargar el ejemplo.</li>
-      <li><strong>Lea el resultado</strong> arriba del cuadro. Si usa 8%, se compara seguir con el estímulo contra dejarlo, trasladar 16% y pagar 7%, en dos casos: si el cliente acepta el 16% y si el precio al público no cambia.</li>
+      <li><strong>Lea el resultado</strong> arriba del cuadro. Usted elige qué comparar: IVA al 16% contra 7%, o IVA al 8% contra 7%.</li>
+      <li><strong>Si va a optar,</strong> escriba la fecha de su primer cobro de 2027 para ver hasta cuándo presentar el aviso.</li>
       <li><strong>En «Un mes tipo»</strong> compare un mes con casos de ejemplo, con sus condiciones y su fundamento.</li>
       <li><strong>En «¿Puedo optar?»</strong> responda las preguntas de entrada y revise los requisitos.</li>
     </ol>
@@ -767,7 +787,7 @@ input[aria-invalid="true"], .celda-cuadro input[aria-invalid="true"] { border: 2
     <h3>Limpiar o empezar de nuevo</h3>
     <ul class="lista-simple">
       <li><strong>Limpiar resultados</strong> oculta los resultados y conserva los importes capturados. Pulse <strong>Calcular</strong> para verlos otra vez.</li>
-      <li><strong>Nuevo cálculo</strong> borra los importes, el nombre y el RFC. Conserva la tasa y el tipo de contribuyente.</li>
+      <li><strong>Nuevo cálculo</strong> borra los importes, la fecha del primer cobro, el nombre y el RFC. Conserva la comparación y el tipo de contribuyente.</li>
     </ul>
     <h3>Teclado</h3>
     <ul class="lista-simple">
@@ -1598,7 +1618,7 @@ redondeado = true;
 if (valor > LIMITE_IMPORTE) return error('«' + original + '» supera el máximo de 999,999,999,999.99.');
 return { valor, error: null, redondeado };
 }
-/* ---------- Cuadro mensual (PRD 6.3) y región fronteriza (PRD 1.2, A3.2) ---------- */
+/* ---------- Cuadro mensual (PRD 6.3) ---------- */
 function numOrNull(v) {
 return v === null || v === undefined || v === '' ? null : Number(v);
 }
@@ -1705,40 +1725,13 @@ holgura: redondear(acreditableMaximo - dentro('A')),
 },
 };
 }
-function sinEstimulo(filas, mismoPrecio, persona) {
-const k = mismoPrecio ? (1 + PARAM.frontera) / (1 + PARAM.general) : 1;
-const veces = PARAM.general / PARAM.frontera;
-const copia = filas.map((f) => {
-const I = numOrNull(f.I);
-const R = numOrNull(f.R);
-return { I: I === null ? null : redondear(I * k), A: numOrNull(f.A), R: R === null ? null : redondear(R * veces * k), P: null, Z: numOrNull(f.Z), E: numOrNull(f.E) };
-});
-const c = cuadro(copia, PARAM.general, persona);
-const meses = c.meses.map((m, i) => {
-const baja = redondear((numOrNull(filas[i].I) || 0) - (m.I || 0));
-return Object.assign({}, m, { baja, prudente: redondear(m.ahorroB - baja), favorable: redondear(m.ahorroA - baja) });
-});
-const suma = (clave) => redondear(meses.reduce((t, m) => t + m[clave], 0));
-const baja = suma('baja');
-const T = Object.assign({}, c.totales, { baja, prudente: suma('prudente'), favorable: suma('favorable') });
-return {
-meses, totales: T, hayExcedente: c.hayExcedente, hayCero: c.hayCero, hayDos: c.hayDos, mesesCapturados: c.mesesCapturados, rebasa: c.rebasa,
-acreditable: c.equilibrio.acreditable, acreditableMaximo: redondear(c.equilibrio.prudente - baja),
-};
-}
-function frontera(filas, persona) {
-const f = [];
-for (let i = 0; i < 12; i++) f.push(filas[i] || {});
-return { acepta: sinEstimulo(f, false, persona), mismo: sinEstimulo(f, true, persona) };
-}
 const CONCLUSION = {
 opcion: 'Conviene la opción del 7%',
-opcion8: 'Conviene dejar el estímulo y optar por el 7%',
 aun: ', aun en el escenario prudente',
 favorable: 'Solo convendría en el escenario favorable, que la norma no asegura',
 igual: 'Da lo mismo',
 normal: 'Conviene seguir en el régimen normal',
-normal8: 'Conviene seguir con el estímulo del 8%',
+normal8: 'Conviene seguir con el 8%',
 };
 function conclusion(prudente, favorable, enFrontera) {
 const codigo = prudente > 0 ? 'opcion' : favorable > 0 ? 'favorable' : prudente === 0 && favorable === 0 ? 'igual' : 'normal';
@@ -1746,6 +1739,35 @@ const texto = (enFrontera && CONCLUSION[codigo + '8']) || CONCLUSION[codigo];
 return { codigo, texto: texto + (codigo === 'opcion' && prudente !== favorable ? CONCLUSION.aun : '') };
 }
 const efectoIsr = (acreditable) => redondear(acreditable * PARAM.isrPM);
+/* ---------- Fecha límite del aviso de opción (PRD 1.2, A3.4) ---------- */
+const DIA = 864e5;
+const isoDe = (ms) => new Date(ms).toISOString().slice(0, 10);
+const lunes = (anio, m, n) => {
+const primero = new Date(Date.UTC(anio, m, 1)).getUTCDay();
+return Date.UTC(anio, m, 1 + ((8 - primero) % 7) + 7 * (n - 1));
+};
+function festivo(ms) {
+const d = new Date(ms);
+const y = d.getUTCFullYear();
+const fijo = (d.getUTCMonth() + 1) + '-' + d.getUTCDate();
+return ['1-1', '5-1', '5-5', '9-16', '12-25'].indexOf(fijo) >= 0 || [lunes(y, 1, 1), lunes(y, 2, 3), lunes(y, 10, 3)].indexOf(ms) >= 0;
+}
+const finDeSemana = (ms) => new Date(ms).getUTCDay() % 6 === 0;
+const delSat = (ms) => isoDe(ms) <= '2027-01-04' || isoDe(ms) === '2027-03-25' || isoDe(ms) === '2027-03-26';
+const inhabil = (ms) => finDeSemana(ms) || festivo(ms) || delSat(ms);
+const siguienteHabil = (ms, es) => { while (es(ms)) ms += DIA; return ms; };
+function fechasAviso(primerCobro) {
+const p = /^(2027)-(\d{2})-(\d{2})$/.exec(primerCobro || '');
+if (!p) return null;
+const cobro = Date.UTC(+p[1], +p[2] - 1, +p[3]);
+if (isoDe(cobro) !== primerCobro) return null;
+const natural = siguienteHabil(cobro + 30 * DIA, inhabil);
+let habil = cobro;
+for (let k = 0; k < 30; k++) habil = siguienteHabil(habil + DIA, inhabil);
+const declaracion = siguienteHabil(Date.UTC(+p[1], +p[2], 17), (x) => finDeSemana(x) || festivo(x));
+const segura = Math.min(natural, declaracion);
+return { cobro: primerCobro, natural: isoDe(natural), habil: isoDe(habil), declaracion: isoDe(declaracion), segura: isoDe(segura), mes: MESES[+p[2] - 1].toLowerCase() };
+}
 function ejemplo(tasa) {
 const retenido = tasa === PARAM.general ? 10666.67 : 5333.33;
 const f = [
@@ -2201,10 +2223,9 @@ return Object.assign(r, { hoja: h.nombre }, datosPropios(h.filas));
 const TEXTOS = {
 excedente: 'La norma no dice si el excedente retenido se recupera. El escenario prudente supone que no; el favorable, que sí. Ninguno es criterio del SAT.',
 tasa0: 'La Miscelánea 2027 permite restar lo exento y lo no objeto, pero no menciona la tasa 0% ni dice si esas ventas pagan 7%. El escenario prudente supone que sí; el favorable, que no.',
-combinar: 'Si combinara el 8% con la opción, la autoridad podría rechazar uno de los dos beneficios.',
+combinar: 'Si combina el 8% con la opción, la autoridad podría rechazar uno de los dos beneficios. Confírmelo antes de optar.',
 combinarPF: ' En personas físicas, la Ley del ISR (art. 113-I) prohíbe sumar otros estímulos al RESICO; la regla 11.9.23 lo precisa para los fronterizos del ISR y no menciona el del IVA.',
 isrPM: 'Al optar, el IVA de sus compras ya no se acredita. Si ese IVA fuera deducible, el ISR de la persona moral podría bajar hasta 30% de su importe. La ley no lo dice de forma expresa para esta opción: confírmelo con su contador.',
-dejar: 'Dejar el estímulo requiere un aviso de baja (regla 11.9.2). No se localizó una disposición que asegure volver a aplicarlo. Confírmelo antes.',
 contabilidadPF: 'La ley lo libera de llevar contabilidad por estos actos. La regla 3.13.39 pide, en todos los casos, registro contable y documentación comprobatoria. Conserve al menos un registro mensual de facturas, cobros y retenciones.',
 contabilidadPM: 'La liberación de contabilidad de la fracción XVIII no aplica a las personas morales. La regla 3.13.39 también pide registro contable y documentación comprobatoria.',
 trimestral: 'La opción trimestral es solo para el ISR; el IVA del 7% se paga cada mes. Las reglas no explican cómo conviven. Confírmelo antes de elegir ISR trimestral.',
@@ -2562,8 +2583,13 @@ const fechaLarga = (iso) => {
 const p = iso.split('-').map(Number);
 return p[2] + ' de ' + MESES_MIN[p[1] - 1] + ' de ' + p[0];
 };
-const AVISO_8 = 'El estímulo del 8% está vigente hasta el ' + fechaLarga(PARAM.finEstimulo) + ' (DOF 28-12-2026). Ninguna norma dice de forma expresa que pueda combinarse con la opción del 7%. Por eso comparamos seguir con el estímulo contra dejarlo, trasladar 16% y pagar 7%.';
-const TITULO_8 = { acepta: 'Si su cliente acepta el IVA al 16%', mismo: 'Si el precio al público no cambia' };
+const AVISO_8 = 'Ninguna norma dice de forma expresa que el estímulo del 8% pueda combinarse con la opción del 7%. Este resultado compara los importes; no asegura que pueda usar los dos. El estímulo está vigente hasta el ' + fechaLarga(PARAM.finEstimulo) + ' (DOF 28-12-2026).';
+const tituloCaso = (t) => 'IVA al ' + Math.round(t * 100) + '% contra IVA al 7%';
+function textoAviso(primerCobro) {
+const a = fechasAviso(primerCobro);
+return a && 'Con su primer cobro del ' + fechaLarga(a.cobro) + ', la fecha más segura para presentar el aviso es el ' + fechaLarga(a.segura) + '. Referencias: 30 días naturales, ' + fechaLarga(a.natural)
++ '; 30 días hábiles, ' + fechaLarga(a.habil) + '; primera declaración con la opción, ' + fechaLarga(a.declaracion) + '. Los días inhábiles que el SAT publique después pueden mover estas fechas.';
+}
 const NOTAS_PF_PM = {
 pf: [TEXTOS.contabilidadPF, TEXTOS.plataformasPF],
 pm: [TEXTOS.contabilidadPM, TEXTOS.isrPM, TEXTOS.plataformasPM],
@@ -2575,9 +2601,8 @@ const ejemploDatos = !!(opciones && opciones.ejemplo);
 const c = cuadro(filas, t, persona);
 const T = c.totales;
 const en8 = t === PARAM.frontera;
-const fr8 = en8 ? frontera(filas, persona) : null;
-const colZ = !c.hayOtras ? '' : en8 ? 'O' : 'M';
-const colE = !c.hayOtras ? '' : en8 ? 'P' : 'N';
+const colZ = c.hayOtras ? 'M' : '';
+const colE = c.hayOtras ? 'N' : '';
 const masZ = (n, x) => (colZ ? '(' + x + n + '+' + colZ + n + ')' : x + n);
 const siFuera = (n, x, si, no) => {
 if (persona !== 'pf' || n === 8) return no;
@@ -2603,32 +2628,9 @@ filasXml.push(fila(2, [txt('A2', 'Persona', 6), txt('B2', persona === 'pm' ? 'Pe
 filasXml.push(fila(3, [txt('A3', 'Tasa del IVA del cuadro', 6), cnum('B3', t, 7)].concat(idCeldas(3, 'RFC', opciones && opciones.rfc))));
 filasXml.push(fila(4, [txt('A4', 'Tasa de la opción', 6), cnum('B4', PARAM.opcion, 7)].concat(idCeldas(4, 'Fecha', opciones && opciones.fecha))));
 filasXml.push(fila(5, [txt('A5', 'Fecha de corte', 6), cnum('B5', serialCorte, 4), txt('D5', 'Marca', 6), txt('E5', 'DSouza Consultores Fiscales', 2)]));
-if (en8) filasXml.push(fila(6, [txt('A6', 'Tasa sin el estímulo', 6), cnum('B6', PARAM.general, 7)]));
-const encabezados = ['Mes', 'Ingresos', 'IVA acreditable', 'IVA retenido'].concat(en8
-? ['IVA a cargo con el estímulo', 'IVA pagado', 'Diferencia', 'Opción 7%, trasladando 16% (prudente)', 'Le queda si acepta 16% (prudente)', 'Le queda con el mismo precio (prudente)', 'Le queda si acepta 16% (favorable)', 'Le queda con el mismo precio (favorable)', 'Base sin IVA con el mismo precio', 'Saldo a favor']
-: ['IVA a cargo régimen normal', 'IVA pagado', 'Diferencia', 'IVA con la opción 7%', 'Ahorro/costo (prudente)', 'Ahorro/costo (favorable)', 'Saldo a favor', 'Excedente retenido'], colZ ? [NOMBRE_COL.Z, NOMBRE_COL.E] : []);
-filasXml.push(fila(7, encabezados.map((h, i) => txt(String.fromCharCode(65 + i) + '7', h, 1)), en8 ? 48 : 32));
-const columnas8 = (n, i, causado, m) => {
-const a = fr8.acepta.meses[i];
-const p = fr8.mismo.meses[i];
-const op = 'ROUND(B' + n + '*$B$4,2)';
-const opM = 'ROUND(M' + n + '*$B$4,2)';
-const opZ = 'ROUND(' + masZ(n, 'B') + '*$B$4,2)';
-const opMZ = 'ROUND(' + masZ(n, 'M') + '*$B$4,2)';
-const baja = 'ROUND(M' + n + '-B' + n + ',2)';
-const ret = 'D' + n + '*$B$6/$B$3';
-const cobra = 'ROUND(B' + n + '*$B$6,2)-C' + n;
-const cobraM = 'ROUND(M' + n + '*$B$6,2)-C' + n + '-(B' + n + '-M' + n + ')';
-return [
-fx('H' + n, siFuera(n, 'B', 'ROUND(' + cobra + ',2)', 'MAX(' + opZ + ',ROUND(' + ret + ',2))'), a.totalB, 3),
-fx('I' + n, 'ROUND(' + cobra + '-H' + n + ',2)', a.prudente, 3),
-fx('J' + n, siFuera(n, 'M', baja, 'ROUND(' + cobraM + '-MAX(' + opMZ + ',ROUND(' + ret + '*(1+$B$3)/(1+$B$6),2)),2)'), p.prudente, 3),
-fx('K' + n, siFuera(n, 'B', '0', 'ROUND(' + cobra + '-' + op + ',2)'), a.favorable, 3),
-fx('L' + n, siFuera(n, 'M', baja, 'ROUND(' + cobraM + '-' + opM + ',2)'), p.favorable, 3),
-fx('M' + n, 'ROUND(B' + n + '*(1+$B$3)/(1+$B$6),2)', p.I || 0, 3),
-fx('N' + n, 'ROUND(MAX(0,C' + n + '+D' + n + '-' + causado + '),2)', m.saldoFavor, 3),
-];
-};
+const encabezados = ['Mes', 'Ingresos', 'IVA acreditable', 'IVA retenido', en8 ? 'IVA a cargo con el 8%' : 'IVA a cargo régimen normal', 'IVA pagado', 'Diferencia', 'IVA con la opción 7%', 'Ahorro/costo (prudente)', 'Ahorro/costo (favorable)', 'Saldo a favor', 'Excedente retenido']
+.concat(colZ ? [NOMBRE_COL.Z, NOMBRE_COL.E] : []);
+filasXml.push(fila(7, encabezados.map((h, i) => txt(String.fromCharCode(65 + i) + '7', h, 1)), 32));
 for (let i = 0; i < 12; i++) {
 const n = 8 + i;
 const m = c.meses[i];
@@ -2644,7 +2646,7 @@ cnum('F' + n, m.P, 3),
 m.P === null
 ? fx('G' + n, 'IF(F' + n + '="","",ROUND(F' + n + '-E' + n + ',2))', '', 3)
 : fx('G' + n, 'ROUND(F' + n + '-E' + n + ',2)', m.diferencia, 3),
-].concat(en8 ? columnas8(n, i, causado, m) : [
+].concat([
 fx('H' + n, siFuera(n, 'B', 'ROUND(' + causado + '-C' + n + ',2)', 'ROUND(' + masZ(n, 'B') + '*$B$4,2)'), m.opcion, 3),
 fx('I' + n, siFuera(n, 'B', '0', 'ROUND(' + causado + '-C' + n + '-MAX(H' + n + ',D' + n + '),2)'), m.ahorroB, 3),
 fx('J' + n, siFuera(n, 'B', '0', 'ROUND(' + causado + '-C' + n + '-' + (colZ ? 'ROUND(B' + n + '*$B$4,2)' : 'H' + n) + ',2)'), m.ahorroA, 3),
@@ -2663,17 +2665,7 @@ tot('D', T.R),
 tot('E', T.aCargo),
 tot('F', T.P),
 tot('G', T.diferencia),
-].concat(en8
-? [
-tot('H', fr8.acepta.totales.totalB),
-tot('I', fr8.acepta.totales.prudente),
-tot('J', fr8.mismo.totales.prudente),
-tot('K', fr8.acepta.totales.favorable),
-tot('L', fr8.mismo.totales.favorable),
-tot('M', fr8.mismo.totales.I),
-tot('N', T.saldoFavor),
-]
-: [
+].concat([
 tot('H', T.opcion),
 tot('I', T.ahorroB),
 tot('J', T.ahorroA),
@@ -2686,32 +2678,22 @@ const renglon = (texto, estilo) => {
 filasXml.push(fila(fr, [txt('A' + fr, texto, estilo)]));
 fr++;
 };
-const bloques = en8
-? [
-[TITULO_8.acepta, 'I20', 'K20', fr8.acepta.totales.prudente, fr8.acepta.totales.favorable],
-[TITULO_8.mismo, 'J20', 'L20', fr8.mismo.totales.prudente, fr8.mismo.totales.favorable],
-]
-: [['Con IVA al 16%', 'I20', 'J20', T.ahorroB, T.ahorroA]];
 filasXml.push(fila(fr, [
-txt('A' + fr, en8 ? 'Resultado: lo que le queda (positivo) o pierde (negativo) si deja el estímulo y opta por el 7%' : 'Resultado: ahorro (positivo) o costo (negativo) de la opción', 6),
+txt('A' + fr, 'Resultado: ahorro (positivo) o costo (negativo) de la opción', 6),
 txt('I' + fr, 'Prudente', 1), txt('J' + fr, 'Favorable', 1), txt('K' + fr, 'Conclusión', 1), txt('L' + fr, '', 1),
 ]));
 fr++;
-const siTasas = en8 ? 'AND(ROUND($B$3,4)=' + PARAM.frontera + ',ROUND($B$6,4)=' + PARAM.general + ')' : 'ROUND($B$3,4)=' + t;
-const otras = en8 ? 'Con las tasas de B3 y B6' : 'Con la tasa de la celda B3';
-const cSi = CONCLUSION[en8 ? 'opcion8' : 'opcion'];
-const cNo = CONCLUSION[en8 ? 'normal8' : 'normal'];
-bloques.forEach((bq) => {
+const siTasa = (x) => 'ROUND($B$3,4)=' + x;
 const p = 'I' + fr;
 const f = 'J' + fr;
 filasXml.push(fila(fr, [
-fx('A' + fr, 'IF(' + siTasas + ',"' + bq[0] + '","' + otras + '")', bq[0], 6),
-fx(p, 'ROUND(' + bq[1] + ',2)', bq[3], 5),
-fx(f, 'ROUND(' + bq[2] + ',2)', bq[4], 5),
-fx('K' + fr, 'IF(' + p + '>0,"' + cSi + '"&IF(' + p + '=' + f + ',"","' + CONCLUSION.aun + '"),IF(' + f + '>0,"' + CONCLUSION.favorable + '",IF(AND(' + p + '=0,' + f + '=0),"' + CONCLUSION.igual + '","' + cNo + '")))', conclusion(bq[3], bq[4], en8).texto, 6),
+fx('A' + fr, 'IF(' + siTasa(t) + ',"' + tituloCaso(t) + '","Con la tasa de la celda B3")', tituloCaso(t), 6),
+fx(p, 'ROUND(I20,2)', T.ahorroB, 5),
+fx(f, 'ROUND(J20,2)', T.ahorroA, 5),
+fx('K' + fr, 'IF(' + p + '>0,"' + CONCLUSION.opcion + '"&IF(' + p + '=' + f + ',"","' + CONCLUSION.aun + '"),IF(' + f + '>0,"' + CONCLUSION.favorable + '",IF(AND(' + p + '=0,' + f + '=0),"' + CONCLUSION.igual
++ '",IF(' + siTasa(PARAM.frontera) + ',"' + CONCLUSION.normal8 + '","' + CONCLUSION.normal + '"))))', conclusion(T.ahorroB, T.ahorroA, en8).texto, 6),
 ]));
 fr++;
-});
 if (persona === 'pm' && T.A > 0) {
 filasXml.push(fila(fr, [
 txt('A' + fr, 'Posible ahorro en ISR si el IVA no acreditado fuera deducible (no incluido en el resultado)', 2),
@@ -2725,12 +2707,7 @@ renglon(TEXTOS.excedente, 2);
 if (c.hayCero) renglon(TEXTOS.tasa0, 2);
 renglon('Suma solo los meses capturados; no se proyecta a 12.', 2);
 renglon('Supone que 2027 será similar a los datos capturados.', 2);
-if (en8) {
-renglon(TEXTOS.dejar, 2);
-renglon('Lo retenido se duplica en proporción al IVA; no aplica a la retención de autotransporte (4% del valor). El IVA acreditable no cambia.', 2);
-renglon('Con el mismo precio al público, el ingreso sin IVA baja; no se incluye el efecto de ese menor ingreso en el ISR.', 2);
-}
-const anchos = [26, 16, 16, 16, 18, 16, 16, 18, 18, 18, 18, 18].concat(en8 ? [18, 16] : [], colZ ? [18, 18] : []);
+const anchos = [26, 16, 16, 16, 18, 16, 16, 18, 18, 18, 18, 18].concat(colZ ? [18, 18] : []);
 const hoja1 =
 cab +
 '<worksheet xmlns="' + ns + 'spreadsheetml/2006/main">' +
@@ -2750,11 +2727,11 @@ TEXTOS.tasa0,
 'Con la opción, acreditar saldos a favor previos choca con la prohibición de «acreditamiento alguno». Valore pedir la devolución antes de optar.',
 TEXTOS.aviso,
 TEXTOS.si,
-].concat(NOTAS_PF_PM[persona], [TEXTOS.trimestral, TEXTOS.servicios]);
-if (en8) notas.push(AVISO_8, TEXTOS.dejar, TEXTOS.combinar + (persona === 'pf' ? TEXTOS.combinarPF : ''));
+].concat(textoAviso(opciones && opciones.primerCobro) || [], NOTAS_PF_PM[persona], [TEXTOS.trimestral, TEXTOS.servicios]);
+if (en8) notas.push(AVISO_8, TEXTOS.combinar + (persona === 'pf' ? TEXTOS.combinarPF : ''));
 notas.push('Fundamento');
 notas.push('Ley de Ingresos de la Federación para 2027, art. 25, fracción XVIII (DOF 13-11-2026, en vigor a partir del 01-01-2027).');
-notas.push('Resolución Miscelánea Fiscal para 2027, reglas 3.13.38' + (!en8 ? ' y 3.13.39' : persona === 'pf' ? ', 3.13.39, 11.9.2 y 11.9.23' : ', 3.13.39 y 11.9.2') + ' (DOF 29-12-2026, en vigor a partir del 01-01-2027).');
+notas.push('Resolución Miscelánea Fiscal para 2027, reglas ' + (fechasAviso(opciones && opciones.primerCobro) ? '2.1.6, ' : '') + '3.13.38' + (en8 && persona === 'pf' ? ', 3.13.39 y 11.9.23' : ' y 3.13.39') + ' (DOF 29-12-2026, en vigor a partir del 01-01-2027).');
 notas.push('Ley del Impuesto al Valor Agregado, art. 1o. (tasa general; última reforma DOF 12-11-2021).');
 notas.push('Reglamento de la Ley del Impuesto al Valor Agregado, art. 3, fracción I (retención de dos terceras partes; última reforma DOF 25-09-2014).');
 notas.push('Ley del Impuesto sobre la Renta, arts. 113-E y 206 (topes de ingresos; reforma DOF 13-11-2026, en vigor a partir del 01-01-2027).');
@@ -2827,11 +2804,13 @@ dinero,
 efectoEnPalabras,
 parseImporte,
 cuadro,
-frontera,
+fechasAviso,
+textoAviso,
+fechaLarga,
 conclusion,
 efectoIsr,
 TEXTOS,
-TITULO_8,
+tituloCaso,
 ejemplo,
 leerPegado,
 leerArchivo,
@@ -2855,8 +2834,7 @@ const Informe = (function () {
 const MARCA = 'DSouza Consultores Fiscales';
 const AUTOR = 'C.P. Daniel Souza Vázquez';
 const TITULO = 'IVA al 7% o régimen normal: RESICO 2027';
-const TITULO_FRONTERA = 'IVA al 7% o estímulo del 8%: RESICO 2027';
-const ELEGIR_CASO = 'Son dos casos, no dos opciones: lea el primero si su cliente pagaría el 16% y el segundo si su precio al público no puede subir.';
+const TITULO_FRONTERA = 'IVA al 7% o IVA al 8%: RESICO 2027';
 const AVISO_VIGENCIA = Motor.AVISO_8;
 const LEYENDA = [
 'Punto de partida para decidir, con los datos capturados. No sustituye la revisión de su caso con su contador.',
@@ -2880,25 +2858,19 @@ function textoMeses(n) {
 return n === 12 ? 'Cubre los 12 meses capturados.' : 'Cubre ' + n + (n === 1 ? ' mes capturado' : ' meses capturados') + '; no se proyecta a 12.';
 }
 const efectoTexto = (v) => (v > 0 ? 'ahorra ' + absDinero(v) : v < 0 ? 'cuesta ' + absDinero(v) + ' más' : 'da lo mismo');
-const quedaTexto = (v) => (v > 0 ? 'le quedan ' + absDinero(v) + ' más' : v < 0 ? 'le quedan ' + absDinero(v) + ' menos' : 'da lo mismo');
 function dudaDe(c) {
 if (!c.hayCero) return 'La norma no dice si el excedente retenido se recupera.';
 return 'La norma no dice si las ventas a tasa 0% pagan el 7%' + (c.hayExcedente ? ' ni si el excedente retenido se recupera.' : '.');
 }
 function fraseDe(codigo, p, f, en8, duda) {
-const texto = en8 ? quedaTexto : efectoTexto;
-const sujeto = en8 ? 'dejar el estímulo' : 'la opción';
-const cola = p === f ? '' : ' en el escenario prudente; en el favorable, ' + texto(f);
-if (codigo === 'igual') return en8 ? 'Con estos datos da lo mismo: le queda igual.' : 'Con estos datos da lo mismo: el IVA total es igual.';
+const cola = p === f ? '' : ' en el escenario prudente; en el favorable, ' + efectoTexto(f);
+if (codigo === 'igual') return 'Con estos datos da lo mismo: el IVA total es igual.';
 if (codigo === 'favorable') {
-return 'Con estos datos, ' + sujeto + ' solo convendría en el escenario favorable: ahí ' + texto(f) + '. En el prudente, ' + texto(p) + '. ' + duda;
-}
-if (en8) {
-return (codigo === 'opcion' ? 'Con estos datos conviene dejar el estímulo y optar por el 7%: ' : 'Con estos datos conviene seguir con el 8%: si deja el estímulo, ') + quedaTexto(p) + cola + '.';
+return 'Con estos datos, la opción solo convendría en el escenario favorable: ahí ' + efectoTexto(f) + '. En el prudente, ' + efectoTexto(p) + '. ' + duda;
 }
 return codigo === 'opcion'
 ? 'Con estos datos conviene la opción del 7%: el IVA total baja ' + absDinero(p) + (p === f ? '' : ' en el escenario prudente y ' + absDinero(f) + ' en el favorable') + '.'
-: 'Con estos datos conviene seguir en el régimen normal: la opción ' + efectoTexto(p) + cola + '.';
+: 'Con estos datos conviene seguir ' + (en8 ? 'con el 8%' : 'en el régimen normal') + ': la opción ' + efectoTexto(p) + cola + '.';
 }
 const mesTexto = (i) => Motor.MESES[i].toLowerCase();
 const acreditableTexto = (c, a) => (c.rebasa !== null && c.rebasa < 11
@@ -2906,7 +2878,7 @@ const acreditableTexto = (c, a) => (c.rebasa !== null && c.rebasa < 11
 function equilibrioDe(c) {
 const favorable = c.equilibrio.acreditableMaximo;
 const prudente = c.equilibrio.prudente;
-const pct = ' (' + c.equilibrio.pct + '% de sus ingresos ' + (c.hayOtras ? 'al 16%' : 'capturados') + ')';
+const pct = ' (' + c.equilibrio.pct + '% de sus ingresos ' + (c.hayOtras ? 'al ' + Math.round(c.tasa * 100) + '%' : 'capturados') + ')';
 const suyo = acreditableTexto(c, c.equilibrio.acreditable);
 if (prudente === favorable) return { maximo: favorable, texto: 'La opción no cuesta más mientras su IVA acreditable no pase de ' + absDinero(favorable) + pct + '.' + suyo };
 return {
@@ -2914,15 +2886,6 @@ maximo: prudente,
 texto: (prudente >= 0
 ? 'En el escenario prudente, la opción no cuesta más mientras su IVA acreditable no pase de ' + absDinero(prudente) + '; en el favorable, el máximo es ' + absDinero(favorable) + pct + '.'
 : 'En el escenario prudente, la opción cuesta más aunque no tenga IVA acreditable; en el favorable, no cuesta más mientras no pase de ' + absDinero(favorable) + pct + '.') + suyo,
-};
-}
-function equilibrio8(c) {
-const x = c.acreditableMaximo;
-return {
-maximo: x,
-texto: (x >= 0
-? 'Dejar el estímulo no le cuesta más mientras su IVA acreditable no pase de ' + absDinero(x)
-: 'Dejar el estímulo le cuesta más aunque no tenga IVA acreditable') + (c.hayDos ? ', en el escenario prudente' : '') + '.' + acreditableTexto(c, c.acreditable),
 };
 }
 /* ---------- Modelo ---------- */
@@ -2941,39 +2904,16 @@ if (c.totales.E > 0) s.push('Las ventas exentas o no objeto del IVA no cambian e
 if (c.rebasa !== null && c.rebasa < 11) s.push('La opción se calcula hasta ' + mesTexto(c.rebasa) + '. Después estaría fuera de RESICO: se aplica el régimen normal.');
 return s;
 }
-function escenario16(c) {
+function escenarioDe(c) {
 const T = c.totales;
+const en8 = c.tasa === Motor.PARAM.frontera;
 const difieren = T.ahorroA !== T.ahorroB;
-const barras = [{ t: 'IVA total, régimen normal', v: T.totalNormal, normal: true }].concat(difieren
+const barras = [{ t: en8 ? 'IVA total con el 8%' : 'IVA total, régimen normal', v: T.totalNormal, normal: true }].concat(difieren
 ? [{ t: 'Opción del 7%, escenario prudente', v: T.totalB }, { t: 'Opción del 7%, escenario favorable', v: T.totalA }]
 : [{ t: 'IVA total con la opción del 7%', v: T.totalB }]);
 const renglones = barras.map((b) => ({ t: b.t, v: b.v, nota: b.normal && b.v < 0 ? ' (saldo a favor)' : '' }));
-return escenario('16', 'Con IVA al 16%', T.ahorroB, T.ahorroA, false, renglones, barras, equilibrioDe(c),
+return escenario(en8 ? '8' : '16', Motor.tituloCaso(c.tasa), T.ahorroB, T.ahorroA, en8, renglones, barras, equilibrioDe(c),
 [textoMeses(c.mesesCapturados), 'Supone que 2027 será similar a los datos capturados.'].concat(supuestosExtra(c)), dudaDe(c));
-}
-function escenario8(clave, c) {
-const T = c.totales;
-const difieren = T.prudente !== T.favorable;
-const renglones = [
-{ t: 'IVA que cobraría al 16%', v: T.causado },
-{ t: 'Menos: IVA de sus compras, que no se acredita', v: T.A },
-{ t: 'Menos: IVA al SAT con la opción' + (difieren ? ', escenario prudente' : '') + (T.R ? ', incluido lo retenido' : ''), v: T.totalB },
-];
-if (clave === 'mismo') renglones.push({ t: 'Menos: lo que baja su ingreso sin IVA', v: T.baja });
-const barras = [{ t: 'Le queda contra seguir con el 8%' + (difieren ? ', prudente' : ''), v: T.prudente }];
-if (difieren) barras.push({ t: 'Le queda contra seguir con el 8%, favorable', v: T.favorable });
-const supuestos = [
-textoMeses(c.mesesCapturados),
-'Supone que 2027 será similar a los datos capturados.',
-'Con el estímulo no le queda IVA: lo que cobra menos lo que acredita se entrega al SAT. Por eso el resultado es la diferencia contra seguir igual.',
-'El IVA de sus compras no cambia.',
-'Lo retenido se duplica en proporción al IVA. No aplica a la retención de autotransporte, que es 4% del valor.',
-];
-if (clave === 'mismo') {
-supuestos.push('El cliente paga lo mismo que hoy: su ingreso sin IVA baja a ingreso × 1.08 ÷ 1.16.');
-supuestos.push('No incluye el efecto de ese menor ingreso en el ISR.');
-}
-return escenario(clave, Motor.TITULO_8[clave], T.prudente, T.favorable, true, renglones.concat(barras.map((b) => ({ t: b.t, v: b.v, total: true }))), barras, equilibrio8(c), supuestos.concat(supuestosExtra(c)), dudaDe(c));
 }
 const TX = Motor.TEXTOS;
 const EXCEDENTE = 'Si en un mes le retienen más del 7% de lo cobrado, hay un excedente. ' + TX.excedente;
@@ -3004,10 +2944,10 @@ TX.si,
 'Si se deja de tributar en RESICO, la opción cesa a partir del mes en que ocurra.',
 'Las importaciones no deben exceder los topes de los arts. 113-E y 206 de la Ley del ISR; si los exceden, se deja la opción el mes inmediato siguiente.',
 ];
-function fundamentoDe(persona, tasa) {
+function fundamentoDe(persona, tasa, conFecha) {
 const f = [
 'Ley de Ingresos de la Federación para 2027, art. 25, fracción XVIII (DOF 13-11-2026, en vigor a partir del 01-01-2027).',
-'Resolución Miscelánea Fiscal para 2027, reglas ' + (persona === 'pf' ? '3.13.3, 3.13.35' : '3.13.36') + ', 3.13.38' + (tasa === Motor.PARAM.frontera ? (persona === 'pf' ? ', 3.13.39, 11.9.2 y 11.9.23' : ', 3.13.39 y 11.9.2') : ' y 3.13.39') + ' (DOF 29-12-2026, en vigor a partir del 01-01-2027).',
+'Resolución Miscelánea Fiscal para 2027, reglas ' + (conFecha ? '2.1.6, ' : '') + (persona === 'pf' ? '3.13.3, 3.13.35' : '3.13.36') + ', 3.13.38' + (tasa === Motor.PARAM.frontera && persona === 'pf' ? ', 3.13.39 y 11.9.23' : ' y 3.13.39') + ' (DOF 29-12-2026, en vigor a partir del 01-01-2027).',
 'Ley del Impuesto al Valor Agregado, arts. 1o., 1o.-A, 2o.-A, 5o.-D' + (persona === 'pm' ? ', 18-J' : '') + ' y 24 (última reforma DOF 12-11-2021).',
 'Reglamento de la Ley del Impuesto al Valor Agregado, art. 3, fracción I (última reforma DOF 25-09-2014).',
 'Ley del Impuesto sobre la Renta, arts. 113-E y 206 (reforma DOF 13-11-2026, en vigor a partir del 01-01-2027).',
@@ -3020,24 +2960,18 @@ f.push('Decretos de estímulos fiscales de la región fronteriza norte (DOF 31-1
 }
 return f;
 }
-function avisoTope(c, fr) {
+function avisoTope(c) {
 const con = (x) => (x.rebasa === 11 ? 'en diciembre: por ingresos, la opción aplicaría todo el año.'
 : 'en ' + mesTexto(x.rebasa) + ' y saldría de RESICO en ' + mesTexto(x.rebasa + 1) + '. La opción se calcula solo hasta ' + mesTexto(x.rebasa) + '.');
-const otro = fr && fr.mismo.rebasa !== fr.acepta.rebasa
-? (fr.mismo.rebasa === null ? ' Con el mismo precio al público no lo rebasa.' : ' Con el mismo precio al público, lo rebasa ' + con(fr.mismo)) : '';
-return 'Con estos importes rebasa $5,000,000 ' + con(c) + otro + ' Si son sus ingresos de 2026, no podría tributar en RESICO en 2027.';
+return 'Con estos importes rebasa $5,000,000 ' + con(c) + ' Si son sus ingresos de 2026, no podría tributar en RESICO en 2027.';
 }
-function efectoIsr(acreditable, escenarios, esOcho) {
+function efectoIsr(acreditable, s, esOcho) {
 const x = Motor.efectoIsr(acreditable);
 if (!(x > 0)) return null;
-const cambia = escenarios.map((s) => {
 const p = Motor.redondear(s.prudente + x);
 const v = Motor.conclusion(p, Motor.redondear(s.favorable + x), esOcho);
-const caso = esOcho ? s.titulo + ': ' : '';
-if (v.codigo === s.veredicto) return caso + (caso ? 'aun' : 'Aun') + ' así, la conclusión no cambia.';
-const cola = v.codigo !== 'opcion' ? '' : esOcho ? ' Le quedarían ' + absDinero(p) + ' más, entre IVA e ISR.' : ' El ahorro sería de ' + absDinero(p) + ' entre IVA e ISR.';
-return caso + (caso ? 'si' : 'Si') + ' se confirmara, la conclusión sería «' + v.texto + '».' + cola;
-});
+const cambia = [v.codigo === s.veredicto ? 'Aun así, la conclusión no cambia.'
+: 'Si se confirmara, la conclusión sería «' + v.texto + '».' + (v.codigo === 'opcion' ? ' El ahorro sería de ' + absDinero(p) + ' entre IVA e ISR.' : '')];
 return {
 monto: x,
 titulo: 'Aparte del IVA: posible efecto en el ISR',
@@ -3054,56 +2988,42 @@ const esOcho = tasa === Motor.PARAM.frontera;
 const c = Motor.cuadro(e.filas, tasa, persona);
 const T = c.totales;
 const corte = fechaCorte();
-const fr = esOcho ? Motor.frontera(e.filas, persona) : null;
-const escenarios = esOcho ? [escenario8('acepta', fr.acepta), escenario8('mismo', fr.mismo)] : [escenario16(c)];
+const escenarios = [escenarioDe(c)];
+const fechaAviso = Motor.textoAviso(e.primerCobro);
 const avisos = [];
 const tope = persona === 'pf'
-? (c.rebasa === null ? null : avisoTope(c, fr))
+? (c.rebasa === null ? null : avisoTope(c))
 : c.ingresosTotales > Motor.PARAM.topePM
 ? 'Con estos importes rebasa $50,000,000: saldría de RESICO en el ejercicio siguiente, así que la opción aplicaría todo 2027. Si son sus ingresos de 2026, no podría tributar en RESICO en 2027.'
 : null;
 if (tope) avisos.push(tope);
 const meses = c.meses.filter((m) => m.retenidoMayor).map((m) => m.mes);
 if (meses.length) avisos.push('En ' + (meses.length > 4 ? meses.length + ' meses' : meses.join(', ').toLowerCase()) + ' el IVA retenido supera al IVA causado. Revise esos importes.');
-if (esOcho) avisos.push(TX.dejar, TX.combinar + (persona === 'pf' ? TX.combinarPF : ''));
+if (esOcho) avisos.push(TX.combinar + (persona === 'pf' ? TX.combinarPF : ''));
 const dos = escenarios.some((s) => s.difieren);
-const calculadas = esOcho
-? (c.hayCero ? [] : [['A cargo con el 8%', (m) => m.aCargo, T.aCargo]]).concat([
-['Opción 7%, con 16%', (m, i) => fr.acepta.meses[i].totalB, fr.acepta.totales.totalB],
-['Le queda: acepta 16%', (m, i) => fr.acepta.meses[i].prudente, fr.acepta.totales.prudente],
-['Le queda: mismo precio', (m, i) => fr.mismo.meses[i].prudente, fr.mismo.totales.prudente],
-])
-: [
-['IVA régimen normal', (m) => m.totalNormal, T.totalNormal],
+const calculadas = [
+[esOcho ? 'IVA con el 8%' : 'IVA régimen normal', (m) => m.totalNormal, T.totalNormal],
 ['Opción 7%', (m) => m.opcion, T.opcion],
 [dos ? 'Ahorro, prudente' : 'Ahorro', (m) => m.ahorroB, T.ahorroB],
 ].concat(dos && !c.hayCero ? [['Ahorro, favorable', (m) => m.ahorroA, T.ahorroA]] : []);
 const cero = c.hayCero ? ['Ventas a tasa 0%'] : [];
 const cuadro = {
 columnas: ['Mes', 'Ingresos'].concat(cero, ['IVA acreditable', 'IVA retenido'], calculadas.map((k) => k[0])),
-renglones: c.meses.map((m, i) => [m.mes].concat(m.capturado
-? [num(m.I)].concat(cero.map(() => num(m.Z)), [num(m.A), num(m.R)], calculadas.map((k) => num(k[1](m, i))))
+renglones: c.meses.map((m) => [m.mes].concat(m.capturado
+? [num(m.I)].concat(cero.map(() => num(m.Z)), [num(m.A), num(m.R)], calculadas.map((k) => num(k[1](m))))
 : new Array(3 + cero.length + calculadas.length).fill('—'))),
 totales: ['Total', num(T.I)].concat(cero.map(() => num(T.Z)), [num(T.A), num(T.R)], calculadas.map((k) => num(k[2]))),
-nota: (esOcho
-? 'Montos en pesos, sin signo de peso. «Le queda» compara contra seguir con el 8%' + (dos ? ', en el escenario prudente' : '') + '; cifra negativa: le queda menos.'
-: 'Montos en pesos, sin signo de peso. IVA régimen normal = causado − acreditable; cifra negativa: saldo a favor.' + (c.hayExcedente ? ' En el escenario prudente, el ahorro descuenta además el excedente retenido.' : ''))
+nota: 'Montos en pesos, sin signo de peso. ' + (esOcho ? 'IVA con el 8%' : 'IVA régimen normal') + ' = causado − acreditable; cifra negativa: saldo a favor.' + (c.hayExcedente ? ' En el escenario prudente, el ahorro descuenta además el excedente retenido.' : '')
 + (T.E > 0 ? ' Además capturó ' + absDinero(T.E) + ' de ventas exentas o no objeto del IVA.' : ''),
 };
-const comparacion = esOcho
-? {
-columnas: ['Caso', 'IVA al 16%', 'IVA de compras', 'Opción 7%', 'Baja su ingreso', 'Le queda'],
-filas: [['acepta', fr.acepta], ['mismo', fr.mismo]].map(([k, x]) => [Motor.TITULO_8[k], num(x.totales.causado), num(x.totales.A), num(x.totales.totalB), num(x.totales.baja), num(x.totales.prudente)]),
-nota: 'Montos en pesos' + (dos ? ', escenario prudente' : '') + '. Le queda = IVA al 16% − IVA de compras − opción − baja de su ingreso, contra seguir con el 8%.',
-}
-: {
-columnas: dos ? ['Escenario', 'Régimen normal', 'Opción, prudente', 'Opción, favorable', 'Ahorro, prudente', 'Ahorro, favorable'] : ['Escenario', 'Régimen normal', 'Opción 7%', 'Ahorro'],
-filas: [['Con IVA al 16%', num(T.totalNormal), num(T.totalB)].concat(dos ? [num(T.totalA)] : [], [num(T.ahorroB)], dos ? [num(T.ahorroA)] : [])],
+const base = esOcho ? 'IVA con el 8%' : 'Régimen normal';
+const comparacion = {
+columnas: dos ? ['Comparación', base, 'Opción, prudente', 'Opción, favorable', 'Ahorro, prudente', 'Ahorro, favorable'] : ['Comparación', base, 'Opción 7%', 'Ahorro'],
+filas: [[escenarios[0].titulo, num(T.totalNormal), num(T.totalB)].concat(dos ? [num(T.totalA)] : [], [num(T.ahorroB)], dos ? [num(T.ahorroA)] : [])],
 nota: 'Montos en pesos. Ahorro positivo: la opción paga menos; negativo: paga más.',
 };
 return {
 titulo: esOcho ? TITULO_FRONTERA : TITULO,
-elegir: esOcho ? ELEGIR_CASO : null,
 marca: MARCA,
 autor: AUTOR,
 nombre: e.nombre || '',
@@ -3120,12 +3040,13 @@ cuadro,
 comparacion,
 avisos,
 riesgos: riesgosDe(persona, c.hayCero),
-isr: persona === 'pm' ? efectoIsr(c.equilibrio.acreditable, escenarios, esOcho) : null,
+isr: persona === 'pm' ? efectoIsr(c.equilibrio.acreditable, escenarios[0], esOcho) : null,
 supuestos: [...new Set(escenarios.flatMap((x) => x.supuestos))],
-prioritarios: (tope ? [tope] : []).concat(c.hayExcedente || fr && fr.acepta.hayExcedente ? [EXCEDENTE] : [], c.hayCero ? [riesgosDe(persona, true)[1]] : [], esOcho ? [TX.dejar] : []),
+prioritarios: (tope ? [tope] : []).concat(c.hayExcedente ? [EXCEDENTE] : [], c.hayCero ? [riesgosDe(persona, true)[1]] : [], esOcho ? [TX.combinar + (persona === 'pf' ? TX.combinarPF : '')] : []),
 esOcho,
-requisitos: REQUISITOS.slice(),
-fundamento: fundamentoDe(persona, tasa),
+fechaAviso,
+requisitos: (fechaAviso ? [fechaAviso] : []).concat(REQUISITOS),
+fundamento: fundamentoDe(persona, tasa, !!fechaAviso),
 leyenda: LEYENDA.slice(),
 };
 }
@@ -3184,22 +3105,15 @@ if (m.nombre) cuerpo.push(par('Contribuyente: ' + m.nombre, { color: COLOR.gris,
 if (m.rfc) cuerpo.push(par('RFC: ' + m.rfc, { color: COLOR.gris, sz: 9, despues: 40 }));
 if (m.ejemplo) cuerpo.push(par('Datos hipotéticos: no corresponden a un contribuyente real.', { i: true, color: COLOR.gris, sz: 9, despues: 40 }));
 cuerpo.push(par('Conclusión', { style: 'Heading1' }));
-const anchoCaja = m.escenarios.length === 2 ? 4886 : ancho;
-const cajas = m.escenarios.map((s) => {
+m.escenarios.forEach((s) => {
 const colorV = s.veredicto === 'opcion' ? COLOR.ahorro : s.veredicto === 'normal' ? COLOR.azul : s.veredicto === 'favorable' ? COLOR.duda : COLOR.teal;
 const partes = [
 par(s.titulo, { b: true, color: COLOR.azul, sz: 11, antes: 80, despues: 60 }),
 par(s.veredictoTexto, { b: true, color: colorV, sz: 13, despues: 80 }),
 par(s.frase, { sz: 10, despues: 80 }),
 ].concat(renglonesTotales(s).map((t) => par(t, { sz: 9, despues: 20 }))).join('');
-return celda(partes, anchoCaja, { caja: COLOR.teal, fill: COLOR.fondo });
+cuerpo.push(tabla([ancho], [filaTabla([celda(partes, ancho, { caja: COLOR.teal, fill: COLOR.fondo })], false)]));
 });
-if (m.escenarios.length === 2) {
-cuerpo.push(tabla([4886, 200, 4886], [filaTabla([cajas[0], celda(par(''), 200), cajas[1]], false)]));
-} else {
-cuerpo.push(tabla([ancho], [filaTabla([cajas[0]], false)]));
-}
-if (m.elegir) cuerpo.push(par(m.elegir, { b: true, color: COLOR.azul, sz: 10, antes: 120 }));
 if (m.avisoVigencia) cuerpo.push(par(m.avisoVigencia, { b: true, color: COLOR.azul, sz: 10, antes: 120 }));
 if (m.isr) {
 cuerpo.push(par(m.isr.titulo, { style: 'Heading1' }));
@@ -3415,29 +3329,27 @@ yy += L.parrafo(x + 8, yy, bw - 16, s.frase, { tam: 9 }) + 4;
 renglonesTotales(s).forEach((t) => { yy += L.parrafo(x + 8, yy, bw - 16, t, { tam: 8.5 }); });
 });
 y += altoCaja + 6;
-if (m.elegir) y += L.parrafo(X, y, W, m.elegir, { tam: 8.5, negrita: true, color: COLOR.azul }) + 3;
 if (m.avisoVigencia) y += L.parrafo(X, y, W, m.avisoVigencia, { tam: 8.5, negrita: true, color: COLOR.azul }) + 4;
 y += 6;
-L.txt(X, y, m.esOcho ? 'Lo que le queda si deja el estímulo, contra seguir con el 8%' : 'IVA total: régimen normal frente a la opción', { tam: 11, negrita: true, color: COLOR.teal });
+L.txt(X, y, m.esOcho ? 'IVA total: 8% frente a la opción' : 'IVA total: régimen normal frente a la opción', { tam: 11, negrita: true, color: COLOR.teal });
 y += 16;
 const etiqueta = 190;
 const barraMax = W - etiqueta - 95;
-const escala = Math.max(...m.escenarios.map((s) => Math.max(...s.barras.map((b) => (m.esOcho ? Math.abs(b.v) : b.v)))), 1);
+const escala = Math.max(...m.escenarios.map((s) => Math.max(...s.barras.map((b) => b.v))), 1);
 m.escenarios.forEach((s) => {
-if (!m.esOcho) { L.txt(X, y, s.titulo, { tam: 8.5, negrita: true, color: COLOR.azul }); y += 12; }
+L.txt(X, y, s.titulo, { tam: 8.5, negrita: true, color: COLOR.azul });
+y += 12;
 s.barras.forEach((b) => {
-const nombre = m.esOcho ? s.titulo + (s.difieren ? (b === s.barras[0] ? ' (prudente)' : ' (favorable)') : '') : b.t;
-const bien = m.esOcho ? b.v >= 0 : b.v <= s.barras[0].v;
-const largoDe = m.esOcho ? Math.abs(b.v) : b.v;
-y += L.parrafo(X, y + 1, etiqueta - 6, nombre, { tam: 8 }) - 10.4;
-const largo = largoDe > 0 ? Math.max(2, (largoDe / escala) * barraMax) : 0; // un saldo a favor no lleva barra
+const bien = b.v <= s.barras[0].v;
+y += L.parrafo(X, y + 1, etiqueta - 6, b.t, { tam: 8 }) - 10.4;
+const largo = b.v > 0 ? Math.max(2, (b.v / escala) * barraMax) : 0; // un saldo a favor no lleva barra
 if (largo) L.rect(X + etiqueta, y, largo, 9, b.normal ? COLOR.azul : bien ? COLOR.ahorro : COLOR.costo);
 L.txt(X + etiqueta + largo + 4, y + 1, dinero(b.v) + (b.normal && b.v < 0 ? ' (saldo a favor)' : ''), { tam: 8 });
 y += 13;
 });
 y += 4;
 });
-L.txt(X, y, m.esOcho ? 'Cifras en pesos. Verde: le queda más que con el 8%. Rojo: le queda menos.' : 'Cifras en pesos. Verde: la opción paga menos. Rojo: la opción paga más. Azul: régimen normal.', { tam: 8, color: COLOR.gris });
+L.txt(X, y, 'Cifras en pesos. Verde: la opción paga menos. Rojo: la opción paga más. Azul: ' + (m.esOcho ? 'IVA con el 8%.' : 'régimen normal.'), { tam: 8, color: COLOR.gris });
 y += 14;
 L.txt(X, y, 'Punto de equilibrio', { tam: 11, negrita: true, color: COLOR.teal });
 y += 16;
@@ -3464,11 +3376,11 @@ y += L.parrafo(X + 10, y, W - 10, t, { tam: 8.5 }) + 2;
 y += 4;
 L.txt(X, y, 'Requisitos principales si opta', { tam: 11, negrita: true, color: COLOR.teal });
 y += 16;
-m.requisitos.slice(0, compacto >= 2 ? 2 : compacto ? 3 : 4).forEach((t) => {
+m.requisitos.slice(0, (m.fechaAviso ? 1 : 0) + (compacto >= 2 ? 2 : compacto ? 3 : 4)).forEach((t) => {
 L.txt(X, y, '•', { tam: 8.5, color: COLOR.teal });
 y += L.parrafo(X + 10, y, W - 10, t, { tam: 8.5 }) + 2;
 });
-y += L.parrafo(X, y, W, 'Supone que 2027 será similar a los datos capturados.' + (m.esOcho ? ' No incluye el efecto en el ISR de un menor ingreso.' : '') + ' Este resumen recorta las dos listas; las completas y los demás supuestos están en el informe en Word.', { tam: 8, color: COLOR.gris });
+y += L.parrafo(X, y, W, 'Supone que 2027 será similar a los datos capturados.' + ' Este resumen recorta las dos listas; las completas y los demás supuestos están en el informe en Word.', { tam: 8, color: COLOR.gris });
 y += 4;
 y += L.parrafo(X, y, W, 'Fundamento: ' + m.fundamento.join(' '), { tam: 8, color: COLOR.gris }) + 4;
 m.leyenda.forEach((t) => {
@@ -3573,10 +3485,6 @@ if (v === null || v === undefined || isNaN(v)) return { t: '—', c: '' };
 if (v > 0) return { t: 'Ahorra ' + dineroAbs(v), c: 'ahorra' };
 if (v < 0) return { t: 'Cuesta ' + dineroAbs(v), c: 'cuesta' };
 return { t: 'Sin diferencia', c: '' };
-}
-/** Región fronteriza: lo que queda contra seguir con el 8%, con signo. */
-function queda(v) {
-return { t: (v > 0 ? '+' : '') + dinero(v), c: v > 0 ? 'ahorra' : v < 0 ? 'cuesta' : '' };
 }
 function difTxt(d) {
 if (d > 0) return 'Pagado de más ' + dineroAbs(d);
@@ -3744,20 +3652,13 @@ var ITEMS_CONC = [
 { k: 'totNormal', t: 'Total del mes (causado − acreditable)' },
 { k: 'saldo', t: 'Saldo a favor del mes (recuperable)' },
 { k: 'cargo', t: 'IVA a cargo' },
-{ k: 'opc', t: 'IVA con la opción del 7%', en: 16 },
-{ k: 'pagoOp', t: 'Pago con la opción (opción − retenido)', en: 16 },
-{ k: 'exc', t: 'Excedente retenido (retenido − opción)', en: 16 },
-{ k: 'totB', t: 'Total con la opción, escenario prudente', en: 16 },
-{ k: 'totA', t: 'Total con la opción, escenario favorable', en: 16, dos: true },
-{ k: 'ahB', t: 'Ahorro o costo', en: 16 },
-{ k: 'ahA', t: 'Ahorro o costo, escenario favorable', en: 16, dos: true },
-{ k: 'op8', t: 'Opción del 7%, trasladando 16%', en: 8 },
-{ k: 'acP', t: 'Le queda, si el cliente acepta 16%', en: 8 },
-{ k: 'acF', t: 'Le queda, si el cliente acepta 16%, escenario favorable', en: 8, dos: true },
-{ k: 'base', t: 'Ingreso sin IVA con el mismo precio al público', en: 8 },
-{ k: 'opM', t: 'Opción del 7% con el mismo precio', en: 8 },
-{ k: 'mpP', t: 'Le queda, con el mismo precio', en: 8 },
-{ k: 'mpF', t: 'Le queda, con el mismo precio, escenario favorable', en: 8, dos: true }
+{ k: 'opc', t: 'IVA con la opción del 7%' },
+{ k: 'pagoOp', t: 'Pago con la opción (opción − retenido)' },
+{ k: 'exc', t: 'Excedente retenido (retenido − opción)' },
+{ k: 'totB', t: 'Total con la opción, escenario prudente' },
+{ k: 'totA', t: 'Total con la opción, escenario favorable', dos: true },
+{ k: 'ahB', t: 'Ahorro o costo' },
+{ k: 'ahA', t: 'Ahorro o costo, escenario favorable', dos: true }
 ];
 function filaConc(ref) {
 var i = ref.idx;
@@ -3881,17 +3782,14 @@ return algo;
 }
 function marcarColumnas(cu) {
 var en8 = estado.tasa === P.frontera;
-var dos = !!(cu && (en8 ? cu.frontera.acepta.hayDos || cu.frontera.mismo.hayDos : cu.hayDos));
+var dos = !!(cu && cu.hayDos);
 var cero = !!(cu && cu.hayCero);
 $('th-I').textContent = 'Ingresos cobrados al ' + porcentaje(estado.tasa) + ', sin IVA';
 qa('.col-otras').forEach(function (n) { n.hidden = !estado.otras; });
 $('cuadro').classList.toggle('con-otras', estado.otras);
 qa('.col-dif').forEach(function (n) { n.hidden = !(cu && cu.hayPagado); });
-qa('.col-b').forEach(function (n) { n.hidden = !en8 && !dos; });
-var t = en8
-? { cargo: ['IVA a cargo con el estímulo', 'ya sin lo retenido'], opcion: ['Opción del 7%, trasladando 16%', dos ? 'escenario prudente' : ''],
-ahA: ['Le queda, si el cliente acepta 16%', 'contra seguir con el 8%'], ahB: ['Le queda, con el mismo precio', 'contra seguir con el 8%'] }
-: { cargo: ['IVA a cargo, régimen normal', 'ya sin lo retenido'], opcion: ['IVA con la opción del 7%', (cero ? 'incluye tasa 0%; ' : '') + 'antes de restar lo retenido'],
+qa('.col-b').forEach(function (n) { n.hidden = !dos; });
+var t = { cargo: [en8 ? 'IVA a cargo con el 8%' : 'IVA a cargo, régimen normal', 'ya sin lo retenido'], opcion: ['IVA con la opción del 7%', (cero ? 'incluye tasa 0%; ' : '') + 'antes de restar lo retenido'],
 ahA: ['Ahorro o costo', dos ? 'escenario prudente' : ''], ahB: ['Ahorro o costo', 'escenario favorable'] };
 Object.keys(t).forEach(function (k) {
 var th = $('th-' + k);
@@ -3902,15 +3800,11 @@ $('tot-' + k).dataset.label = etiqueta;
 refs.forEach(function (r) { r.out[k].dataset.label = etiqueta; });
 });
 refs.forEach(function (r) {
-r.out.ahB.dataset.base = 'num col-b' + (en8 ? ' resultado-ahorro siempre' : '');
-ITEMS_CONC.forEach(function (it) { r.conc[it.k].div.hidden = !!(it.en && (it.en === 8) !== en8) || !!(it.dos && !dos); });
+ITEMS_CONC.forEach(function (it) { r.conc[it.k].div.hidden = !!(it.dos && !dos); });
 });
-$('cuadro-pie').textContent = en8 ? PIE_8 : PIE_16;
-$('nota-8').hidden = !(en8 && cu && cu.mesesCapturados);
+$('cuadro-pie').textContent = PIE;
 }
-var PIE_COMUN = ' Se suman solo los meses capturados; no se proyectan los meses vacíos. Diferencia = IVA pagado menos IVA a cargo, solo en meses con IVA pagado capturado. La diferencia no aplica saldos a favor de meses anteriores: si hay una diferencia, esa puede ser la causa. Se marcan las diferencias mayores a $1.00.';
-var PIE_16 = 'El ahorro o costo compara el IVA total de cada camino: incluye lo que le retuvieron y el saldo a favor. Por eso no es la resta de las dos columnas; abra un mes para ver la conciliación.' + PIE_COMUN;
-var PIE_8 = '«Le queda» es lo que gana o pierde si deja el estímulo, traslada 16% y paga 7%, contra seguir con el 8%. Abra un mes para ver el cálculo.' + PIE_COMUN;
+var PIE = 'El ahorro o costo compara el IVA total de cada camino: incluye lo que le retuvieron y el saldo a favor. Por eso no es la resta de las dos columnas; abra un mes para ver la conciliación. Se suman solo los meses capturados; no se proyectan los meses vacíos. Diferencia = IVA pagado menos IVA a cargo, solo en meses con IVA pagado capturado. La diferencia no aplica saldos a favor de meses anteriores: si hay una diferencia, esa puede ser la causa. Se marcan las diferencias mayores a $1.00.';
 function pintarSalida(td, texto, clase) {
 td.textContent = texto;
 td.className = td.dataset.base + (clase ? ' ' + clase : '');
@@ -3935,13 +3829,11 @@ pintarSalida(r.out.dif, '—');
 var marca = Math.abs(m.diferencia) > 1;
 pintarSalida(r.out.dif, difTxt(m.diferencia) + (marca ? ' · revisar' : ''), marca ? 'marcada' : '');
 }
-var a = m.acepta, p = m.mismo;
-pintarSalida(r.out.opcion, dinero(a ? a.totalB : m.opcion));
-var ea = a ? queda(a.prudente) : efecto(m.ahorroB);
+pintarSalida(r.out.opcion, dinero(m.opcion));
+var ea = efecto(m.ahorroB), eb = efecto(m.ahorroA);
 pintarSalida(r.out.ahA, ea.t, ea.c);
-var eb = p ? queda(p.prudente) : efecto(m.ahorroA);
 pintarSalida(r.out.ahB, eb.t, eb.c);
-if ((a || m).fuera) r.out.ahA.appendChild(el('span', { cls: 'sub', txt: 'ya fuera de RESICO' }));
+if (m.fuera) r.out.ahA.appendChild(el('span', { cls: 'sub', txt: 'ya fuera de RESICO' }));
 pintarConc(r, m, t);
 }
 function pintarConc(r, m, t) {
@@ -3964,18 +3856,6 @@ set('totA', dinero(m.totalA), m.fuera ? FUERA : Z ? numeroTxt(I) + ' × ' + porc
 set('totB', dinero(m.totalB), m.fuera ? FUERA : 'máximo(' + numeroTxt(opc) + ', ' + numeroTxt(R) + '); el excedente no se recupera');
 set('ahA', efecto(m.ahorroA).t, numeroTxt(tn) + ' − ' + numeroTxt(m.totalA));
 set('ahB', efecto(m.ahorroB).t, numeroTxt(tn) + ' − ' + numeroTxt(m.totalB));
-if (m.acepta) {
-var a = m.acepta, p = m.mismo;
-var may = function (x) { return x.fuera ? FUERA : 'máximo(' + numeroTxt(x.opcion) + ', ' + numeroTxt(x.R || 0) + ' retenido al 16%)'; };
-var paso = function (x, op) { return numeroTxt(x.causado) + ' − ' + numeroTxt(A) + ' − ' + numeroTxt(op) + (x.baja ? ' − ' + numeroTxt(x.baja) + ' de menor ingreso' : ''); };
-set('op8', dinero(a.totalB), may(a));
-set('acP', queda(a.prudente).t, paso(a, a.totalB));
-set('acF', queda(a.favorable).t, paso(a, a.totalA));
-set('base', dinero(p.I || 0), numeroTxt(I) + ' × 1.08 ÷ 1.16');
-set('opM', dinero(p.totalB), may(p));
-set('mpP', queda(p.prudente).t, paso(p, p.totalB));
-set('mpF', queda(p.favorable).t, paso(p, p.totalA));
-}
 c.aviso.textContent = m.retenidoMayor ? 'El IVA retenido supera al IVA causado del mes. Es un aviso: el cálculo no se bloquea; revise los datos.' : '';
 c.aviso.hidden = !m.retenidoMayor;
 }
@@ -3995,10 +3875,9 @@ txt('tot-R', T ? dinero(T.R) : '—');
 txt('tot-cargo', T ? dinero(T.aCargo) : '—');
 txt('tot-P', T && cu.hayPagado ? dinero(T.P) : '—');
 txt('tot-dif', T && cu.hayPagado ? difTxt(T.diferencia) : '—');
-var fr = T && cu.frontera;
-txt('tot-opcion', T ? dinero(fr ? fr.acepta.totales.totalB : T.opcion) : '—');
-var ea = !T ? { t: '—', c: '' } : fr ? queda(fr.acepta.totales.prudente) : efecto(T.ahorroB);
-var eb = !T ? { t: '—', c: '' } : fr ? queda(fr.mismo.totales.prudente) : efecto(T.ahorroA);
+txt('tot-opcion', T ? dinero(T.opcion) : '—');
+var vacioTot = { t: '—', c: '' };
+var ea = T ? efecto(T.ahorroB) : vacioTot, eb = T ? efecto(T.ahorroA) : vacioTot;
 $('tot-ahA').textContent = ea.t;
 $('tot-ahA').className = 'num ' + ea.c;
 $('tot-ahB').textContent = eb.t;
@@ -4011,25 +3890,22 @@ function dos(n) { return (n < 10 ? '0' : '') + n; }
 return {
 filas: estado.filas, tasa: estado.tasa, persona: estado.persona, ejemplo: estado.hipotetico,
 nombre: $('inf-nombre').value.trim(), rfc: $('inf-rfc').value.trim().toUpperCase(),
-fecha: dos(h.getDate()) + '/' + dos(h.getMonth() + 1) + '/' + h.getFullYear()
+fecha: dos(h.getDate()) + '/' + dos(h.getMonth() + 1) + '/' + h.getFullYear(),
+primerCobro: $('aviso-cobro').value
 };
 }
-/** Un importe de la tarjeta. Con «maximo» lleva barra a escala; sin él es un renglón de la cuenta. */
+/** Un importe de la tarjeta, con su barra a escala. */
 function renglonTarjeta(x, maximo) {
 var valor = el('span', { cls: 'cmp__valor', txt: dinero(x.v) + (x.nota || '') });
-if (!maximo) return el('div', { cls: 'cmp__fila cmp__fila--cuenta' + (x.total ? ' es-total' : '') }, [el('dt', { txt: x.t }), el('dd', null, [valor])]);
 var pista = el('div', { cls: 'cmp__pista', attr: { 'aria-hidden': 'true' } });
 var barra = el('span', { cls: 'cmp__barra ' + (x.normal ? 'es-normal' : 'es-opcion') });
 barra.style.width = (x.v > 0 ? Math.max(1, x.v / maximo * 100) : 0) + '%';
 pista.appendChild(barra);
 return el('div', { cls: 'cmp__fila' }, [el('dt', { txt: x.t }), el('dd', null, [valor, pista])]);
 }
-function tarjetaEscenario(e, en8) {
-var filas = en8
-? e.renglones.map(function (x) { return renglonTarjeta(x, 0); })
-: e.barras.map(function (b, i) {
-return renglonTarjeta({ t: b.t, v: b.v, normal: b.normal, nota: e.renglones[i].nota }, Math.max.apply(null, e.barras.map(function (y) { return y.v; }).concat(1)));
-});
+function tarjetaEscenario(e) {
+var maximo = Math.max.apply(null, e.barras.map(function (y) { return y.v; }).concat(1));
+var filas = e.barras.map(function (b, i) { return renglonTarjeta({ t: b.t, v: b.v, normal: b.normal, nota: e.renglones[i].nota }, maximo); });
 var supuestos = el('ul', { cls: 'lista-simple' });
 e.supuestos.forEach(function (t) { supuestos.appendChild(el('li', { txt: t })); });
 return el('article', { cls: 'escenario escenario--' + e.veredicto }, [
@@ -4060,7 +3936,7 @@ txt('res-voz', cu ? '' : aviso);
 return;
 }
 m.escenarios.forEach(function (e, i) {
-var t = tarjetaEscenario(e, m.esOcho);
+var t = tarjetaEscenario(e);
 var d = t.querySelector('details');
 if (d && abiertos[i]) d.open = true;
 caja.appendChild(t);
@@ -4093,10 +3969,6 @@ function refrescar() {
 var hayError = Object.keys(estado.errores).length > 0;
 if (!hayAlgo()) estado.oculto = false;
 var cu = hayError || estado.oculto ? null : Motor.cuadro(estado.filas, estado.tasa, estado.persona);
-if (cu && estado.tasa === P.frontera) {
-cu.frontera = Motor.frontera(estado.filas, estado.persona);
-cu.meses.forEach(function (m, i) { m.acepta = cu.frontera.acepta.meses[i]; m.mismo = cu.frontera.mismo.meses[i]; });
-}
 pintarCuadro(cu);
 pintarEscenarios(cu);
 pintarPersona();
@@ -4151,6 +4023,8 @@ estado.oculto = false;
 mostrarOtras(false);
 $('inf-nombre').value = '';
 $('inf-rfc').value = '';
+$('aviso-cobro').value = '';
+pintarFechaAviso();
 txt('informe-msg', '');
 sincronizarCeldas(todosLosMeses());
 refrescar();
@@ -4171,7 +4045,7 @@ if (hayAlgo()) pedirConfirmacion('¿Reemplazar el cuadro con el ejemplo?', 'Los 
 else cargarEjemplo();
 });
 $('btn-limpiar').addEventListener('click', function () {
-if (hayAlgo() || $('inf-nombre').value.trim() || $('inf-rfc').value.trim()) pedirConfirmacion('¿Empezar un nuevo cálculo?', 'Se borrarán los importes, el nombre y el RFC. Esta acción no se puede deshacer.', 'Borrar', nuevoCalculo);
+if (hayAlgo() || $('inf-nombre').value.trim() || $('inf-rfc').value.trim() || $('aviso-cobro').value) pedirConfirmacion('¿Empezar un nuevo cálculo?', 'Se borrarán los importes, la fecha del primer cobro, el nombre y el RFC. Esta acción no se puede deshacer.', 'Borrar', nuevoCalculo);
 else nuevoCalculo();
 });
 $('chk-otras').addEventListener('change', function () {
@@ -4188,6 +4062,23 @@ mostrarOtras(false);
 refrescar();
 });
 });
+function pintarFechaAviso() {
+var campo = $('aviso-cobro');
+var a = Motor.fechasAviso(campo.value);
+var mal = !a && (campo.value !== '' || campo.validity.badInput);
+txt('aviso-cobro-msg', mal ? 'Escriba una fecha completa de 2027.' : '');
+if (mal) campo.setAttribute('aria-invalid', 'true'); else campo.removeAttribute('aria-invalid');
+$('aviso-fechas').hidden = !a;
+if (!a) return;
+txt('aviso-segura', DIAS[new Date(a.segura + 'T00:00:00Z').getUTCDay()] + ' ' + Motor.fechaLarga(a.segura));
+txt('aviso-natural', Motor.fechaLarga(a.natural));
+txt('aviso-habil', Motor.fechaLarga(a.habil));
+txt('aviso-declaracion', Motor.fechaLarga(a.declaracion));
+txt('aviso-declaracion-mes', a.mes);
+}
+var DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+$('aviso-cobro').addEventListener('input', pintarFechaAviso);
+$('aviso-cobro').addEventListener('change', pintarFechaAviso);
 function descargar(blob, nombre) {
 var url = URL.createObjectURL(blob);
 var a = document.createElement('a');
@@ -4930,6 +4821,7 @@ Informe.avisosPersona(p).forEach(function (t) { $('avisos-' + p).appendChild(el(
 });
 Informe.requisitos.forEach(function (t) { $('lista-requisitos').appendChild(el('li', { txt: t })); });
 refrescar();
+pintarFechaAviso();
 seleccionarCaso(0);
 inicializarOptar();
 activarPestana(0, false);
